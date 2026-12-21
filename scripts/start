@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export PYTHONPATH="$PWD:$PWD/.runtime/core/services/entity-api"
+export ENTITY_AUTH_FILE="$PWD/.runtime/auth.json"
+export ENTITY_DATA_DIR="${ENTITY_DATA_DIR:-$PWD/.runtime/worlds}"
+.runtime/venv/bin/python scripts/bootstrap.py
+exec .runtime/venv/bin/python -m uvicorn healthcare.api:app --host "${SANTA_ANA_HOST:-127.0.0.1}" --port "${SANTA_ANA_PORT:-3000}"

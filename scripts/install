@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p .runtime
+if [[ ! -d .runtime/core/.git ]]; then
+  git clone --no-checkout https://github.com/drbrownlabs-afk/ENTITY_CORE.git .runtime/core
+fi
+git -C .runtime/core checkout --detach f97074598527776fc0ead31255971a29a8f1a193
+python3 -m venv .runtime/venv
+.runtime/venv/bin/pip --disable-pip-version-check --cache-dir .runtime/pip install -r .runtime/core/services/entity-api/requirements.lock
+.runtime/venv/bin/pip check
+npm ci
+npm run build
