@@ -171,6 +171,8 @@ def execute(db, principal, role, command, key, request_id, generation, option):
             require_status(db, "kit", "estéril")
         if command == "iniciar_cirugia":
             require_status(db, room_key, "reservado")
+            require_status(db, "monitor", "operativo")
+            require_status(db, "kit", "estéril")
             update(db, room_key, actor, status="ocupado")
         if command == "terminar_cirugia":
             update(db, room_key, actor, status="por limpiar")
@@ -190,9 +192,6 @@ def execute(db, principal, role, command, key, request_id, generation, option):
                 update(db, task["key"], actor, status="cerrada")
     if command == "falla":
         add("WorkOrder", "Orden de reparación · monitor", "abierta", equipment=key, parent=attrs["parent"])
-        for request in rows(db, "SurgeryRequest"):
-            if request["attributes"].get("generation") == generation and request["state"]["status"] == "preparada":
-                update(db, request["key"], actor, status="equipo asignado")
     if command == "validar":
         update(db, attrs["equipment"], actor, status="operativo")
     if command == "reponer":

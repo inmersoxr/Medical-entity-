@@ -1,6 +1,7 @@
 """HTTP acceptance against an isolated running demo. Resets the selected demo."""
 import json
 import os
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from uuid import uuid4
 
@@ -36,7 +37,12 @@ operate("vega", "cerrar_agenda", "agenda")
 assert state("mora", "agenda")["status"] == "disponible"
 call("direccion", "entity/agenda", expected=404)
 operate("vega", "abrir_agenda", "agenda")
-operate("paciente", "reservar", "franja-vega")
+generation = world("paciente")["generation"]
+def compete(_):
+    return client.post("/v1/healthcare/command", headers={"Authorization":"Bearer " + tokens["paciente"]},
+                       json={"id":str(uuid4()), "generation":generation, "action":"reservar", "key":"franja-vega"}).status_code
+with ThreadPoolExecutor(max_workers=2) as executor:
+    assert sorted(executor.map(compete, range(2))) == [200, 409]
 appointment = entity("paciente", "Appointment")["key"]
 operate("paciente", "reservar", "franja-vega", expected=409)
 payment = str(uuid4())

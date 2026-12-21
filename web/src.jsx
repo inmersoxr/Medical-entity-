@@ -221,6 +221,12 @@ function App() {
       {selected && <section className="panel details">
         <div className="panel-heading"><div><h2>{selected.attributes.name}</h2><p>{types[selected.type]} · {selected.state.status || 'Entidad vinculada'}</p></div><button className="outline" onClick={() => setChosen('')}>Cerrar</button></div>
         {entityRow(selected)}
+        {role === 'paciente' && ['ProfessionalReference','Appointment','Slot'].includes(selected.type) &&
+          <div className="orientation"><h3>Cómo llegar al consultorio</h3><ol>
+            <li>Entra por el acceso principal y pasa por recepción.</li>
+            <li>Dirígete a la Torre 1 y sube al piso 1.</li>
+            <li>Sigue el pasillo de consultorios hasta el área de atención.</li>
+          </ol><button className="outline" onClick={() => locate(entities.find(e => e.key === 'consulta'))}><MapPin size={16}/> Ver consultorios en el gemelo</button></div>}
         {selected.attributes.parent && twinEnabled && <button className="outline" onClick={() => locate(selected)}><MapPin size={16}/> Ubicar en el gemelo</button>}
         {selected.type === 'Camera' && <button className="outline" onClick={() => setView('espacial')}><Radio size={16}/> Abrir cámara simulada</button>}
         {selected.state.room && <p>Quirófano {entities.find(e => e.key === selected.state.room)?.attributes.name || selected.state.room} · {selected.state.team || 'Equipo pendiente'}</p>}

@@ -9,5 +9,5 @@ git -C .runtime/core checkout --detach f97074598527776fc0ead31255971a29a8f1a193
 python3 -m venv .runtime/venv
 .runtime/venv/bin/pip --disable-pip-version-check --cache-dir .runtime/pip install -r .runtime/core/services/entity-api/requirements.lock
 .runtime/venv/bin/pip check
-npm ci
+npm ci --cache "$PWD/.runtime/npm" --no-fund
 npm run build
