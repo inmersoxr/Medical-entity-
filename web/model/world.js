@@ -26,6 +26,13 @@ function store(world, key, entity) {
     if (target) world.relations.push({ source: key, target, type });
   }
 }
+function roomState(world, roomKey) {
+  const beds = Object.values(world.entities).filter(entity => entity.type === 'Bed' && entity.attributes.parent === roomKey);
+  const availableBeds = beds.filter(bed => bed.state.status === 'disponible').length;
+  const occupiedBeds = beds.filter(bed => ['ocupada','atendida'].includes(bed.state.status)).length;
+  return { status:availableBeds ? 'disponible' : occupiedBeds ? 'ocupada' : 'en preparación',
+    capacity:beds.length, availableBeds, occupiedBeds };
+}
 function seedExtra(world) {
   const seed = [
     record('turno-enf', 'Shift', 'Turno de enfermería · 08:00–16:00', 'programado', { parent: 'sala', unit: 'enfermeria', staff: 'Enf. Valeria Santos' }),
@@ -62,6 +69,11 @@ export function fresh() {
     return [key, world];
   }));
   seedExtra(worlds[clinic]);
+  for (const key of new Set(Object.values(worlds[clinic].entities)
+    .filter(entity => entity.type === 'Bed').map(entity => entity.attributes.parent))) {
+    const room = worlds[clinic].entities[key];
+    store(worlds[clinic],key,{ ...room,state:roomState(worlds[clinic],key) });
+  }
   for (const doctor of ['vega', 'mora']) {
     store(worlds[doctor], 'grant-centro', record('grant-centro','WorldGrant','Centro Médico del Austro · ficticio','activo',
       { peer: 'centro', scope: 'Disponibilidad profesional' }));
@@ -162,6 +174,10 @@ export function applyCommand(snapshot, actorKey, command) {
     const before = items[key];
     store(world, key, { ...before, state: { ...before.state, ...changes }, attributes: { ...before.attributes, ...attrs } });
     if (key !== entity.key) event(next, actor.space, actor.key, 'entidad.actualizada', key, changes);
+    if (before.type === 'Bed' && changes.status) {
+      const room = items[before.attributes.parent];
+      update(room.key,roomState(world,room.key));
+    }
     return items[key];
   };
   const add = (kind, name, status, attrs = {}, state = {}) => {

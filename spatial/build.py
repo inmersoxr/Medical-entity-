@@ -210,7 +210,8 @@ for index,(x,y,w,d,facade) in enumerate(layouts,1):
                     box("Columna biomédica",0,0,.88,.39,.42,1.76,white,obj,col)
                     box("Pantalla",0,0,1.75,.83,.26,.52,glass,obj,col)
                 elif kind in {"Camera","Sensor"}:
-                    obj.location.z = 2.58 if kind=="Camera" else 2.18
+                    px,height,depth = item["attributes"]["pose"]["position"]
+                    obj.location = (px,depth,height)
                     box("Soporte",0,0,.12,.14,.18,.43,concrete,obj,col)
                     box("Dispositivo",0,-.15,-.11,.46,.68,.29,white,obj,col)
                     box("Frente del dispositivo",0,-.50,-.11,.24,.05,.20,dark,obj,col)

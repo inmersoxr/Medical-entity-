@@ -50,6 +50,7 @@ function recordMeta(item, world) {
   const a = item.attributes;
   const s = item.state;
   const name = key => world.entities.find(e => e.key === key)?.attributes.name;
+  if (item.type === 'Room' && s.capacity) return `${s.availableBeds} camas disponibles · ${s.occupiedBeds} ocupadas · ${s.capacity} total`;
   if (item.type === 'Inventory') return `${s.quantity} disponibles · ${s.warehouse} en bodega · mínimo ${a.minimum}`;
   if (item.type === 'Purchase') return `${a.quantity} unidades · ${name(a.supplier) || 'Proveedor local'} · ${cash(a.quantity * a.unitCost)}`;
   if (item.type === 'LedgerEntry' || item.type === 'Invoice')
@@ -186,7 +187,8 @@ function Spatial({ world, locate, act, busy, chooseApp }) {
     </div>
     <div className="spatial-metrics"><div><small>Aforo calculado</small><strong>{count}</strong></div><div><small>Flujo por intervalo</small><strong>{flow}</strong></div>
       <div><small>Campo de visión</small><strong>{pose?.fov ?? 65}°</strong></div><div><small>Orientación / cobertura</small><strong>{pose?.yaw ?? 40}° · {pose?.range ?? 8} m</strong></div></div>
-    <footer>{camera && <><button className="outline" onClick={() => locate(camera.key,'Cámaras y sensores')}><MapPin size={16}/> Localizar fuente</button>
+    <footer>{pose?.position && <small>Posición local: {pose.position.join(' · ')} m</small>}
+      {camera && <><button className="outline" onClick={() => locate(camera.key,'Cámaras y sensores')}><MapPin size={16}/> Localizar fuente</button>
       <Actions item={camera} act={act} busy={busy}/></>}
       {world.role === 'direccion' && <button className="outline" onClick={() => chooseApp('seguridad')}>Coordinar seguridad</button>}</footer>
   </section>;
@@ -286,7 +288,7 @@ function App() {
   const selected = world.entities.find(item => item.key === selection);
   const q = query.trim().toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'');
   const matches = (value) => value.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'').includes(q);
-  const rows = sectionTypes ? world.entities.filter(item => sectionTypes.includes(item.type) && matches(
+  const rows = sectionTypes ? world.entities.filter(item => item.type !== 'Scenario' && sectionTypes.includes(item.type) && matches(
     [item.attributes.name,item.attributes.specialty,item.state.status,recordMeta(item,world)].filter(Boolean).join(' '))) : [];
   const useBoard = ['limpieza','enfermeria','esterilizacion','mantenimiento','logistica','calidad'].includes(role) && view === 0;
   const dashboard = role === 'direccion' && view === 0;

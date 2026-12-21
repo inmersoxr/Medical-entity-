@@ -26,9 +26,6 @@ jobs:
         run: |
           node -e 'require("node:fs").writeFileSync("web/dist/deployment.json",JSON.stringify({commit:process.env.GITHUB_SHA})+"\n")'
           touch web/dist/.nojekyll
-      - uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web/dist
@@ -41,6 +38,7 @@ jobs:
     outputs:
       page_url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/configure-pages@v5
       - uses: actions/deploy-pages@v4
         id: deployment
   verify:

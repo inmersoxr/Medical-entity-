@@ -57,6 +57,7 @@ test('cita, pago, ambas especialidades diagnósticas, receta y farmacia',() => {
 test('admisiones, traslado, ronda, alta, limpieza e inspección',() => {
   const h=harness();
   h.act('admisiones','ingreso','cama01','paciente');
+  assert.equal(h.read('direccion','sala').state.occupiedBeds,2);
   const admission=h.list('admisiones','Admission').find(e => e.attributes.patient === 'paciente').key;
   h.act('admisiones','traslado',admission,'cama04');
   assert.equal(h.read('direccion','cama01').state.status,'sucia');
