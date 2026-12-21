@@ -50,3 +50,9 @@ npm test
 ```
 
 Cada ancla `extras.spatialId` corresponde a una entidad del catálogo. El visor permite una lectura aérea con norte arriba, ocultar o separar niveles, seleccionar sótanos y azoteas y filtrar capas operativas. Una migración del catálogo añade las anclas a las partidas existentes y conserva operaciones y recibos. El GLB agrupa las mallas por ancla y material, con visibilidad independiente de las fachadas y compresión Meshopt. Las cámaras y sensores visualizan cobertura y generan series sintéticas de aforo, flujos y calor, vinculadas a intervenciones en el modelo.
+
+## Consulta y procedencia de las fuentes
+
+`./scripts/collect-references` consulta los orígenes públicos y dos alternativas de descubrimiento, el índice de Internet Archive y el geocodificador OpenStreetMap, además de una búsqueda indexada. Tras recibir el sitio institucional, localiza enlaces publicados a directorios, especialidades, consultorios, torres y galerías. El registro distingue denegaciones en CONNECT, errores TLS, recursos rechazados por el origen y archivos recuperados para revisión. Conserva copias y sumas SHA-256 en `.runtime/referencias-santa-ana/`, fuera del sitio publicado.
+
+Las observaciones de las imágenes y los datos de programa facilitados describen la referencia del campus. El directorio de la aplicación usa perfiles de demostración identificados como tales. La recuperación de una página constituye evidencia de procedencia para revisarla. La incorporación al sitio se limita a hechos comprobados y a materiales con permiso de reutilización.

@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""Collect public source copies and transport evidence outside the published build."""
+from collections.abc import Iterable
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import suppress
+from datetime import datetime, timezone
+from hashlib import sha256
+from html.parser import HTMLParser
+import json
+from pathlib import Path
+import re
+import subprocess
+from tempfile import NamedTemporaryFile
+import unicodedata
+from urllib.parse import urlencode, urljoin, urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+ARCHIVE = ROOT / ".runtime" / "referencias-santa-ana"
+ORIGINS = {"clinicasantaana.com.ec", "www.clinicasantaana.com.ec"}
+CLINIC = "https://clinicasantaana.com.ec/"
+SEARCH = '"Clínica Santa Ana" Cuenca médicos especialidades torre'
+SOURCES = [
+    ("institucional", CLINIC),
+    ("institucional-www", "https://www.clinicasantaana.com.ec/"),
+    ("guia-cuenca-p124", "https://www.juntadeandalucia.es/fomentoyvivienda/estaticas/sites/consejeria/areas/arquitectura/fomento/guias_arquitectura/adjuntos_ga/Cuenca_e.pdf#page=124"),
+    ("torre-i-ucuenca-p38", "https://rest-dspace.ucuenca.edu.ec/server/api/core/bitstreams/f3f08122-5bc7-4bc8-b8b1-d53563af8d2e/content#page=38"),
+    ("torre-ii-municipio", "https://www.cuenca.gob.ec/node/6729"),
+    ("ampliacion-2025", "https://elmercurio.com.ec/actualidad/2025/11/23/clinica-santa-ana-proyecto-ampliacion-cuenca/"),
+    ("inauguracion-2026", "https://elmercurio.com.ec/cuenca/2026/11/26/clinica-santa-ana-inauguracion-torres-3-4-cuenca-salud/"),
+    ("planta-uazuay-p26", "https://dspace.uazuay.edu.ec/bitstream/datos/15640/1/21156.pdf#page=26"),
+    ("geoportal", "https://ide.cuenca.gob.ec/geoportal-web/viewer.jsf?map=53"),
+    ("archivo-indice", "https://web.archive.org/cdx/search/cdx?" + urlencode({
+        "url": "clinicasantaana.com.ec/*", "output": "json", "filter": "statuscode:200", "collapse": "urlkey", "limit": 100,
+    })),
+    ("osm", "https://nominatim.openstreetmap.org/search?" + urlencode({
+        "format": "jsonv2", "q": "Clínica Santa Ana, Cuenca, Ecuador", "addressdetails": 1, "limit": 4,
+    })),
+    ("fuentes-indexadas", "https://www.google.com/search?" + urlencode({"q": SEARCH, "hl": "es"})),
+]
+EXTENSIONS = {
+    "application/pdf": "pdf", "text/html": "html", "application/xhtml+xml": "html", "application/json": "json",
+    "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp",
+}
+
+
+def classify(result):
+    if result["http_connect"] >= 400:
+        return "proxy_connect"
+    if result["exitcode"] in {35, 51, 58, 60, 77, 83, 90, 91}:
+        return "tls"
+    if result["http_code"] >= 400:
+        return "origin_http"
+    if result["exitcode"] != 0:
+        return "transport"
+    if 200 <= result["http_code"] < 300:
+        return "retrieved_for_review"
+    return "unexpected_response"
+
+
+def collect(source):
+    key,url = source
+    with NamedTemporaryFile(dir=ARCHIVE, prefix="recepcion-", delete=False) as reception:
+        incoming = Path(reception.name)
+    try:
+        process = subprocess.run([
+            "curl", "--disable", "--silent", "--show-error", "--location", "--max-redirs", "4",
+            "--connect-timeout", "8", "--max-time", "35", "--max-filesize", "150000000",
+            "--proto", "=https", "--proto-redir", "=https",
+            "--user-agent", "EntityHealthcare-SourceReview/1.0 (https://github.com/inmersoxr/Medical-entity-)",
+            "--output", str(incoming), "--write-out", "%{json}", url,
+        ],capture_output=True,text=True,check=False)
+        output = json.loads(process.stdout)
+        mime = (output.get("content_type") or "").split(";")[0].strip()
+        result = {
+            "id":key, "requested_url":url, "effective_url":output.get("url_effective"),
+            "checked_at":datetime.now(timezone.utc).isoformat(), "mime":mime,
+            "http_connect":output.get("http_connect",0), "http_code":output.get("http_code",0),
+            "exitcode":process.returncode,
+        }
+        result["outcome"] = classify(result)
+        if result["outcome"] == "retrieved_for_review":
+            size = incoming.stat().st_size
+            if mime not in EXTENSIONS or size == 0:
+                result["outcome"] = "unrecognized_content"
+            else:
+                digest = sha256()
+                with incoming.open("rb") as stream:
+                    for chunk in iter(lambda: stream.read(1 << 20), b""):
+                        digest.update(chunk)
+                checksum = digest.hexdigest()
+                target = ARCHIVE / f"{key}-{checksum[:12]}.{EXTENSIONS[mime]}"
+                incoming.replace(target)
+                result.update({"file":target.name, "bytes":size, "sha256":checksum})
+        return result
+    finally:
+        with suppress(FileNotFoundError):
+            incoming.unlink()
+
+
+class DirectoryLinks(HTMLParser):
+    def __init__(self, base):
+        super().__init__()
+        self.base = base
+        self.links = {}
+        self.anchor = None
+        self.label = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "a":
+            self.anchor = dict(attrs).get("href")
+            self.label = []
+
+    def handle_data(self, data):
+        if self.anchor:
+            self.label.append(data)
+
+    def handle_endtag(self, tag):
+        if tag != "a" or not self.anchor:
+            return
+        url = urljoin(self.base,self.anchor)
+        target = urlsplit(url)
+        label = " ".join(" ".join(self.label).split())
+        text = "".join(char for char in unicodedata.normalize("NFD",label + " " + target.path)
+                       if unicodedata.category(char) != "Mn")
+        if target.scheme == "https" and target.hostname in ORIGINS and not target.username and not target.password and not target.fragment and re.search(
+            r"director|especial|medic|consultor|galer|torre",text,re.I
+        ):
+            self.links[url] = label
+        self.anchor = None
+
+
+def discover(results: Iterable[dict]):
+    links = {}
+    checked = {result["effective_url"] for result in results}
+    for result in results:
+        if result["id"] in {"institucional", "institucional-www"} and result.get("file") and result["mime"] == "text/html":
+            parser = DirectoryLinks(result["effective_url"])
+            parser.feed((ARCHIVE / result["file"]).read_text(encoding="utf-8",errors="replace"))
+            links.update({url:label for url,label in parser.links.items() if url not in checked})
+    return links
+
+
+def main():
+    ARCHIVE.mkdir(parents=True,exist_ok=True)
+    with ThreadPoolExecutor(max_workers=4) as workers:
+        results = list(workers.map(collect,SOURCES))
+    links = discover(results)
+    for index,url in enumerate(list(links)[:10],1):
+        result = collect((f"institucional-enlace-{index}",url))
+        result["link_text"] = links[url]
+        results.append(result)
+    report = ARCHIVE / ("consulta-" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + ".json")
+    report.write_text(json.dumps({"sources":results, "institutional_links":links},ensure_ascii=False,indent=2)+"\n")
+    for result in results:
+        print(result["id"], result["outcome"], result["http_connect"], result["http_code"])
+    print("Registro:",report)
+
+
+if __name__ == "__main__":
+    main()

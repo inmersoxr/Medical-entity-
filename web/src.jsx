@@ -96,6 +96,7 @@ function Specialists({ items, world, open, act, busy }) {
   const professionals = items.filter(item => item.type === 'ProfessionalReference');
   return <div className="doctor-grid">{professionals.map(item => <article className="doctor-card" key={item.key} data-entity={item.key}>
     <div className="doctor-icon"><Stethoscope size={25}/></div>
+    <span className="tile-type">Perfil de demostración</span>
     <button className="record-link" onClick={() => open(item.key)}>{item.attributes.name}<ArrowUpRight size={16}/></button>
     <p>{item.attributes.specialty} · Consultorios, Torre I</p>
     <h3>Próximos horarios</h3>
@@ -340,7 +341,7 @@ function App() {
     {selected && <div className="drawer-backdrop" onClick={event => {if(event.target === event.currentTarget) choose('');}}>
       <aside className="drawer" role="dialog" aria-modal="true" aria-label="Ficha del World Model">
         <button className="outline" onClick={() => choose('')}><ArrowLeft size={16}/> Cerrar ficha</button>
-        <span className="eyebrow">{types[selected.type] || selected.type}</span><h2>{selected.attributes.name}</h2><Status value={selected.state.status}/>
+        <span className="eyebrow">{selected.type === 'ProfessionalReference' || selected.type === 'Professional' ? 'Perfil de demostración' : types[selected.type] || selected.type}</span><h2>{selected.attributes.name}</h2><Status value={selected.state.status}/>
         <p>{recordMeta(selected,world) || selected.attributes.summary}</p>
         <Actions item={selected} act={act} busy={busy}/>
         {role === 'paciente' && ['Appointment','ProfessionalReference'].includes(selected.type) && <>
