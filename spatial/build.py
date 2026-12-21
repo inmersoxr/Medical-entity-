@@ -1,256 +1,529 @@
-"""Generate the editable reference campus from the supplied architectural images."""
+"""Build the Santa Ana campus and bake draw-call batches for Three.js."""
+from collections import defaultdict
+from math import atan2, cos, hypot, pi, radians, sin
 from pathlib import Path
-import sys
-from math import atan2, cos, hypot, pi, sin, radians
+import os
 from random import Random
+import sys
 
 import bpy
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from healthcare.catalog import ROOMS, topology
+from healthcare.site import SITE_BOUNDARY, SITE_FEATURES, TOWERS, meters
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-scene = bpy.context.scene
-scene.unit_settings.system = "METRIC"
-rng = Random(204)
+bpy.context.scene.unit_settings.system = "METRIC"
+rng = Random(124)
+entities = {item["key"]: item for item in topology()}
 
-def material(name, rgba, metallic=0, roughness=.65):
+
+def material(name, rgb, metallic=0, roughness=.64):
     mat = bpy.data.materials.new(name)
-    mat.diffuse_color = rgba
+    mat.diffuse_color = (*rgb, 1)
     mat.use_nodes = True
-    bsdf = mat.node_tree.nodes.get("Principled BSDF")
-    bsdf.inputs["Base Color"].default_value = rgba
-    bsdf.inputs["Metallic"].default_value = metallic
-    bsdf.inputs["Roughness"].default_value = roughness
+    shader = mat.node_tree.nodes.get("Principled BSDF")
+    shader.inputs["Base Color"].default_value = mat.diffuse_color
+    shader.inputs["Metallic"].default_value = metallic
+    shader.inputs["Roughness"].default_value = roughness
     return mat
 
-white = material("Panel marfil", (.83,.86,.86,1))
-concrete = material("Hormigón claro", (.59,.61,.60,1))
-stone = material("Loseta de acceso", (.67,.63,.54,1))
-glass = material("Cristal azul y gris", (.095,.20,.28,1), .33, .24)
-glass_light = material("Reflejo de cristal", (.21,.38,.47,1), .23, .27)
-blue = material("Carpintería azul", (.023,.19,.42,1), .27)
-dark = material("Metal grafito", (.043,.064,.076,1), .42)
-brick = [material(f"Ladrillo terracota {i}", (r,g,b,1)) for i,(r,g,b) in enumerate(
-    [(.38,.173,.102),(.47,.208,.12),(.53,.243,.14),(.42,.195,.11),(.55,.26,.15)])]
-red = material("Señal de emergencias", (.58,.032,.047,1))
-asphalt = material("Calzada", (.12,.15,.16,1))
-plant = material("Vegetación", (.13,.30,.16,1))
-plant_light = material("Copa iluminada", (.24,.41,.19,1))
-bark = material("Tronco", (.25,.19,.11,1))
-inside = material("Vinilo clínico", (.35,.52,.54,1))
-linen = material("Textil hospitalario", (.18,.57,.64,1))
-light = material("Cubierta clara", (.91,.95,.91,1))
-amber = material("Iluminación de pórticos", (.87,.66,.33,1))
-yellow = material("Señalética vial", (.72,.54,.14,1))
-entities = {item["key"]: item for item in topology()}
+
+white = material("Panel blanco marfil", (.78,.81,.8))
+concrete = material("Hormigón prefabricado", (.49,.48,.43))
+light_concrete = material("Hormigón claro de ampliación", (.64,.62,.57))
+dark = material("Perfil oscuro", (.028,.037,.041), .35)
+black_glass = material("Vidrio negro del prisma", (.023,.057,.084), .38, .16)
+glass = material("Vidrio de fachada", (.105,.22,.268), .26, .21)
+glass_light = material("Paño de vidrio reflejante", (.195,.323,.367), .22, .25)
+blue = material("Rotulación azul", (.023,.108,.23))
+brick = [material(f"Ladrillo mineral {i}", color) for i, color in enumerate([
+    (.56,.302,.194), (.614,.36,.235), (.53,.282,.18), (.635,.386,.26), (.585,.337,.223)
+])]
+mortar = material("Sombra entre piezas de ladrillo", (.33,.195,.131))
+stone = material("Pavimento claro", (.62,.60,.52))
+asphalt = material("Asfalto", (.105,.126,.132))
+road_mark = material("Pintura vial", (.87,.84,.74))
+parking_yellow = material("Línea de parqueo", (.78,.58,.228))
+wood = material("Madera de pérgola", (.253,.172,.10))
+soil = material("Sustrato vegetal", (.184,.157,.108))
+plant = material("Seto perenne", (.113,.24,.087))
+plant_light = material("Follaje claro", (.212,.341,.112))
+plant_dark = material("Follaje oscuro", (.08,.161,.065))
+trunk = material("Tronco", (.205,.137,.079))
+inside = material("Piso clínico", (.53,.642,.635))
+linen = material("Tela clínica", (.15,.45,.48))
+light = material("Muros interiores", (.87,.885,.846))
+orange = material("Ascensores y orientación", (.616,.339,.106))
+
 
 def collection(name):
     col = bpy.data.collections.new(name)
-    scene.collection.children.link(col)
+    bpy.context.scene.collection.children.link(col)
     return col
 
-def anchor(key, x, y, z, col, parent=None):
-    obj = bpy.data.objects.new(key,None)
-    col.objects.link(obj)
-    obj.parent = parent
-    obj.location = (x,y,z)
-    obj["spatialId"] = key
-    obj["label"] = entities[key]["attributes"]["name"]
-    obj["kind"] = entities[key]["type"]
-    return obj
 
-bpy.ops.mesh.primitive_cube_add(size=1)
-template = bpy.context.object
-cube = template.data
-bpy.data.objects.remove(template,do_unlink=True)
-bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2)
-template = bpy.context.object
-sphere = template.data
-bpy.data.objects.remove(template,do_unlink=True)
-meshes = {}
-
-def mesh_object(name, xyz, dims, mat, parent, col, shape=cube, rotation=0, facade=False):
-    identifier = (shape.name,mat.name)
-    if identifier not in meshes:
-        data = shape.copy()
-        data.materials.append(mat)
-        meshes[identifier] = data
-    obj = bpy.data.objects.new(name,meshes[identifier])
+def anchor(key, xyz, col, parent=None):
+    obj = bpy.data.objects.new(key, None)
     col.objects.link(obj)
     obj.parent = parent
     obj.location = xyz
-    obj.scale = dims
+    obj["spatialId"] = key
+    obj["kind"] = entities[key]["type"]
+    obj["label"] = entities[key]["attributes"]["name"]
+    for field in ("elevation", "levelIndex", "underground", "rooftop"):
+        if field in entities[key]["attributes"]:
+            obj[field] = entities[key]["attributes"][field]
+    return obj
+
+
+def unit_mesh(operation, **options):
+    operation(**options)
+    obj = bpy.context.object
+    mesh = obj.data
+    bpy.data.objects.remove(obj, do_unlink=True)
+    return mesh
+
+
+cube = unit_mesh(bpy.ops.mesh.primitive_cube_add, size=1)
+icosphere = unit_mesh(bpy.ops.mesh.primitive_ico_sphere_add, subdivisions=2, radius=1)
+cylinder = unit_mesh(bpy.ops.mesh.primitive_cylinder_add, vertices=12, radius=.5, depth=1)
+library = {}
+
+
+def primitive(name, xyz, dimensions, mat, parent, col, rotation=0, exterior=False, shape=cube):
+    key = (shape.name, mat.name)
+    if key not in library:
+        library[key] = shape.copy()
+        library[key].materials.append(mat)
+    obj = bpy.data.objects.new(name, library[key])
+    col.objects.link(obj)
+    obj.parent = parent
+    obj.location = xyz
+    obj.scale = dimensions
     obj.rotation_euler.z = rotation
-    if facade:
+    if exterior:
         obj["exterior"] = True
     return obj
 
-def box(name,x,y,z,w,d,h,material,parent,col,rotation=0,facade=False):
-    return mesh_object(name,(x,y,z),(w,d,h),material,parent,col,rotation=rotation,facade=facade)
 
-def lettering(body, xyz, size, mat, parent, col):
-    curve = bpy.data.curves.new(body,type="FONT")
-    curve.body = body
-    curve.size = size
-    curve.extrude = .025
-    curve.align_x = "CENTER"
-    curve.materials.append(mat)
-    obj = bpy.data.objects.new("Exterior · " + body,curve)
+def polygon(name, points, z, thickness, mat, parent, col, exterior=False):
+    area = sum(ax * by - bx * ay for (ax,ay),(bx,by) in zip(points, points[1:] + points[:1]))
+    if area < 0:
+        points = points[::-1]
+    count = len(points)
+    vertices = [(x,y,level) for level in (z-thickness, z) for x,y in points]
+    faces = [list(reversed(range(count))),list(range(count,count*2))]
+    for i in range(count):
+        j = (i+1) % count
+        faces.append((i,j,j+count,i+count))
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(vertices,[],faces)
+    mesh.materials.append(mat)
+    obj = bpy.data.objects.new(name,mesh)
+    col.objects.link(obj)
+    obj.parent = parent
+    if exterior:
+        obj["exterior"] = True
+    return obj
+
+
+def bar(name, start, end, z, width, height, mat, parent, col, exterior=False):
+    ax,ay = start
+    bx,by = end
+    return primitive(name,((ax+bx)/2,(ay+by)/2,z),(hypot(bx-ax,by-ay),width,height),
+                     mat,parent,col,atan2(by-ay,bx-ax),exterior)
+
+
+def text(name, body, xyz, size, mat, parent, col, angle=None, exterior=False):
+    font = bpy.data.curves.new(name, type="FONT")
+    font.body = body
+    font.align_x = "CENTER"
+    font.size = size
+    font.extrude = .005
+    font.materials.append(mat)
+    obj = bpy.data.objects.new(name,font)
     col.objects.link(obj)
     obj.parent = parent
     obj.location = xyz
-    obj.rotation_euler.x = pi / 2
-    obj["exterior"] = True
+    if angle is not None:
+        obj.rotation_euler = (pi/2,0,angle)
+    if exterior:
+        obj["exterior"] = True
     return obj
 
-def street_tree(x,y,z,parent,col):
-    box("Tronco",x,y,z+1.2,.16,.16,2.4,bark,parent,col)
-    mesh_object("Copa", (x,y,z+2.8),(1.14,1.06,1.26),plant,parent,col,sphere)
-    mesh_object("Copa superior",(x+.5,y-.17,z+3.15),(.77,.71,.90),plant_light,parent,col,sphere)
 
-site = collection("Campus · espacio público")
-campus = anchor("campus",0,0,0,site)
-box("Plataforma urbana",0,0,-.54,87,67,1,stone,campus,site)
-box("Avenida",0,-26,-.03,86,8,.14,asphalt,campus,site)
-box("Vía hacia acceso principal",-35,0,-.03,7,52,.14,asphalt,campus,site)
-box("Acceso de vehículos",25,-19,.035,20,5,.10,asphalt,campus,site)
-box("Sendero público",0,-19,.07,54,3,.14,concrete,campus,site)
-for i in range(11):
-    box("Cruce peatonal",-5+i*.85,-24,.05,.36,5,.035,white,campus,site)
-    box("Carril", -36+i*7,-28,.055,3.4,.12,.025,yellow,campus,site)
-for x,y in [(-27,-18),(-20,-18),(-12,-18),(8,-20),(17,-20),(27,-15),(-27,19),(-17,22),(24,21)]:
-    box("Jardinera",x,y,.22,3,2.4,.43,concrete,campus,site)
-    box("Jardín",x,y,.48,2.73,2.13,.12,plant,campus,site)
-    street_tree(x,y,.5,campus,site)
+def tree(x, y, z, parent, col, size=1):
+    primitive("Tronco",(x,y,z+1.08*size),(.19*size,.19*size,2.16*size),trunk,parent,col,shape=cylinder)
+    for dx,dy,dz,mat in [(0,0,2.5,plant),(.48,.12,2.78,plant_light),(-.30,.43,2.41,plant_dark)]:
+        primitive("Copa",(x+dx*size,y+dy*size,z+dz*size),(1.03*size,.88*size,1.18*size),
+                  mat,parent,col,rng.random()*pi,shape=icosphere)
 
-layouts = [(-15,11,24,15,white),(13,11,22,15,white),(-14,-8,21,15,concrete),(13,-8,23,15,concrete)]
-romans = ("I","II","III","IV")
 
-def curved_facade(slab,col,w,d,floor):
-    points = [(x,-d/2-2.6*(1-(x/(w/2))**2)) for x in [i*w/12-w/2 for i in range(13)]]
-    for index,((ax,ay),(bx,by)) in enumerate(zip(points,points[1:])):
-        x,y = (ax+bx)/2,(ay+by)/2
+def planter(x, y, z, width, depth, parent, col, mat=light_concrete):
+    primitive("Jardinera",(x,y,z+.19),(width,depth,.38),mat,parent,col)
+    primitive("Sustrato",(x,y,z+.39),(width*.91,depth*.85,.14),soil,parent,col)
+    primitive("Seto",(x,y,z+.54),(width*.89,depth*.78,.29),plant,parent,col)
+
+
+# Public realm fixes the corner alignment and access hierarchy before tower detailing.
+site = collection("00 · Implantación y trazado urbano")
+campus = anchor("campus",(0,0,0),site)
+ground = bpy.data.objects.new("Terreno y vías",None)
+site.objects.link(ground)
+ground.parent = campus
+ground["terrain"] = True
+polygon("Base urbana",[(-79,-92),(67,-92),(67,81),(-79,81)],-.31,.8,stone,ground,site)
+polygon("Límite del predio",list(map(meters,SITE_BOUNDARY)),0,.3,light_concrete,ground,site)
+
+roads = [
+    ("Av. Paucarbamba",[(331,320),(412,455),(506,611),(560,740)],12),
+    ("Av. 12 de Abril",[(574,811),(689,785),(821,752),(948,702),(1080,656)],13),
+    ("Av. Manuel J. Calle",[(937,719),(963,589),(994,400),(1034,185),(1068,0)],11.5),
+]
+def road_strip(path, width):
+    left, right = [], []
+    for index,(x,y) in enumerate(path):
+        previous = path[max(index-1,0)]
+        following = path[min(index+1,len(path)-1)]
+        dx,dy = following[0]-previous[0], following[1]-previous[1]
+        scale = width/(2*hypot(dx,dy))
+        left.append((x-dy*scale,y+dx*scale))
+        right.append((x+dy*scale,y-dx*scale))
+    return left + right[::-1]
+
+
+for road_index,(name, points, width) in enumerate(roads):
+    path = list(map(meters,points))
+    polygon(name,road_strip(path,width),-.042+road_index*.002,.16,asphalt,ground,site)
+    for i,(start,end) in enumerate(zip(path,path[1:])):
+        distance = hypot(end[0]-start[0],end[1]-start[1])
+        angle = atan2(end[1]-start[1],end[0]-start[0])
+        for offset in range(3,int(distance),7):
+            x = start[0] + cos(angle)*offset
+            y = start[1] + sin(angle)*offset
+            primitive("Trazo vial",(x,y,-.026),(2.65,.095,.012),road_mark,ground,site,angle)
+        if i == 1:
+            text("Nombre de vía",name,((start[0]+end[0])/2,(start[1]+end[1])/2,-.018),.68,road_mark,ground,site).rotation_euler.z = angle
+
+feature_nodes = {}
+for key, name, point, _ in SITE_FEATURES:
+    xy = meters(point)
+    feature_nodes[key] = anchor(key,(*xy,0),site,ground if key == "redondel" else campus)
+
+roundabout = feature_nodes["redondel"]
+for radius,z,mat in [(18,-.06,asphalt),(11,.04,light_concrete),(10.65,.15,plant)]:
+    points = [(radius*cos(i*pi/24),radius*sin(i*pi/24)) for i in range(48)]
+    polygon("Anillo del redondel",points,z,.17,mat,roundabout,site)
+primitive("Pedestal",(0,0,.62),(2.8,2.8,.94),concrete,roundabout,site)
+primitive("Hito urbano",(0,0,1.65),(.64,.64,1.22),dark,roundabout,site)
+for angle in [0,1.25,2.5,3.75,5]:
+    x,y = 7.6*cos(angle),7.6*sin(angle)
+    planter(x,y,.17,2.8,1.35,roundabout,site,mat=stone)
+
+for key, road_point, yard_point in [
+    ("acceso-paucarbamba",(548,635),(660,537)),
+    ("acceso-manuel",(1003,358),(754,337)),
+]:
+    access = feature_nodes[key]
+    ox,oy,_ = access.location
+    outside = meters(road_point)
+    inside_point = meters(yard_point)
+    bar("Sendero accesible",(outside[0]-ox,outside[1]-oy),(inside_point[0]-ox,inside_point[1]-oy),
+        .045,2.6,.12,stone,access,site)
+    for x in [-1.3,1.3]:
+        primitive("Poste de acceso",(x,0,1.29),(.20,.20,2.58),dark,access,site)
+    primitive("Portal",(0,0,2.63),(2.82,.33,.49),blue,access,site)
+    text("Identificación del acceso","Público" if key.endswith("paucarbamba") else "Servicios",(0,-.175,2.50),.24,white,access,site,0)
+
+for n, center in enumerate([(578,620),(932,627),(978,371)]):
+    x,y = meters(center)
+    for i in range(6):
+        angle = -.63 if n != 2 else .21
+        offset = (i-2.5)*.62
+        primitive("Franja peatonal",(x+offset*cos(angle),y+offset*sin(angle),.02),
+                  (.31,4.55,.02),road_mark,ground,site,angle)
+
+plaza = feature_nodes["plaza-central"]
+px,py,_ = plaza.location
+for u in range(-3,4):
+    for v in range(-5,6):
+        primitive("Adoquín de plaza",(u*1.73,v*1.65,.10),(1.68,1.59,.16),
+                  stone if (u+v)%3 else light_concrete,plaza,site)
+for u,v in [(-3,-3),(2,-4),(-3,2),(2,3),(-4,-.2)]:
+    planter(u*1.75,v*1.62,.19,2.1,1.55,plaza,site)
+    tree(u*1.75,v*1.62,.57,plaza,site,.68)
+for point in [(507,367),(481,509),(623,574),(894,647),(928,551),(966,414),(986,159),(700,65),(564,163),(872,105)]:
+    x,y = meters(point)
+    planter(x,y,0,2.7,1.25,ground,site)
+    tree(x,y,.34,ground,site,rng.uniform(.63,1.02))
+
+for key, points, z, width in [
+    ("pasarela-i-iii",[(628,497),(746,517)],4.3,5.6),
+    ("pasarela-ii-iv",[(760,160),(856,177)],7.4,5.0),
+    ("pasarela-ii-i",[(670,285),(789,310),(783,390)],4.0,4.3),
+]:
+    bridge = feature_nodes[key]
+    cx,cy,_ = bridge.location
+    local_path = [(x-cx,y-cy) for x,y in map(meters,points)]
+    for start,end in zip(local_path,local_path[1:]):
+        bar("Losa del puente",start,end,z,width,.38,concrete,bridge,site)
+        bar("Galería acristalada",start,end,z+1.35,width-.18,2.59,glass_light,bridge,site)
+        bar("Cubierta de conexión",start,end,z+2.7,width+.12,.23,light_concrete,bridge,site)
+
+# Footprints are registered independently to the supplied drawing coordinates.
+def perimeter(points):
+    if sum(ax*by-bx*ay for (ax,ay),(bx,by) in zip(points,points[1:]+points[:1])) < 0:
+        points = points[::-1]
+    return zip(points, points[1:]+points[:1])
+
+
+def skin(tower, outline, height, level, parent, col):
+    for (ax,ay),(bx,by) in perimeter(outline):
         length = hypot(bx-ax,by-ay)
-        angle = atan2(by-ay,bx-ax)
-        box("Exterior · vidrio curvo",x,y,1.72,length+.07,.19,2.84,glass_light if index%3==0 else glass,slab,col,angle,True)
-        band = 3.14 if floor else 3.29
-        box("Exterior · banda marfil",x,y-.17,band,length+.09,.55,.58,white,slab,col,angle,True)
-        box("Exterior · montante azul",ax,ay-.17,1.68,.16,.37,2.88,blue,slab,col,angle,True)
+        if length < .78:
+            continue
+        vx,vy = (bx-ax)/length,(by-ay)/length
+        nx,ny = vy,-vx
+        facing = atan2(vy,vx)
+        bays = max(1,round(length/(2.65 if tower in (3,4) else 3.45)))
+        pitch = length/bays
+        band = concrete if tower == 1 else white if tower == 2 else light_concrete
+        for i in range(bays):
+            x,y = ax+vx*pitch*(i+.5),ay+vy*pitch*(i+.5)
+            if tower >= 3:
+                vertical = tower == 3 or i % 5 == 0
+                panel_width = .51 if vertical else .27
+                sill = .38 if level else .22
+                primitive("Exterior · vidrio entre machones",(x,y,height*.49),(pitch,.22,height-.22),
+                          glass_light if (i+level)%4==0 else glass,parent,col,facing,True)
+                primitive("Exterior · machón continuo",(x-vx*pitch*.44+nx*.23,y-vy*pitch*.44+ny*.23,height/2),
+                          (panel_width,.53,height),mortar,parent,col,facing,True)
+                for course in range(round(height/.17)):
+                    primitive("Exterior · ladrillo visto",(x-vx*pitch*.44+nx*.50,y-vy*pitch*.44+ny*.50,.11+course*.164),
+                              (panel_width-.02,.025,.151),brick[(i+course+level)%len(brick)],parent,col,facing,True)
+                primitive("Exterior · parteluz grafito",(x+nx*.14,y+ny*.14,height/2),
+                          (.065,.12,height-.23),dark,parent,col,facing,True)
+                if level > 0 and (tower == 3 and i%3==1 or tower == 4 and i%4==2):
+                    primitive("Exterior · balcón verde",(x+nx*.38,y+ny*.38,sill),(pitch*.78,.55,.20),
+                              band,parent,col,facing,True)
+                    primitive("Exterior · jardinera",(x+nx*.39,y+ny*.39,sill+.27),(pitch*.75,.42,.33),
+                              plant,parent,col,facing,True)
+                if tower == 4 and ny > .35:
+                    for offset in (-.32,-.14,.14,.32):
+                        primitive("Exterior · brise-soleil",(x+vx*pitch*offset+nx*.32,y+vy*pitch*offset+ny*.32,height/2),
+                                  (.075,.27,height-.48),dark,parent,col,facing,True)
+            else:
+                primitive("Exterior · panel prefabricado",(x-nx*.07,y-ny*.07,height/2),
+                          (pitch,.36,height),band,parent,col,facing,True)
+                primitive("Exterior · vano profundo",(x+nx*.15,y+ny*.15,height*.55),
+                          (pitch*(.84 if tower==1 else .66),.21,height*(.46 if tower==1 else .51)),
+                          black_glass if tower==1 else glass,parent,col,facing,True)
+                if tower == 2:
+                    primitive("Exterior · marco blanco",(x+nx*.22,y+ny*.22,height*.24),
+                              (pitch*.74,.17,.12),white,parent,col,facing,True)
+        if tower >= 3:
+            bar("Exterior · canto de hormigón",(ax+nx*.21,ay+ny*.21),(bx+nx*.21,by+ny*.21),
+                height-.14,.43,.28,band,parent,col,True)
 
-def brick_front(slab,col,w,d,index):
-    x = -w/2+2.8 if index==3 else w/2-2.8
-    box("Exterior · masa terracota",x,-d/2-.20,1.73,5.6,.71,3.64,brick[0],slab,col,facade=True)
-    for row in range(22):
-        for column in range(7):
-            dx=(column-3)*.75+(row%2)*.22
-            box("Exterior · aparejo",x+dx,-d/2-.566,row*.16+.115,.70,.06,.135,
-                brick[rng.randrange(len(brick))],slab,col,facade=True)
 
-for index,(x,y,w,d,facade) in enumerate(layouts,1):
-    tower_col = collection("Torre " + romans[index-1] + " · estructura")
-    tower = anchor(f"torre{index}",x,y,0,tower_col,campus)
-    levels = entities[f"torre{index}"]["attributes"]["levels"]
-    box("Exterior · basamento",0,0,.15,w+.65,d+.65,.42,stone,tower,tower_col,facade=True)
-    for floor in range(levels):
-        col = collection(f"Torre {romans[index-1]} · Nivel {floor}")
-        slab = anchor(f"p{index}-{floor}",0,0,.45+floor*3.52,col,tower)
-        box("Losa independiente",0,0,.04,w,d,.22,concrete,slab,col)
-        if index == 1:
-            curved_facade(slab,col,w,d,floor)
-        else:
-            for bay in range(10):
-                bx = (bay-4.5)*w/10
-                box("Exterior · paño frontal",bx,-d/2,1.63,w/10-.10,.20,2.74,
-                    glass_light if bay%3==0 else glass,slab,col,facade=True)
-                box("Exterior · parteluz",bx-w/20,-d/2-.14,1.63,.15,.20,2.84,
-                    blue if index==2 else dark,slab,col,facade=True)
-            box("Exterior · franja de concreto",0,-d/2-.19,3.21,w+.20,.68,.52,facade,slab,col,facade=True)
-        if index >= 3:
-            brick_front(slab,col,w,d,index)
-        box("Exterior · paño posterior",0,d/2,1.7,w,.25,2.84,glass,slab,col,facade=True)
-        for sign in (-1,1):
-            side = sign*w/2
-            box("Exterior · muro lateral",side,0,1.58,.26,d,3.08,facade,slab,col,facade=True)
-            for i in range(6):
-                box("Exterior · vano lateral",side+sign*.15,(i-2.5)*d/6,1.71,.15,d/6-.27,1.59,glass,slab,col,facade=True)
-        room_list = [r for r in ROOMS if r[:2]==(index,floor)]
-        for num,(_,_,key,_,unit) in enumerate(room_list):
-            width=(w-2)/max(1,len(room_list))
-            offset=(num-(len(room_list)-1)/2)*width
-            room = anchor(key,offset,0,.18,col,slab)
-            box("Pavimento interior",0,0,.07,width-.4,d-1.4,.09,light,room,col)
-            box("Circulación",0,-1.6,.13,width-.4,1.7,.03,inside,room,col)
-            box("Tabique interior",width/2-.26,2,1.09,.13,d*.52,2.18,white,room,col)
-            box("Mostrador",0,-4.15,.55,min(2.9,width*.45),.84,1.06,stone,room,col)
-            if key in {"consulta","consulta2"}:
-                box("Camilla de consultorio",-width*.23,1.7,.69,1.37,2.50,.52,linen,room,col)
-                box("Escritorio",width*.22,2.6,.71,2.1,.89,.30,stone,room,col)
-            children = [item for item in entities.values() if item["attributes"].get("parent")==key]
-            for n,item in enumerate(children):
-                step=min(4.85,width/max(1,len(children)))
-                obj = anchor(item["key"],(n-(len(children)-1)/2)*step,2.7,.21,col,room)
-                kind=item["type"]
-                if kind=="Bed":
-                    box("Base clínica",0,0,.44,1.38,2.30,.35,dark,obj,col)
-                    box("Colchón",0,0,.69,1.26,2.16,.20,linen,obj,col)
-                    box("Almohada",0,.64,.85,1.05,.53,.15,light,obj,col)
-                elif kind=="OperatingRoom":
-                    box("Área quirúrgica",0,0,.05,4.3,5,.08,inside,obj,col)
-                    box("Mesa quirúrgica",0,0,.86,.73,2.22,.18,linen,obj,col)
-                    box("Base central",0,0,.42,.38,.87,.73,white,obj,col)
-                    for shift in (-1,1):
-                        box("Luz quirúrgica",shift*.57,.25,2.53,.72,.61,.18,light,obj,col)
-                    if item["key"]=="qx2":
-                        device=anchor("monitor",1.31,1.25,0,col,obj)
-                        box("Carro de monitor",0,0,.7,.47,.45,1.4,white,device,col)
-                        box("Pantalla biomédica",0,0,1.48,.7,.27,.45,glass,device,col)
-                elif kind=="Equipment":
-                    box("Columna biomédica",0,0,.88,.39,.42,1.76,white,obj,col)
-                    box("Pantalla",0,0,1.75,.83,.26,.52,glass,obj,col)
-                elif kind in {"Camera","Sensor"}:
-                    px,height,depth = item["attributes"]["pose"]["position"]
-                    obj.location = (px,depth,height)
-                    box("Soporte",0,0,.12,.14,.18,.43,concrete,obj,col)
-                    box("Dispositivo",0,-.15,-.11,.46,.68,.29,white,obj,col)
-                    box("Frente del dispositivo",0,-.50,-.11,.24,.05,.20,dark,obj,col)
+def prism_for(tower, level, height, center, parent, col):
+    if tower == 1:
+        points = [(765,555),(802,557),(800,611),(781,631),(756,604)]
+    elif tower == 2:
+        points = [(722,251),(744,250),(758,254),(766,267),(763,279),(753,288),(734,288),(717,281)]
+    else:
+        return
+    local = [(x-center[0],y-center[1]) for x,y in map(meters,points)]
+    polygon("Exterior · núcleo de cristal",local,height-.02,height,black_glass,parent,col,True)
+    for begin,end in perimeter(local):
+        primitive("Exterior · nervio del núcleo",(*begin,height/2),(.085,.085,height),
+                  dark,parent,col,exterior=True)
+        bar("Exterior · junta de cristal",begin,end,height-.17,.095,.10,dark,parent,col,True)
+    if tower==2 and level==0:
+        x,y = local[3]
+        primitive("Exterior · pórtico curvo",(x+.24,y,2.83),(2.3,4.45,.19),glass_light,parent,col,exterior=True)
 
-    roof=levels*3.52+.44
-    box("Exterior · azotea",0,0,roof,w+.36,d+.36,.33,facade,tower,tower_col,facade=True)
-    box("Exterior · volumen técnico",1,2,roof+.69,w*.34,d*.33,1.34,concrete,tower,tower_col,facade=True)
-    if index==1:
-        box("Exterior · marquesina de cristal",0,-d/2-3.1,3.24,w*.72,4,.24,glass_light,tower,tower_col,facade=True)
-        for pillar in (-7,7):
-            box("Exterior · soporte azul",pillar,-d/2-4.5,1.56,.29,.29,3.1,blue,tower,tower_col,facade=True)
-        lettering("Clínica Santa Ana",(0,-d/2-2.55,roof-.58),.76,blue,tower,tower_col)
-    if index>=3:
-        sx=-w/2+2.8 if index==3 else w/2-2.8
-        lettering("✚",(sx,-d/2-.68,roof-1.4),1.36,blue,tower,tower_col)
-        lettering("Santa Ana",(sx,-d/2-.68,roof-2.45),.68,white,tower,tower_col)
-        lettering("Torre "+romans[index-1],(sx,-d/2-.68,roof-3.77),.66,white,tower,tower_col)
 
-for z in (3.9,7.42,10.94):
-    box("Conexión acristalada III–IV",-.28,-7.4,z,8.5,5.5,2.74,glass_light,campus,site)
-    box("Marco estructural del puente",-.28,-7.4,z-1.4,8.6,5.63,.31,concrete,campus,site)
-for x in (-14,13):
-    box("Conexión de servicios",x,1.35,3.75,6,5.5,2.62,glass,campus,site)
-box("Núcleo vertical acristalado",-.3,-4.02,8,3.9,4.2,16,glass,campus,site)
-box("Frente de emergencias",16,-17.6,3.21,17,5,.62,concrete,campus,site)
-box("Señal roja",16,-20.18,3.25,6.9,.13,.88,red,campus,site)
-lettering("Emergencias",(16,-20.27,3.07),.54,white,campus,site)
-for x in (9.7,22.3):
-    box("Pilar de emergencias",x,-18.75,1.58,.64,.60,3.1,concrete,campus,site)
-for i in range(7):
-    x=10+i*2
-    box("Borde terraza ajardinada",x,-17.1,3.64,1.9,1.8,.32,stone,campus,site)
-    box("Plantación de terraza",x,-17.1,3.83,1.7,1.65,.27,plant,campus,site)
-for i in range(5):
-    box("Iluminación marquesina",11+i*2.4,-19.2,2.86,.46,.75,.14,amber,campus,site)
+def room_interior(tower, key, origin, width, depth, parent, col):
+    room = anchor(key,(*origin,.15),col,parent)
+    primitive("Piso interior",(0,0,.033),(width,depth,.072),inside,room,col)
+    parking = key.startswith(("parqueo","recarga","servicios-b"))
+    if parking:
+        primitive("Carril de transferencia",(0,0,.082),(width*.95,depth*.22,.028),asphalt,room,col)
+        for y in (-depth*.29,depth*.29):
+            for i in range(5):
+                x = (i-2)*width/5.4
+                primitive("Bandeja de estacionamiento",(x,y,.105),(width/5.8,depth*.34,.06),asphalt,room,col)
+                for side in (-1,1):
+                    primitive("Guía de bandeja",(x+side*width/15,y,.155),(.058,depth*.33,.035),parking_yellow,room,col)
+            for x in (-width*.46,width*.46):
+                primitive("Columna del sótano",(x,y,1.16),(.31,.31,2.21),light_concrete,room,col)
+        if key.startswith("parqueo"):
+            x = width*.42
+            primitive("Transferencia automatizada",(x,-.15,.29),(.88,1.44,.32),dark,room,col)
+            for y in (-.62,.62):
+                primitive("Guía del elevador",(x,y,1.09),(.09,.11,2.17),orange,room,col)
+        if key == "recarga-ve":
+            for i in range(4):
+                primitive("Cargador eléctrico",((i-1.5)*1.5,depth*.33,.62),(.36,.48,1.2),blue,room,col)
+    elif key == "auditorio":
+        primitive("Pabellón de auditorio",(0,.4,1.49),(width,depth*.83,2.85),glass,room,col,exterior=True)
+        for j in range(3):
+            for i in range(5):
+                primitive("Asiento",((i-2)*.64,(j-1)*.75,.39),(.49,.50,.73),wood,room,col)
+        primitive("Foro",(0,depth*.29,.20),(width*.72,1.43,.34),dark,room,col)
+    elif key == "cafeteria":
+        for dx in (-width*.27,width*.23):
+            for dy in (-depth*.26,depth*.22):
+                primitive("Mesa",(dx,dy,.80),(1.05,.92,.14),wood,room,col)
+                primitive("Pata",(dx,dy,.42),(.12,.12,.75),dark,room,col)
+        for j in (-1,1):
+            for x in (-width*.46,width*.46):
+                primitive("Columna de pérgola",(x,j*depth*.41,1.52),(.13,.13,3),wood,room,col)
+        for i in range(11):
+            primitive("Listón",((i/10-.5)*width,0,3.04),(.12,depth*.94,.27),wood,room,col)
+    else:
+        primitive("Tabique lateral",(width/2-.075,0,1.28),(.14,depth,2.45),light,room,col)
+        primitive("Tabique posterior",(0,depth/2-.075,1.28),(width,.14,2.45),light,room,col)
+        primitive("Mostrador",(-width*.19,-depth*.33,.53),(min(2.2,width*.51),.73,1.04),white,room,col)
+        if key in {"consulta","consulta2","consultorios-ampliacion","habitaciones-ampliacion","intermedios"}:
+            primitive("Camilla representativa",(width*.23,depth*.18,.62),(1.23,2.25,.48),linen,room,col)
+    children = [item for item in entities.values() if item["attributes"].get("parent") == key]
+    fixtures(room,children,width,depth,col)
+    return room
 
-bpy.ops.object.light_add(type="SUN",rotation=(radians(32),radians(-24),radians(-25)))
+
+def fixtures(parent, children, width, depth, col):
+    for index,item in enumerate(children):
+        key,kind = item["key"],item["type"]
+        step = min(4.15,(width-.5)/max(1,len(children)))
+        obj = anchor(key,((index-(len(children)-1)/2)*step,depth*.08,.1),col,parent)
+        if kind == "Bed":
+            primitive("Base clínica",(0,0,.38),(1.15,2.10,.53),dark,obj,col)
+            primitive("Colchón",(0,0,.69),(1.07,2.06,.21),linen,obj,col)
+            primitive("Almohada",(0,.59,.84),(.89,.48,.12),light,obj,col)
+        elif kind == "OperatingRoom":
+            primitive("Cirugía",(0,0,.025),(min(step*.91,3.6),4.1,.04),white,obj,col)
+            primitive("Mesa quirúrgica",(0,0,.8),(.69,2.12,.20),linen,obj,col)
+            primitive("Columna de mesa",(0,0,.35),(.41,.65,.69),dark,obj,col)
+            primitive("Luminaria quirúrgica",(0,0,2.75),(1.18,.54,.18),white,obj,col)
+            fixtures(obj,[e for e in entities.values() if e["attributes"].get("parent")==key],1.55,3,col)
+        elif kind == "Equipment":
+            obj.location.x += .95 if parent.name == "qx2" else 0
+            primitive("Columna biomédica",(0,0,.72),(.41,.46,1.34),white,obj,col)
+            primitive("Pantalla biomédica",(0,0,1.57),(.70,.26,.43),glass,obj,col)
+        elif kind in {"Camera","Sensor"}:
+            x,height,y = item["attributes"]["pose"]["position"]
+            obj.location = (x,y,height)
+            primitive("Soporte",(0,0,.12),(.15,.15,.39),concrete,obj,col)
+            primitive("Dispositivo",(0,-.16,-.10),(.43,.62,.28),white,obj,col)
+            primitive("Frente del dispositivo",(0,-.46,-.10),(.20,.06,.17),dark,obj,col)
+
+
+for tower,spec in TOWERS.items():
+    points = list(map(meters,spec["outline"]))
+    cx = sum(x for x,_ in points) / len(points)
+    cy = sum(y for _,y in points) / len(points)
+    outline = [(x-cx,y-cy) for x,y in points]
+    col = collection(f"{tower:02d} · Torre {spec['roman']} / estructura")
+    root = anchor(f"torre{tower}",(cx,cy,0),col,campus)
+    for item in entities.values():
+        attrs = item["attributes"]
+        if item["type"] != "Floor" or attrs["parent"] != root.name:
+            continue
+        key = item["key"]
+        index = attrs["levelIndex"]
+        underground = attrs.get("underground",False)
+        rooftop = attrs.get("rooftop",False)
+        level_col = collection(f"{tower:02d} · Torre {spec['roman']} / {attrs['name']}")
+        slab = anchor(key,(0,0,attrs["elevation"]),level_col,root)
+        factor = (.84 if index>=4 else .93 if index>=2 else 1) if tower==1 else (
+            .82 if tower==4 and index>=6 else .91 if tower==4 and index>=5 else 1)
+        boundary = [(x*factor,y*factor) for x,y in outline]
+        polygon("Losa de nivel",boundary,.13,.29,concrete if underground else light_concrete,slab,level_col)
+        if underground:
+            depth = spec["basements"][-index-1]
+            for a,b in perimeter(boundary):
+                bar("Exterior · muro de contención",a,b,depth*.45,.30,depth*.90,concrete,slab,level_col,True)
+        elif not rooftop:
+            height=spec["heights"][index]
+            skin(tower,boundary,height,index,slab,level_col)
+            prism_for(tower,index,height,(cx,cy),slab,level_col)
+            if tower in (3,4):
+                for cabin in range(2):
+                    x = (-2.3 if tower==3 else 2.1)+cabin*1.60
+                    primitive("Núcleo de ascensor",(x,3.3,1.14),(1.31,1.42,2.21),concrete,slab,level_col)
+                    primitive("Puerta de ascensor",(x,2.56,1.08),(1.01,.12,1.97),orange,slab,level_col)
+        level_rooms = [item for item in entities.values() if item["type"]=="Room" and item["attributes"]["parent"]==key]
+        extent_x = max(x for x,_ in boundary)-min(x for x,_ in boundary)
+        span = min(extent_x*.55,15)
+        for num,room in enumerate(level_rooms):
+            width = span if len(level_rooms)==1 else span/len(level_rooms)
+            room_interior(tower,room["key"],((num-(len(level_rooms)-1)/2)*(width+.45),0),
+                          width,min(7.1, min(y for _,y in boundary)*-.89),slab,level_col)
+        if rooftop:
+            for x,y in boundary[::2]:
+                planter(x*.78,y*.76,.16,2.3,.81,slab,level_col)
+                tree(x*.78,y*.76,.66,slab,level_col,.44)
+            for a,b in perimeter(boundary):
+                bar("Parapeto de azotea",a,b,.57,.17,.90,white,slab,level_col)
+    height = sum(spec["heights"])
+    if tower in (1,2):
+        factor = .84 if tower == 1 else 1
+        polygon("Exterior · cubierta",[(x*factor,y*factor) for x,y in outline],height+.19,.28,
+                concrete if tower==1 else white,root,col,True)
+        primitive("Exterior · mobiliario técnico",(0,1,height+.82),(5.2,4.3,1.38),white,root,col,exterior=True)
+    if tower == 1:
+        x,y = meters((781,617))
+        # Sloped vertical cap, visible above the flanking precast wings.
+        local = [(x-cx-2.1,y-cy+1.6),(x-cx+2.3,y-cy+1.6),(x-cx,y-cy-.29)]
+        polygon("Exterior · remate prismático",local,height+2.35,2.57,black_glass,root,col,True)
+    if tower == 2:
+        x,y = meters((769,277))
+        primitive("Exterior · pilastra blanca del acceso",(x-cx,y-cy,height*.47),(.86,1.2,height*.95),white,root,col,exterior=True)
+        text("Clínica Santa Ana vertical","S\nA\nN\nT\nA\n \nA\nN\nA",(x-cx+.04,y-cy-.62,height-2.2),
+             .45,blue,root,col,0,True)
+    for index,label in [(tower,"Torre "+spec["roman"])]:
+        front = min(outline,key=lambda point:point[1])
+        text("Identificador de torre",label,(front[0],front[1]-.20,3.0),.66,blue if index==2 else white,root,col,0,True)
+
+# Keep individual meshes, editable curves and floor collections in the Blender file.
+bpy.ops.object.light_add(type="SUN",rotation=(radians(37),radians(-21),radians(-36)))
 bpy.context.object.data.energy = 2.4
 bpy.context.preferences.filepaths.save_version = 0
-bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/"spatial/Santa-Ana.blend"))
-bpy.ops.export_scene.gltf(filepath=str(ROOT/"web/public/media/santa-ana.glb"),export_format="GLB",
+bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/"spatial/Santa-Ana.blend"),compress=True)
+
+# Bake geometry per spatial parent, material and visibility. Preserve all selectable anchors.
+groups = defaultdict(list)
+for obj in bpy.context.scene.objects:
+    if obj.type in {"MESH","FONT"}:
+        groups[(obj.parent,obj.data.materials[0],bool(obj.get("exterior")))].append(obj)
+depsgraph = bpy.context.evaluated_depsgraph_get()
+export_batches = []
+for (parent,mat,exterior),objects in groups.items():
+    vertices,faces = [],[]
+    for obj in objects:
+        evaluated = obj.evaluated_get(depsgraph) if obj.type == "FONT" else None
+        mesh = evaluated.to_mesh() if evaluated else obj.data
+        matrix = obj.matrix_local
+        offset = len(vertices)
+        vertices.extend(tuple(matrix @ v.co) for v in mesh.vertices)
+        faces.extend(tuple(offset+i for i in polygon.vertices) for polygon in mesh.polygons)
+        if evaluated:
+            evaluated.to_mesh_clear()
+    export_batches.append((parent,mat,exterior,objects[0].users_collection[0],vertices,faces))
+bpy.data.batch_remove(ids=[obj for objects in groups.values() for obj in objects])
+for parent,mat,exterior,col,vertices,faces in export_batches:
+    merged = bpy.data.meshes.new(mat.name)
+    merged.from_pydata(vertices,[],faces)
+    merged.materials.append(mat)
+    node = bpy.data.objects.new(("Exterior · " if exterior else "")+mat.name,merged)
+    node.parent = parent
+    col.objects.link(node)
+    if exterior:
+        node["exterior"] = True
+bpy.ops.export_scene.gltf(filepath=os.environ.get("SANTA_ANA_GLB_OUTPUT",str(ROOT/"web/public/media/santa-ana.glb")),
+                          export_format="GLB",
                           export_extras=True,export_lights=False)

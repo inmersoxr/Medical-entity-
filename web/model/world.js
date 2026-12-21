@@ -82,7 +82,7 @@ export function fresh() {
   store(worlds.centro, 'institucion', record('institucion', 'Institution', 'Centro Médico del Austro · ficticio'));
   store(worlds.centro, 'grant-vega', record('grant-vega', 'WorldGrant', 'Intercambio de disponibilidad con Dra. Vega', 'activo', { peer: 'vega' }));
   store(worlds.centro, 'grant-mora', record('grant-mora', 'WorldGrant', 'Intercambio de disponibilidad con Dr. Mora', 'activo', { peer: 'mora' }));
-  const snapshot = { version: schemaVersion, generation: crypto.randomUUID(), revision: 0, worlds, receipts: {} };
+  const snapshot = { version: schemaVersion, topologyRevision: catalog.topologyRevision, generation: crypto.randomUUID(), revision: 0, worlds, receipts: {} };
   publish(snapshot, clinic, 'mora', worlds[clinic].entities['cita-dia'], 'seed');
   for (const [space, world] of Object.entries(worlds)) {
     world.memory.createdAt = at();
@@ -91,6 +91,23 @@ export function fresh() {
       .map(([key, rule]) => [key, { role: rule.role, entityType: rule.kind, label: rule.label, simulated: true }]));
   }
   return snapshot;
+}
+// Add or update architectural records without resetting the rehearsal or its receipts.
+export function upgradeTopology(snapshot) {
+  if ((snapshot.topologyRevision ?? 0) >= catalog.topologyRevision) return snapshot;
+  const next = structuredClone(snapshot);
+  const world = next.worlds[clinic];
+  for (const item of catalog.worlds[clinic]) {
+    if (!spatialTypes.includes(item.type)) continue;
+    const existing = world.entities[item.key];
+    store(world, item.key, {
+      ...item, attributes: { ...existing?.attributes, ...item.attributes },
+      state: { ...item.state, ...existing?.state }
+    });
+  }
+  next.topologyRevision = catalog.topologyRevision;
+  next.revision++;
+  return next;
 }
 const exchanges = {
   [clinic]: ['Appointment', 'DiagnosticResult', 'SurgeryRequest'],

@@ -6,7 +6,18 @@
         "key": "campus",
         "type": "Campus",
         "attributes": {
-          "name": "Clínica Santa Ana"
+          "name": "Clínica Santa Ana",
+          "expansion": {
+            "inaugurationDate": "2026-11-25",
+            "builtAreaM2": 16000,
+            "consultorios": 122,
+            "habitaciones": 24,
+            "cuidadosIntermedios": 4,
+            "ascensores": 4,
+            "parqueaderos": 156,
+            "cargadoresVE": 4,
+            "areasVerdesM2": 2905
+          }
         }
       },
       {
@@ -14,9 +25,12 @@
         "key": "torre1",
         "type": "Tower",
         "attributes": {
-          "name": "Torre 1",
+          "name": "Torre I",
           "parent": "campus",
-          "levels": 4
+          "levels": 5,
+          "basements": 0,
+          "access": "Av. Paucarbamba, redondel José Peralta",
+          "summary": "Edificio esquinero de hormigón prefabricado, cuerpos escalonados y prisma central oscuro."
         }
       },
       {
@@ -24,8 +38,10 @@
         "key": "p1-0",
         "type": "Floor",
         "attributes": {
-          "name": "Piso 0",
-          "parent": "torre1"
+          "name": "Planta baja",
+          "parent": "torre1",
+          "elevation": 0,
+          "levelIndex": 0
         }
       },
       {
@@ -34,7 +50,9 @@
         "type": "Floor",
         "attributes": {
           "name": "Piso 1",
-          "parent": "torre1"
+          "parent": "torre1",
+          "elevation": 4.0,
+          "levelIndex": 1
         }
       },
       {
@@ -43,7 +61,9 @@
         "type": "Floor",
         "attributes": {
           "name": "Piso 2",
-          "parent": "torre1"
+          "parent": "torre1",
+          "elevation": 7.65,
+          "levelIndex": 2
         }
       },
       {
@@ -52,7 +72,20 @@
         "type": "Floor",
         "attributes": {
           "name": "Piso 3",
-          "parent": "torre1"
+          "parent": "torre1",
+          "elevation": 11.2,
+          "levelIndex": 3
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "p1-4",
+        "type": "Floor",
+        "attributes": {
+          "name": "Piso 4",
+          "parent": "torre1",
+          "elevation": 14.75,
+          "levelIndex": 4
         }
       },
       {
@@ -60,9 +93,14 @@
         "key": "torre2",
         "type": "Tower",
         "attributes": {
-          "name": "Torre 2",
+          "name": "Torre II",
           "parent": "campus",
-          "levels": 5
+          "levels": 7,
+          "basements": 1,
+          "access": "Av. Manuel J. Calle, conexión por el patio",
+          "summary": "Fachada blanca y núcleo vertical curvo acristalado.",
+          "plotAreaM2": 829.5,
+          "registeredBuiltAreaM2": 1864.75
         }
       },
       {
@@ -70,8 +108,10 @@
         "key": "p2-0",
         "type": "Floor",
         "attributes": {
-          "name": "Piso 0",
-          "parent": "torre2"
+          "name": "Planta baja",
+          "parent": "torre2",
+          "elevation": 0,
+          "levelIndex": 0
         }
       },
       {
@@ -80,7 +120,9 @@
         "type": "Floor",
         "attributes": {
           "name": "Piso 1",
-          "parent": "torre2"
+          "parent": "torre2",
+          "elevation": 3.85,
+          "levelIndex": 1
         }
       },
       {
@@ -89,7 +131,9 @@
         "type": "Floor",
         "attributes": {
           "name": "Piso 2",
-          "parent": "torre2"
+          "parent": "torre2",
+          "elevation": 7.2,
+          "levelIndex": 2
         }
       },
       {
@@ -98,7 +142,9 @@
         "type": "Floor",
         "attributes": {
           "name": "Piso 3",
-          "parent": "torre2"
+          "parent": "torre2",
+          "elevation": 10.55,
+          "levelIndex": 3
         }
       },
       {
@@ -107,7 +153,43 @@
         "type": "Floor",
         "attributes": {
           "name": "Piso 4",
-          "parent": "torre2"
+          "parent": "torre2",
+          "elevation": 13.8,
+          "levelIndex": 4
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "p2-5",
+        "type": "Floor",
+        "attributes": {
+          "name": "Piso 5",
+          "parent": "torre2",
+          "elevation": 17.05,
+          "levelIndex": 5
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "p2-6",
+        "type": "Floor",
+        "attributes": {
+          "name": "Piso 6",
+          "parent": "torre2",
+          "elevation": 20.25,
+          "levelIndex": 6
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "p2--1",
+        "type": "Floor",
+        "attributes": {
+          "name": "Sótano 1",
+          "parent": "torre2",
+          "elevation": -3.25,
+          "levelIndex": -1,
+          "underground": true
         }
       },
       {
@@ -115,9 +197,12 @@
         "key": "torre3",
         "type": "Tower",
         "attributes": {
-          "name": "Torre 3",
+          "name": "Torre III",
           "parent": "campus",
-          "levels": 4
+          "levels": 7,
+          "basements": 3,
+          "access": "Paucarbamba y plaza interna",
+          "summary": "Torre de ampliación con machones de ladrillo, vanos verticales, jardineras y terraza."
         }
       },
       {
@@ -125,8 +210,10 @@
         "key": "p3-0",
         "type": "Floor",
         "attributes": {
-          "name": "Piso 0",
-          "parent": "torre3"
+          "name": "Planta baja",
+          "parent": "torre3",
+          "elevation": 0,
+          "levelIndex": 0
         }
       },
       {
@@ -135,7 +222,9 @@
         "type": "Floor",
         "attributes": {
           "name": "Piso 1",
-          "parent": "torre3"
+          "parent": "torre3",
+          "elevation": 4.25,
+          "levelIndex": 1
         }
       },
       {
@@ -144,7 +233,9 @@
         "type": "Floor",
         "attributes": {
           "name": "Piso 2",
-          "parent": "torre3"
+          "parent": "torre3",
+          "elevation": 7.85,
+          "levelIndex": 2
         }
       },
       {
@@ -153,7 +244,90 @@
         "type": "Floor",
         "attributes": {
           "name": "Piso 3",
-          "parent": "torre3"
+          "parent": "torre3",
+          "elevation": 11.45,
+          "levelIndex": 3
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "p3-4",
+        "type": "Floor",
+        "attributes": {
+          "name": "Piso 4",
+          "parent": "torre3",
+          "elevation": 15.05,
+          "levelIndex": 4
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "p3-5",
+        "type": "Floor",
+        "attributes": {
+          "name": "Piso 5",
+          "parent": "torre3",
+          "elevation": 18.65,
+          "levelIndex": 5
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "p3-6",
+        "type": "Floor",
+        "attributes": {
+          "name": "Piso 6",
+          "parent": "torre3",
+          "elevation": 22.25,
+          "levelIndex": 6
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "p3-azotea",
+        "type": "Floor",
+        "attributes": {
+          "name": "Azotea",
+          "parent": "torre3",
+          "elevation": 25.85,
+          "levelIndex": 7,
+          "rooftop": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "p3--1",
+        "type": "Floor",
+        "attributes": {
+          "name": "Sótano 1",
+          "parent": "torre3",
+          "elevation": -3.45,
+          "levelIndex": -1,
+          "underground": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "p3--2",
+        "type": "Floor",
+        "attributes": {
+          "name": "Sótano 2",
+          "parent": "torre3",
+          "elevation": -6.7,
+          "levelIndex": -2,
+          "underground": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "p3--3",
+        "type": "Floor",
+        "attributes": {
+          "name": "Sótano 3",
+          "parent": "torre3",
+          "elevation": -9.9,
+          "levelIndex": -3,
+          "underground": true
         }
       },
       {
@@ -161,9 +335,12 @@
         "key": "torre4",
         "type": "Tower",
         "attributes": {
-          "name": "Torre 4",
+          "name": "Torre IV",
           "parent": "campus",
-          "levels": 5
+          "levels": 7,
+          "basements": 3,
+          "access": "Av. Manuel J. Calle y plaza interna",
+          "summary": "Torre posterior de ladrillo, paños horizontales, brise-soleil y retranqueo superior."
         }
       },
       {
@@ -171,8 +348,10 @@
         "key": "p4-0",
         "type": "Floor",
         "attributes": {
-          "name": "Piso 0",
-          "parent": "torre4"
+          "name": "Planta baja",
+          "parent": "torre4",
+          "elevation": 0,
+          "levelIndex": 0
         }
       },
       {
@@ -181,7 +360,9 @@
         "type": "Floor",
         "attributes": {
           "name": "Piso 1",
-          "parent": "torre4"
+          "parent": "torre4",
+          "elevation": 4.1,
+          "levelIndex": 1
         }
       },
       {
@@ -190,7 +371,9 @@
         "type": "Floor",
         "attributes": {
           "name": "Piso 2",
-          "parent": "torre4"
+          "parent": "torre4",
+          "elevation": 7.55,
+          "levelIndex": 2
         }
       },
       {
@@ -199,7 +382,9 @@
         "type": "Floor",
         "attributes": {
           "name": "Piso 3",
-          "parent": "torre4"
+          "parent": "torre4",
+          "elevation": 11.0,
+          "levelIndex": 3
         }
       },
       {
@@ -208,7 +393,79 @@
         "type": "Floor",
         "attributes": {
           "name": "Piso 4",
-          "parent": "torre4"
+          "parent": "torre4",
+          "elevation": 14.35,
+          "levelIndex": 4
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "p4-5",
+        "type": "Floor",
+        "attributes": {
+          "name": "Piso 5",
+          "parent": "torre4",
+          "elevation": 17.7,
+          "levelIndex": 5
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "p4-6",
+        "type": "Floor",
+        "attributes": {
+          "name": "Piso 6",
+          "parent": "torre4",
+          "elevation": 20.9,
+          "levelIndex": 6
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "p4-azotea",
+        "type": "Floor",
+        "attributes": {
+          "name": "Azotea",
+          "parent": "torre4",
+          "elevation": 23.95,
+          "levelIndex": 7,
+          "rooftop": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "p4--1",
+        "type": "Floor",
+        "attributes": {
+          "name": "Sótano 1",
+          "parent": "torre4",
+          "elevation": -3.45,
+          "levelIndex": -1,
+          "underground": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "p4--2",
+        "type": "Floor",
+        "attributes": {
+          "name": "Sótano 2",
+          "parent": "torre4",
+          "elevation": -6.7,
+          "levelIndex": -2,
+          "underground": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "p4--3",
+        "type": "Floor",
+        "attributes": {
+          "name": "Sótano 3",
+          "parent": "torre4",
+          "elevation": -9.9,
+          "levelIndex": -3,
+          "underground": true
         }
       },
       {
@@ -218,7 +475,8 @@
         "attributes": {
           "name": "Recepción y acceso",
           "parent": "p1-0",
-          "unit": "recepcion"
+          "unit": "recepcion",
+          "representative": true
         }
       },
       {
@@ -228,7 +486,8 @@
         "attributes": {
           "name": "Consultorios",
           "parent": "p1-1",
-          "unit": "medico"
+          "unit": "medico",
+          "representative": true
         }
       },
       {
@@ -238,7 +497,8 @@
         "attributes": {
           "name": "Consultorio 102",
           "parent": "p1-1",
-          "unit": "medico"
+          "unit": "medico",
+          "representative": true
         }
       },
       {
@@ -248,7 +508,8 @@
         "attributes": {
           "name": "Hospitalización y enfermería",
           "parent": "p2-1",
-          "unit": "enfermeria"
+          "unit": "enfermeria",
+          "representative": true
         }
       },
       {
@@ -258,7 +519,8 @@
         "attributes": {
           "name": "Habitación 204",
           "parent": "p2-1",
-          "unit": "enfermeria"
+          "unit": "enfermeria",
+          "representative": true
         }
       },
       {
@@ -268,7 +530,8 @@
         "attributes": {
           "name": "Emergencias",
           "parent": "p2-0",
-          "unit": "enfermeria"
+          "unit": "enfermeria",
+          "representative": true
         }
       },
       {
@@ -278,7 +541,8 @@
         "attributes": {
           "name": "Cuidados intensivos",
           "parent": "p2-2",
-          "unit": "enfermeria"
+          "unit": "enfermeria",
+          "representative": true
         }
       },
       {
@@ -288,7 +552,8 @@
         "attributes": {
           "name": "Quirófanos y esterilización",
           "parent": "p3-1",
-          "unit": "quirofano"
+          "unit": "quirofano",
+          "representative": true
         }
       },
       {
@@ -298,7 +563,8 @@
         "attributes": {
           "name": "Laboratorio e imagenología",
           "parent": "p3-0",
-          "unit": "laboratorio"
+          "unit": "laboratorio",
+          "representative": true
         }
       },
       {
@@ -308,7 +574,8 @@
         "attributes": {
           "name": "Farmacia y bodega",
           "parent": "p4-0",
-          "unit": "farmacia"
+          "unit": "farmacia",
+          "representative": true
         }
       },
       {
@@ -318,7 +585,221 @@
         "attributes": {
           "name": "Dirección y área técnica",
           "parent": "p4-1",
-          "unit": "direccion"
+          "unit": "direccion",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorios-ampliacion",
+        "type": "Room",
+        "attributes": {
+          "name": "Consultorios de ampliación",
+          "parent": "p3-2",
+          "unit": "medico",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "habitaciones-ampliacion",
+        "type": "Room",
+        "attributes": {
+          "name": "Habitaciones de ampliación",
+          "parent": "p3-4",
+          "unit": "enfermeria",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "intermedios",
+        "type": "Room",
+        "attributes": {
+          "name": "Cuidados intermedios",
+          "parent": "p3-3",
+          "unit": "enfermeria",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "locales",
+        "type": "Room",
+        "attributes": {
+          "name": "Locales comerciales de la plaza",
+          "parent": "p3-0",
+          "unit": "direccion",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "parqueo-b1",
+        "type": "Room",
+        "attributes": {
+          "name": "Parqueadero automatizado · S1",
+          "parent": "p3--1",
+          "unit": "logistica",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "parqueo-b2",
+        "type": "Room",
+        "attributes": {
+          "name": "Parqueadero automatizado · S2",
+          "parent": "p3--2",
+          "unit": "logistica",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "parqueo-b3",
+        "type": "Room",
+        "attributes": {
+          "name": "Parqueadero automatizado · S3",
+          "parent": "p3--3",
+          "unit": "logistica",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "recarga-ve",
+        "type": "Room",
+        "attributes": {
+          "name": "Estaciones de carga · S1",
+          "parent": "p4--1",
+          "unit": "logistica",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "servicios-b2",
+        "type": "Room",
+        "attributes": {
+          "name": "Servicios de estacionamiento · S2",
+          "parent": "p4--2",
+          "unit": "logistica",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "servicios-b3",
+        "type": "Room",
+        "attributes": {
+          "name": "Servicios de estacionamiento · S3",
+          "parent": "p4--3",
+          "unit": "logistica",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "tecnica-t2",
+        "type": "Room",
+        "attributes": {
+          "name": "Área técnica · S1",
+          "parent": "p2--1",
+          "unit": "mantenimiento",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cafeteria",
+        "type": "Room",
+        "attributes": {
+          "name": "Cafetería y terraza ajardinada",
+          "parent": "p3-azotea",
+          "unit": "direccion",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "auditorio",
+        "type": "Room",
+        "attributes": {
+          "name": "Auditorio y terraza ajardinada",
+          "parent": "p4-azotea",
+          "unit": "direccion",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "acceso-paucarbamba",
+        "type": "SiteFeature",
+        "attributes": {
+          "name": "Acceso público · Av. Paucarbamba",
+          "parent": "campus",
+          "summary": "Pacientes y público"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "acceso-manuel",
+        "type": "SiteFeature",
+        "attributes": {
+          "name": "Acceso secundario · Av. Manuel J. Calle",
+          "parent": "campus",
+          "summary": "Operaciones y servicios"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "plaza-central",
+        "type": "SiteFeature",
+        "attributes": {
+          "name": "Plaza central de conexión",
+          "parent": "campus",
+          "summary": "Circulación y áreas verdes"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "pasarela-i-iii",
+        "type": "SiteFeature",
+        "attributes": {
+          "name": "Conexión cubierta · I–III",
+          "parent": "campus",
+          "summary": "Vínculo de circulación"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "pasarela-ii-iv",
+        "type": "SiteFeature",
+        "attributes": {
+          "name": "Conexión cubierta · II–IV",
+          "parent": "campus",
+          "summary": "Vínculo de circulación"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "pasarela-ii-i",
+        "type": "SiteFeature",
+        "attributes": {
+          "name": "Circulación interna · II–I",
+          "parent": "campus",
+          "summary": "Ruta a través del patio"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "redondel",
+        "type": "SiteFeature",
+        "attributes": {
+          "name": "Redondel José Peralta",
+          "parent": "campus",
+          "summary": "Referencia urbana"
         }
       },
       {
@@ -999,6 +1480,98 @@
       "gestion",
       "Dirección y área técnica",
       "direccion"
+    ],
+    [
+      3,
+      2,
+      "consultorios-ampliacion",
+      "Consultorios de ampliación",
+      "medico"
+    ],
+    [
+      3,
+      4,
+      "habitaciones-ampliacion",
+      "Habitaciones de ampliación",
+      "enfermeria"
+    ],
+    [
+      3,
+      3,
+      "intermedios",
+      "Cuidados intermedios",
+      "enfermeria"
+    ],
+    [
+      3,
+      0,
+      "locales",
+      "Locales comerciales de la plaza",
+      "direccion"
+    ],
+    [
+      3,
+      -1,
+      "parqueo-b1",
+      "Parqueadero automatizado · S1",
+      "logistica"
+    ],
+    [
+      3,
+      -2,
+      "parqueo-b2",
+      "Parqueadero automatizado · S2",
+      "logistica"
+    ],
+    [
+      3,
+      -3,
+      "parqueo-b3",
+      "Parqueadero automatizado · S3",
+      "logistica"
+    ],
+    [
+      4,
+      -1,
+      "recarga-ve",
+      "Estaciones de carga · S1",
+      "logistica"
+    ],
+    [
+      4,
+      -2,
+      "servicios-b2",
+      "Servicios de estacionamiento · S2",
+      "logistica"
+    ],
+    [
+      4,
+      -3,
+      "servicios-b3",
+      "Servicios de estacionamiento · S3",
+      "logistica"
+    ],
+    [
+      2,
+      -1,
+      "tecnica-t2",
+      "Área técnica · S1",
+      "mantenimiento"
+    ],
+    [
+      3,
+      "azotea",
+      "cafeteria",
+      "Cafetería y terraza ajardinada",
+      "direccion"
+    ],
+    [
+      4,
+      "azotea",
+      "auditorio",
+      "Auditorio y terraza ajardinada",
+      "direccion"
     ]
-  ]
+  ],
+  "topologyRevision": 2
 }

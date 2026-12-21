@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 import { layers } from './layers.js';
 
-export function Twin({ world, selected, select, tower, floor, layer, separate }) {
+export function Twin({ world, selected, select, tower, floor, layer, separate, aerial }) {
   const host = useRef(null);
   const runtime = useRef(null);
   const selection = useRef(select);
@@ -28,16 +29,16 @@ export function Twin({ world, selected, select, tower, floor, layer, separate })
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     container.appendChild(renderer.domElement);
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(45, 1, .1, 420);
-    camera.position.set(50, 37, 79);
-    scene.add(new THREE.HemisphereLight(0xe8f5ff, 0x61747b, 2.5));
+    const camera = new THREE.PerspectiveCamera(42, 1, .1, 620);
+    camera.position.set(48, 66, 119);
+    scene.add(new THREE.HemisphereLight(0xe8f5ff, 0x7a846f, 2.15));
     const sun = new THREE.DirectionalLight(0xfff0d9, 2.7);
     sun.position.set(35, 55, 24);
     scene.add(sun);
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.target.set(0, 5, 0);
     controls.maxPolarAngle = Math.PI / 2.08;
-    controls.maxDistance = 160;
+    controls.maxDistance = 250;
     controls.minDistance = 4;
     controls.update();
     const size = new ResizeObserver(() => {
@@ -58,7 +59,10 @@ export function Twin({ world, selected, select, tower, floor, layer, separate })
       object?.traverse(node => {
         node.geometry?.dispose();
         if (Array.isArray(node.material)) node.material.forEach(material => material.dispose());
-        else node.material?.dispose();
+        else {
+          node.material?.map?.dispose();
+          node.material?.dispose();
+        }
       });
     }
     function down(event) { start = [event.clientX, event.clientY]; }
@@ -83,12 +87,12 @@ export function Twin({ world, selected, select, tower, floor, layer, separate })
     }
     renderer.domElement.addEventListener('pointerdown', down);
     renderer.domElement.addEventListener('pointerup', click);
-    new GLTFLoader().load(import.meta.env.BASE_URL + 'media/santa-ana.glb', gltf => {
+    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(import.meta.env.BASE_URL + 'media/santa-ana.glb', gltf => {
       if (dead) { dispose(gltf.scene); return; }
       asset = gltf.scene;
       scene.add(asset);
       asset.traverse(node => { if (node.userData.spatialId) { node.userData.originalHeight = node.position.y; ids.set(node.userData.spatialId, node); } });
-      runtime.current = { ids, markers, controls, camera, dispose };
+      runtime.current = { ids, markers, controls, camera, dispose, asset };
       setLoaded(true);
     }, undefined, () => { if (!dead) setFault('El modelo 3D no se pudo cargar.'); });
     renderer.setAnimationLoop(() => renderer.render(scene, camera));
@@ -109,37 +113,71 @@ export function Twin({ world, selected, select, tower, floor, layer, separate })
 
   useEffect(() => {
     if (!loaded || !runtime.current) return;
-    const { ids, controls, camera } = runtime.current;
+    const { ids, controls, camera, asset } = runtime.current;
+    const target = ids.get(floor || tower);
+    const underground = Boolean(target?.userData.underground);
+    asset.traverse(node => {
+      if (node.userData.terrain) node.visible = !underground && !separate;
+      if (node.userData.exterior) node.visible = !floor;
+    });
     for (const [key, object] of ids) {
-      if (object.userData.kind === 'Tower') object.visible = !tower || key === tower;
-      if (object.userData.kind === 'Floor') {
-        object.visible = !floor || key === floor;
-        const level = Number(key.split('-')[1]);
-        object.position.y = object.userData.originalHeight + (separate ? level * 2.1 : 0);
-        object.children.forEach(child => {
-          if (!child.userData.spatialId) child.visible = !floor || !/Exterior/i.test(child.name) && !child.userData.exterior;
-        });
-      }
-      if (object.userData.kind === 'Tower') {
-        object.children.forEach(child => {
-          if (!child.userData.spatialId) child.visible = !floor && !separate || !/azotea|volumen|marquesina|Exterior/i.test(child.name) && !child.userData.exterior;
-        });
+      const data = object.userData;
+      if (data.kind === 'SiteFeature') object.visible = !floor && !separate;
+      if (data.kind === 'Tower') object.visible = !tower || key === tower;
+      if (data.kind === 'Floor') {
+        object.visible = floor ? key === floor : !data.underground || separate;
+        object.position.y = data.originalHeight + (separate ? data.levelIndex * 2.6 : 0);
       }
     }
-    const target = ids.get(floor || tower);
-    controls.target.set(0,5,0);
-    camera.position.set(50,37,79);
+    controls.target.set(0,3,3);
+    const overviewDistance = Math.max(133, 125 / Math.max(camera.aspect, .65));
     if (target) {
       target.getWorldPosition(controls.target);
-      camera.position.copy(controls.target).add(new THREE.Vector3(floor ? 16 : 32, floor ? 23 : 25, floor ? 18 : 38));
+      const spread = separate ? 61 : target.userData.kind === 'Tower' ? 42 : 25;
+      camera.position.copy(controls.target).add(aerial
+        ? new THREE.Vector3(0,spread*1.52,.5)
+        : new THREE.Vector3(spread*.66,spread*.94,spread));
+    } else if (aerial) {
+      controls.target.set(0,0,16);
+      camera.position.set(0,Math.max(205,overviewDistance+45),16.5);
+    } else {
+      camera.position.set(overviewDistance*.35,overviewDistance*.49,overviewDistance*.89);
     }
     controls.update();
-  }, [loaded, tower, floor, separate]);
+  }, [loaded, tower, floor, separate, aerial]);
 
   useEffect(() => {
     if (!loaded || !runtime.current) return;
     const { ids, markers, dispose } = runtime.current;
     for (const marker of [...markers.children]) { markers.remove(marker); dispose(marker); }
+    if (aerial && !floor) {
+      for (const entity of world.entities.filter(item => item.type === 'Tower')) {
+        const node = ids.get(entity.key);
+        if (!node?.visible) continue;
+        const canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 54;
+        const context = canvas.getContext('2d');
+        if (!context) continue;
+        context.fillStyle = '#12324c';
+        context.beginPath();
+        context.roundRect(6, 4, 168, 46, 12);
+        context.fill();
+        context.fillStyle = '#ffffff';
+        context.font = '700 26px system-ui';
+        context.textAlign = 'center';
+        context.textBaseline = 'middle';
+        context.fillText(entity.attributes.name, 90, 27);
+        const badge = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: new THREE.CanvasTexture(canvas), transparent: true, depthTest: false, toneMapped: false
+        }));
+        node.getWorldPosition(badge.position);
+        badge.position.y += separate ? 41 : 31;
+        badge.scale.set(12.6, 3.78, 1);
+        badge.userData.spatialId = entity.key;
+        markers.add(badge);
+      }
+    }
     for (const entity of world.entities) {
       if (selected !== entity.key && !layers[layer]?.includes(entity.type)) continue;
       const obj = ids.get(entity.key) || ids.get(entity.state.room) || ids.get(entity.state.bed) || ids.get(entity.attributes.parent);
@@ -148,7 +186,7 @@ export function Twin({ world, selected, select, tower, floor, layer, separate })
       let visible = true;
       while (ancestor) { visible &&= ancestor.visible; ancestor = ancestor.parent; }
       if (!visible) continue;
-      const flagged = ['sucia', 'fuera de servicio', 'abierto', 'asignado', 'ocupado', 'por limpiar', 'reservado'].includes(entity.state.status);
+      const flagged = ['sucia', 'fuera de servicio', 'abierto', 'asignado', 'ocupado', 'ocupada', 'por limpiar', 'reservado'].includes(entity.state.status);
       const marker = new THREE.Mesh(new THREE.SphereGeometry(selected === entity.key ? .5 : .25, 10, 8),
         new THREE.MeshBasicMaterial({ color: flagged ? '#dc6547' : '#00b8a0', depthTest: false }));
       obj.getWorldPosition(marker.position);
@@ -182,7 +220,7 @@ export function Twin({ world, selected, select, tower, floor, layer, separate })
         markers.add(heat);
       }
     }
-  }, [loaded, selected, world, layer, tower, floor, separate]);
+  }, [loaded, selected, world, layer, tower, floor, separate, aerial]);
 
   return <div className="canvas-wrap"><div className="canvas" ref={host} aria-label="Gemelo digital de las cuatro torres" />
     {fault && <p className="canvas-message">{fault}</p>}{!fault && !loaded && <p className="canvas-message">Cargando gemelo digital…</p>}</div>;

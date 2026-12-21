@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { applyCommand, fresh, readEntity, readWorld } from '../web/model/world.js';
+import { applyCommand, fresh, readEntity, readWorld, upgradeTopology } from '../web/model/world.js';
 import { profiles, spatialTypes } from '../web/model/profiles.js';
 
 function harness() {
@@ -148,4 +148,48 @@ test('todas las entidades espaciales tienen ancla en el GLB',() => {
   const actual=metadata.nodes.flatMap(node => node.extras?.spatialId ? [node.extras.spatialId] : []).sort();
   const expected=readWorld(fresh(),'direccion').entities.filter(e => spatialTypes.includes(e.type)).map(e => e.key).sort();
   assert.deepEqual(actual,expected);
+});
+
+
+test('la actualización geométrica conserva citas, eventos y recibos del ensayo',() => {
+  const h = harness();
+  h.act('paciente','reservar','franja-vega');
+  const before = structuredClone(h.world);
+  delete before.topologyRevision;
+  const clinic = before.worlds.santaana;
+  delete clinic.entities['p4--3'];
+  delete clinic.entities['plaza-central'];
+  clinic.entities.torre2.attributes.levels = 5;
+  const after = upgradeTopology(before);
+  assert.equal(after.generation, before.generation);
+  assert.deepEqual(after.receipts, before.receipts);
+  assert.deepEqual(after.worlds.santaana.events, clinic.events);
+  assert.equal(after.worlds.santaana.entities['franja-vega'].state.status, 'reservada');
+  assert.equal(after.worlds.santaana.entities.torre2.attributes.levels, 7);
+  assert.equal(after.worlds.santaana.entities['p4--3'].attributes.underground, true);
+  assert.equal(after.worlds.santaana.entities['plaza-central'].type, 'SiteFeature');
+  assert.equal(upgradeTopology(after), after);
+});
+
+test('implantación, niveles y jerarquía exportada de las cuatro torres',() => {
+  const glb = readFileSync(new URL('../web/public/media/santa-ana.glb',import.meta.url));
+  const { nodes, meshes, extensionsUsed } = JSON.parse(glb.subarray(20,20+glb.readUInt32LE(12)));
+  const byId = Object.fromEntries(nodes.filter(n => n.extras?.spatialId).map(n => [n.extras.spatialId,n]));
+  const expected = [[5,0,false],[7,1,false],[7,3,true],[7,3,true]];
+  for (const [index,[above,below,roof]] of expected.entries()) {
+    const tower = byId['torre' + (index+1)];
+    const levels = tower.children.map(child => nodes[child]).filter(node => node.extras?.kind === 'Floor');
+    assert.equal(levels.filter(node => !node.extras.underground && !node.extras.rooftop).length,above);
+    assert.equal(levels.filter(node => node.extras.underground).length,below);
+    assert.equal(levels.some(node => node.extras.rooftop),roof);
+    assert.ok(levels.every(node => Math.abs((node.translation?.[1] ?? 0)-node.extras.elevation)<.001));
+  }
+  // glTF uses negative Z for north. The foreground contains I and III.
+  assert.ok(byId.torre1.translation[2] > byId.torre4.translation[2]);
+  assert.ok(byId.torre3.translation[2] > byId.torre2.translation[2]);
+  assert.ok(byId.torre1.translation[0] > byId.torre3.translation[0]);
+  assert.ok(byId.torre4.translation[0] > byId.torre2.translation[0]);
+  assert.ok(glb.byteLength < 2_500_000, 'GLB fuera del presupuesto de descarga');
+  assert.ok(extensionsUsed.some(name => name.endsWith('_meshopt_compression')));
+  assert.ok(meshes.length < 1200, 'Las mallas de fachada deben estar agrupadas');
 });

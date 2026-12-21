@@ -30,12 +30,23 @@ Los médicos tienen mundos propios y un catálogo de capacidades. Los intercambi
 
 ## Gemelo editable
 
-`spatial/Santa-Ana.blend` y `web/public/media/santa-ana.glb` se versionan juntos. El modelo interpreta las imágenes adjuntas: frente curvo, carpintería azul y marquesina en el acceso principal, fachadas de ladrillo en las torres III y IV, núcleos acristalados, conexiones y acceso de emergencias. Las dimensiones y la topología son aproximadas.
+`spatial/Santa-Ana.blend` y `web/public/media/santa-ana.glb` se versionan juntos. El croquis adjunto proporciona el norte, la escala gráfica y las huellas relativas. La vista aérea orienta la relación entre volúmenes construidos. Las fotos de la fachada y de obra, junto con el render del proyecto, orientan los materiales y la composición vertical. Se tomó el acceso público junto al redondel José Peralta y el acceso secundario desde Manuel J. Calle a través del patio. Las huellas, alturas individuales e interiores son aproximaciones.
+
+| Torre | Niveles modelados | Rasgos |
+| --- | --- | --- |
+| I | 5 sobre rasante | Predio esquinero irregular, cuerpos escalonados de hormigón y núcleo oscuro facetado. |
+| II | Planta baja, 6 plantas altas y 1 sótano | Huella alargada, panel blanco y núcleo curvo de vidrio. |
+| III | 7 plantas, 3 sótanos y azotea | Ladrillo, machones verticales, jardineras y terraza con cafetería representativa. |
+| IV | 7 plantas, 3 sótanos y azotea | Volumen posterior retranqueado, paños horizontales, lamas y terraza con auditorio representativo. |
+
+Los datos de programa y superficie corresponden al alcance facilitado para el conjunto de ampliación. Los interiores del gemelo representan usos y recorridos, con ejemplos de consultorios, habitaciones, cuidados intermedios, laboratorio, farmacia, elevadores, locales, aparcamiento y recarga. La asignación de amenidades a cada azotea es representativa. Las fuentes externas estaban bloqueadas por el proxy del entorno durante la reconstrucción, por lo que la implantación se registró al croquis adjunto y queda pendiente de contraste catastral.
+
+Fuentes de referencia facilitadas [Guía de Arquitectura de Cuenca, p. 124](https://www.juntadeandalucia.es/fomentoyvivienda/estaticas/sites/consejeria/areas/arquitectura/fomento/guias_arquitectura/adjuntos_ga/Cuenca_e.pdf#page=124) · [Universidad de Cuenca, p. 38](https://rest-dspace.ucuenca.edu.ec/server/api/core/bitstreams/f3f08122-5bc7-4bc8-b8b1-d53563af8d2e/content#page=38) · [Resolución municipal](https://www.cuenca.gob.ec/node/6729) · [Proyecto de ampliación](https://elmercurio.com.ec/actualidad/2025/11/23/clinica-santa-ana-proyecto-ampliacion-cuenca/) · [Inauguración](https://elmercurio.com.ec/cuenca/2026/11/26/clinica-santa-ana-inauguracion-torres-3-4-cuenca-salud/) · [Universidad del Azuay, p. 26](https://dspace.uazuay.edu.ec/bitstream/datos/15640/1/21156.pdf#page=26) · [Geoportal](https://ide.cuenca.gob.ec/geoportal-web/viewer.jsf?map=53).
 
 ```sh
 ./scripts/export-seed
-blender -b -t 3 -P spatial/build.py
+./scripts/build-twin
 npm test
 ```
 
-Cada ancla `extras.spatialId` corresponde a una entidad del catálogo. El visor permite ocultar o separar niveles y filtrar capas operativas. Las cámaras y sensores visualizan cobertura y generan series sintéticas de aforo, flujos y calor, vinculadas a intervenciones en el modelo.
+Cada ancla `extras.spatialId` corresponde a una entidad del catálogo. El visor permite una lectura aérea con norte arriba, ocultar o separar niveles, seleccionar sótanos y azoteas y filtrar capas operativas. Una migración del catálogo añade las anclas a las partidas existentes y conserva operaciones y recibos. El GLB agrupa las mallas por ancla y material, con visibilidad independiente de las fachadas y compresión Meshopt. Las cámaras y sensores visualizan cobertura y generan series sintéticas de aforo, flujos y calor, vinculadas a intervenciones en el modelo.

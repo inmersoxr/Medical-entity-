@@ -9,5 +9,5 @@ export const layers = {
   Seguridad: ['Incident','Observation','Intervention'],
   'Cámaras y sensores': ['Camera','Sensor'],
   Logística: ['Inventory','StockMovement','ServiceRequest','Purchase'],
-  Infraestructura: ['Tower','Floor','Room']
+  Infraestructura: ['Tower','Floor','Room','SiteFeature']
 };

@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p .runtime
+twin_directory="$(mktemp -d "$PWD/.runtime/twin-build.XXXXXX")"
+SANTA_ANA_GLB_OUTPUT="$twin_directory/santa-ana.raw.glb" blender -b -t 3 -P spatial/build.py
+node spatial/optimize.mjs "$twin_directory/santa-ana.raw.glb" web/public/media/santa-ana.glb

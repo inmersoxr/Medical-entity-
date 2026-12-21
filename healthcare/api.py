@@ -64,7 +64,7 @@ def active_generation():
     with database(space=CLINIC) as db:
         return current_generation(db)
 
-SPATIAL = {"Campus", "Tower", "Floor", "Room"}
+SPATIAL = {"Campus", "Tower", "Floor", "Room", "SiteFeature"}
 BROWSE = {
     "direccion": {"Bed", "Equipment", "Camera", "Sensor", "Institution", "OrganizationUnit", "Scenario", "Appointment",
                   "SurgeryRequest", "OperatingRoom", "SurgerySchedule", "SurgicalTeam", "SterileKit", "Inventory", "Incident", "Intervention", "Observation", "WorkOrder",

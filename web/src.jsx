@@ -8,7 +8,7 @@ import './style.css';
 
 const Twin = lazy(() => import('./Twin.jsx').then(module => ({ default:module.Twin })));
 const types = {
-  Room:'Espacio', Floor:'Piso', Tower:'Torre', Bed:'Cama', Equipment:'Equipo', Camera:'Cámara', Sensor:'Sensor',
+  Room:'Espacio', Floor:'Piso', Tower:'Torre', SiteFeature:'Campus y accesos', Bed:'Cama', Equipment:'Equipo', Camera:'Cámara', Sensor:'Sensor',
   Appointment:'Consulta', Slot:'Horario disponible', ProfessionalReference:'Especialista', Professional:'Profesional',
   DiagnosticOrder:'Orden diagnóstica', DiagnosticResult:'Resultado', Prescription:'Receta', PrivateAgenda:'Agenda privada',
   WorkOrder:'Orden de trabajo', CleaningTask:'Limpieza', Incident:'Incidencia', Inventory:'Inventario', Purchase:'Compra',
@@ -31,6 +31,7 @@ const roleCopy = {
   finanzas:'Comprobantes y movimientos conciliados de la simulación', seguridad:'Aforo anónimo e intervenciones vinculadas a espacios',
   logistica:'Distribución interna, alimentación y lavandería', calidad:'Inspecciones, protocolos y liberación de espacios'
 };
+const number = value => new Intl.NumberFormat('es-EC').format(value);
 const cash = value => new Intl.NumberFormat('es-EC',{ style:'currency',currency:'USD' }).format(value);
 const roleIcons = { direccion:Activity, paciente:Cross, medico:Stethoscope, recepcion:CalendarDays, admisiones:BedDouble,
   enfermeria:Users, quirofano:Activity, esterilizacion:Shield, laboratorio:ClipboardCheck, imagenologia:Radio,
@@ -146,16 +147,17 @@ function FinanceSummary({ world }) {
 }
 function Campus({ world, locate, selection, choose, tower, setTower, floor, setFloor, layer, setLayer }) {
   const [separate,setSeparate] = useState(false);
+  const [aerial,setAerial] = useState(false);
   return <section className="panel twin-panel">
-    <header><div><h2>Gemelo digital</h2><small>Cuenca · Cuatro torres · Referencia arquitectónica aproximada</small></div><Layers size={21}/></header>
+    <header><div><h2>Gemelo digital</h2><small>Cuenca · Cuatro torres · Implantación referencial</small></div><button className="outline" aria-pressed={aerial} onClick={() => setAerial(!aerial)}>{aerial ? 'Vista en perspectiva' : 'Vista aérea'}</button></header>
     <div className="filters">
       <label>Torre<select aria-label="Torre" value={tower} onChange={event => {setTower(event.target.value);setFloor('');}}>
         <option value="">Campus completo</option>{world.entities.filter(e => e.type === 'Tower').map(e => <option key={e.key} value={e.key}>{e.attributes.name}</option>)}</select></label>
       <label>Piso<select aria-label="Piso" value={floor} disabled={!tower} onChange={event => setFloor(event.target.value)}>
-        <option value="">Todos los pisos</option>{world.entities.filter(e => e.type === 'Floor' && e.attributes.parent === tower).map(e => <option key={e.key} value={e.key}>{e.attributes.name}</option>)}</select></label>
+        <option value="">Todos los pisos</option>{world.entities.filter(e => e.type === 'Floor' && e.attributes.parent === tower).sort((a,b) => b.attributes.elevation - a.attributes.elevation).map(e => <option key={e.key} value={e.key}>{e.attributes.name}</option>)}</select></label>
       <label>Capa<select aria-label="Capa" value={layer} onChange={e => setLayer(e.target.value)}>
         {Object.keys(layers).map(name => <option key={name}>{name}</option>)}</select></label>
-      <label className="check"><input type="checkbox" checked={separate} onChange={event => {setSeparate(event.target.checked);setFloor('');}}/ >Separar niveles</label>
+      <label className="check"><input type="checkbox" checked={separate} onChange={event => {setSeparate(event.target.checked);setFloor('');}}/>Separar niveles</label>
     </div>
     <Suspense fallback={<div className="canvas"><p className="empty">Cargando visor…</p></div>}>
       <Twin world={world} selected={selection} select={key => {
@@ -163,9 +165,9 @@ function Campus({ world, locate, selection, choose, tower, setTower, floor, setF
         if (item?.type === 'Tower') { setTower(key); setFloor(''); }
         if (item?.type === 'Floor') { setTower(item.attributes.parent); setFloor(key); }
         choose(key);
-      }} tower={tower} floor={floor} layer={layer} separate={separate}/>
+      }} tower={tower} floor={floor} layer={layer} separate={separate} aerial={aerial}/>
     </Suspense>
-    <footer><span><MapPin size={15}/> Campus Santa Ana</span>
+    <footer><span><MapPin size={15}/> Campus Santa Ana{aerial && ' · Norte arriba'}</span>
       <select aria-label="Localizar entidad" value={selection} onChange={e => { if(e.target.value) locate(e.target.value); }}>
         <option value="">Localizar entidad</option>{world.entities.filter(e => spatialTypes.includes(e.type)).map(e => <option key={e.key} value={e.key}>{e.attributes.name}</option>)}</select></footer>
   </section>;
@@ -293,6 +295,7 @@ function App() {
   const useBoard = ['limpieza','enfermeria','esterilizacion','mantenimiento','logistica','calidad'].includes(role) && view === 0;
   const dashboard = role === 'direccion' && view === 0;
   const Icon = roleIcons[role];
+  const expansion = selected?.attributes.expansion;
   const selectedLocation = selected && (selected.attributes.parent || selected.state.room || spatialTypes.includes(selected.type));
   const listProps = { items:rows,world,open:choose,act,busy };
   return <div className="layout">
@@ -341,7 +344,7 @@ function App() {
         <p>{recordMeta(selected,world) || selected.attributes.summary}</p>
         <Actions item={selected} act={act} busy={busy}/>
         {role === 'paciente' && ['Appointment','ProfessionalReference'].includes(selected.type) && <>
-          <h3>Orientación al consultorio</h3><ol><li>Entra por el acceso principal y pasa por recepción.</li><li>Sube al piso 1 de la Torre I.</li><li>Sigue el pasillo de consultorios.</li></ol>
+          <h3>Orientación al consultorio</h3><ol><li>Entra por Paucarbamba, junto al redondel José Peralta, y pasa por recepción.</li><li>Sube al piso 1 de la Torre I.</li><li>Sigue el pasillo de consultorios.</li></ol>
           <button className="outline" onClick={() => locate(selected.attributes.parent || 'consulta')}><MapPin size={16}/> Ver consultorio digital</button>
         </>}
         {selectedLocation && role !== 'medico' && <button className="outline" onClick={() => locate(selected.key)}>
@@ -349,6 +352,13 @@ function App() {
         {role === 'direccion' && ['Bed','OperatingRoom','Equipment','Camera','Sensor'].includes(selected.type) &&
           <button className="outline" onClick={() => chooseApp(({Bed:'admisiones',OperatingRoom:'quirofano',Equipment:'mantenimiento'})[selected.type] || 'seguridad')}>
             Abrir aplicación responsable <ArrowUpRight size={15}/></button>}
+        {selected.attributes.access && <p>Acceso: {selected.attributes.access}</p>}
+        {selected.type === 'Tower' && <p>{selected.attributes.levels} plantas sobre rasante · {selected.attributes.basements} sótanos</p>}
+        {selected.attributes.plotAreaM2 && <p>Terreno: {selected.attributes.plotAreaM2.toLocaleString('es-EC')} m² · Construcción registrada: {selected.attributes.registeredBuiltAreaM2.toLocaleString('es-EC')} m²</p>}
+        {expansion && <><h3>Programa de ampliación</h3>
+          <p>{number(expansion.builtAreaM2)} m² de construcción · {expansion.consultorios} consultorios · {expansion.habitaciones} habitaciones · {expansion.cuidadosIntermedios} espacios de cuidados intermedios</p>
+          <p>{expansion.ascensores} ascensores · {expansion.parqueaderos} plazas automatizadas · {expansion.cargadoresVE} cargadores eléctricos · {number(expansion.areasVerdesM2)} m² de áreas verdes</p></>}
+        {selected.attributes.representative && <p>Distribución interior representativa.</p>}
         {selected.attributes.summary && <p>{selected.attributes.summary}</p>}
         {details?.entity.key === selected.key && <><h3>Relaciones</h3>
           {details.relations.length ? details.relations.map(edge => <button className="relation" key={edge.type+edge.target} onClick={() => choose(edge.target)}>

@@ -22,7 +22,7 @@ export const profiles = {
   calidad: { role: 'calidad', label: 'Calidad', group: 'Operaciones' },
 };
 
-export const spatialTypes = ['Campus', 'Tower', 'Floor', 'Room', 'Bed', 'OperatingRoom', 'Equipment', 'Camera', 'Sensor'];
+export const spatialTypes = ['Campus', 'Tower', 'Floor', 'Room', 'SiteFeature', 'Bed', 'OperatingRoom', 'Equipment', 'Camera', 'Sensor'];
 
 export const views = {
   paciente: [

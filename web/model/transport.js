@@ -1,4 +1,4 @@
-import { applyCommand, fresh, readEntity, readWorld, schemaVersion } from './world.js';
+import { applyCommand, fresh, readEntity, readWorld, schemaVersion, upgradeTopology } from './world.js';
 import { profiles } from './profiles.js';
 
 const databaseName = 'entity-santa-ana-pages';
@@ -38,7 +38,7 @@ async function state(operation, mutate = false) {
 }
 let initialized;
 function initialize() {
-  initialized ??= state(initial => initial, true);
+  initialized ??= state(upgradeTopology, true);
   return initialized;
 }
 export const localTransport = {

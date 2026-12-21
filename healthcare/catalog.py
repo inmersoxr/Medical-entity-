@@ -1,5 +1,7 @@
 """Santa Ana synthetic topology and seed. Space keys are stable across rehearsals."""
 
+from .site import EXPANSION, SITE_FEATURES, TOWERS
+
 CLINIC = "santaana"
 DOCTORS = {"vega": ("Dra. Elena Vega", "Medicina interna"), "mora": ("Dr. Mateo Mora", "Traumatología")}
 ROLES = ("direccion", "recepcion", "enfermeria", "quirofano", "laboratorio", "imagenologia",
@@ -18,6 +20,19 @@ ROOMS = [
     (3, 0, "diagnostico", "Laboratorio e imagenología", "laboratorio"),
     (4, 0, "farmacia", "Farmacia y bodega", "farmacia"),
     (4, 1, "gestion", "Dirección y área técnica", "direccion"),
+    (3, 2, "consultorios-ampliacion", "Consultorios de ampliación", "medico"),
+    (3, 4, "habitaciones-ampliacion", "Habitaciones de ampliación", "enfermeria"),
+    (3, 3, "intermedios", "Cuidados intermedios", "enfermeria"),
+    (3, 0, "locales", "Locales comerciales de la plaza", "direccion"),
+    (3, -1, "parqueo-b1", "Parqueadero automatizado · S1", "logistica"),
+    (3, -2, "parqueo-b2", "Parqueadero automatizado · S2", "logistica"),
+    (3, -3, "parqueo-b3", "Parqueadero automatizado · S3", "logistica"),
+    (4, -1, "recarga-ve", "Estaciones de carga · S1", "logistica"),
+    (4, -2, "servicios-b2", "Servicios de estacionamiento · S2", "logistica"),
+    (4, -3, "servicios-b3", "Servicios de estacionamiento · S3", "logistica"),
+    (2, -1, "tecnica-t2", "Área técnica · S1", "mantenimiento"),
+    (3, "azotea", "cafeteria", "Cafetería y terraza ajardinada", "direccion"),
+    (4, "azotea", "auditorio", "Auditorio y terraza ajardinada", "direccion"),
 ]
 
 def entry(key, kind, name, status=None, **attrs):
@@ -27,13 +42,31 @@ def entry(key, kind, name, status=None, **attrs):
     return item
 
 def topology():
-    items = [entry("campus", "Campus", "Clínica Santa Ana")]
-    for tower, levels in enumerate((4, 5, 4, 5), 1):
-        items.append(entry(f"torre{tower}", "Tower", f"Torre {tower}", parent="campus", levels=levels))
-        for floor in range(levels):
-            items.append(entry(f"p{tower}-{floor}", "Floor", f"Piso {floor}", parent=f"torre{tower}"))
-    items.extend(entry(key, "Room", name, parent=f"p{tower}-{floor}", unit=unit)
+    items = [entry("campus", "Campus", "Clínica Santa Ana", expansion=EXPANSION)]
+    for tower, specification in TOWERS.items():
+        heights, basements = specification["heights"], specification["basements"]
+        metadata = {key: specification[key] for key in ("access", "summary", "plotAreaM2", "registeredBuiltAreaM2")
+                    if key in specification}
+        items.append(entry(f"torre{tower}", "Tower", f"Torre {specification['roman']}",
+                           parent="campus", levels=len(heights), basements=len(basements), **metadata))
+        elevation = 0
+        for floor, height in enumerate(heights):
+            label = "Planta baja" if floor == 0 else f"Piso {floor}"
+            items.append(entry(f"p{tower}-{floor}", "Floor", label, parent=f"torre{tower}",
+                               elevation=round(elevation, 2), levelIndex=floor))
+            elevation += height
+        if tower in (3, 4):
+            items.append(entry(f"p{tower}-azotea", "Floor", "Azotea", parent=f"torre{tower}",
+                               elevation=round(elevation, 2), levelIndex=len(heights), rooftop=True))
+        elevation = 0
+        for basement, height in enumerate(basements, 1):
+            elevation -= height
+            items.append(entry(f"p{tower}--{basement}", "Floor", f"Sótano {basement}", parent=f"torre{tower}",
+                               elevation=round(elevation, 2), levelIndex=-basement, underground=True))
+    items.extend(entry(key, "Room", name, parent=f"p{tower}-{floor}", unit=unit, representative=True)
                  for tower, floor, key, name, unit in ROOMS)
+    items.extend(entry(key, "SiteFeature", name, parent="campus", summary=summary)
+                 for key, name, _, summary in SITE_FEATURES)
     items.extend([
         entry("cama01", "Bed", "Cama H-01", "disponible", parent="sala"),
         entry("cama02", "Bed", "Cama H-02", "ocupada", parent="sala"),

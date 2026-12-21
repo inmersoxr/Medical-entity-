@@ -8,7 +8,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from healthcare.catalog import CLINIC, DOCTORS, ROOMS, clinic_seed, doctor_seed
 
+from healthcare.site import TOPOLOGY_REVISION
+
 worlds = {CLINIC: clinic_seed(), **{key: doctor_seed(key) for key in DOCTORS}}
 (ROOT / "web/model/catalog.json").write_text(
-    json.dumps({"worlds": worlds, "rooms": ROOMS}, ensure_ascii=False, indent=2) + "\n"
+    json.dumps({"worlds": worlds, "rooms": ROOMS, "topologyRevision": TOPOLOGY_REVISION}, ensure_ascii=False, indent=2) + "\n"
 )
