@@ -1,47 +1,153 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
+import { profiles } from '../web/model/profiles.js';
 
-const profiles = JSON.parse(await readFile('.runtime/profiles.json', 'utf8'));
-const url = process.env.SANTA_ANA_URL || 'http://127.0.0.1:3000';
-const browser = await chromium.launch({
-  executablePath: process.env.CHROMIUM || '/usr/bin/chromium',
-  args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']
+const url=process.env.SANTA_ANA_URL || 'http://127.0.0.1:4173/';
+const browser=await chromium.launch({
+  executablePath:process.env.CHROMIUM || '/usr/bin/chromium',
+  args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']
 });
-const fault = [];
+const faults=[];
+const context=await browser.newContext({ viewport:{width:1440,height:950} });
+const page=await context.newPage();
+page.setDefaultTimeout(10000);
+page.on('pageerror',error => faults.push(error.message));
+page.on('request',request => {
+  if (request.url().includes('/v1/healthcare/')) faults.push('Unexpected backend request');
+});
+const row=key => page.locator(`[data-entity="${key}"]`).first();
+const button=(name,root=page) => root.getByRole('button',{name,exact:true});
+const section=name => button(name,page.getByRole('navigation')).click();
+async function app(key,target=page) {
+  await button('Cambiar aplicación',target).filter({visible:true}).click();
+  await button(profiles[key].label,target.getByRole('dialog',{name:'Aplicaciones'})).click();
+  await target.getByRole('heading',{name:profiles[key].label,exact:true,level:1}).waitFor();
+}
+async function operate(name, root=page) {
+  await button(name,root).click();
+  await page.getByRole('status').filter({hasText:'Operación confirmada · ' + name}).waitFor();
+}
 try {
-  const desktop = await browser.newPage({ viewport:{width:1440,height:950} });
-  desktop.on('pageerror', error => fault.push(error.message));
-  const glb = desktop.waitForResponse(response => response.url().endsWith('/santa-ana.glb') && response.ok());
-  await desktop.goto(url);
-  await desktop.getByLabel('Código de acceso').fill(profiles.direccion);
-  await desktop.getByRole('button',{name:'Abrir aplicación'}).click();
-  await desktop.getByRole('heading',{name:'Hospital Operations Center'}).waitFor();
-  await glb;
-  await desktop.locator('canvas').waitFor();
-  await desktop.getByLabel('Torre',{exact:true}).selectOption('torre3');
-  await desktop.getByLabel('Piso',{exact:true}).selectOption('p3-1');
-  await desktop.getByLabel('Seleccionar entidad').selectOption('qx2');
-  await desktop.getByRole('heading',{name:'Quirófano 02'}).waitFor();
-  assert.equal(await desktop.getByText('WebGL no disponible', { exact:false }).count(),0);
-  await desktop.getByLabel('Cambiar aplicación').selectOption('quirofano');
-  await desktop.getByRole('heading',{name:'Quirófano',exact:true}).waitFor();
-  assert.equal(await desktop.getByText('Quirófano 01',{exact:true}).count(),1);
+  const response=await page.goto(url);
+  assert.ok(response.ok());
+  await page.getByRole('heading',{ name:'Hospital Operations Center',level:1 }).waitFor();
+  if (process.env.SANTA_ANA_COMMIT) {
+    const build=await context.request.get(new URL('deployment.json',url).href);
+    assert.equal((await build.json()).commit,process.env.SANTA_ANA_COMMIT);
+  }
 
-  const phone = await browser.newPage({ viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true });
-  phone.on('pageerror', error => fault.push(error.message));
-  await phone.goto(url);
-  await phone.getByLabel('Código de acceso').fill(profiles.paciente);
-  await phone.getByRole('button',{name:'Abrir aplicación'}).click();
-  await phone.getByRole('heading',{name:'Mi Santa Ana'}).waitFor();
-  await phone.getByRole('button',{name:'Reservar cita'}).first().click();
-  await phone.getByRole('button',{name:'Simular pago'}).waitFor();
-  assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth),true);
-  await desktop.getByLabel('Cambiar aplicación').selectOption('direccion');
-  await desktop.getByRole('button',{name:'Restablecer ensayo'}).click();
-  await desktop.getByRole('status').filter({hasText:'Restablecer ensayo'}).waitFor();
-  assert.deepEqual(fault,[]);
-  console.log('PASS · chromium, GLB, selección de planta y quirófano, cambio de aplicación y reserva móvil');
+  await app('paciente');
+  await page.getByLabel('Buscar especialista').fill('medicina interna');
+  assert.equal(await page.getByRole('button',{name:'Dr. Mateo Mora',exact:true}).count(),0);
+  const secondTab=await context.newPage();
+  await secondTab.goto(url);
+  await app('recepcion',secondTab);
+  await operate('Reservar cita',row('franja-vega'));
+  await secondTab.getByText('Consulta · Dra. Elena Vega',{exact:true}).waitFor();
+  await secondTab.close();
+  await section('Mis citas');
+  await operate('Simular pago');
+  await page.reload();
+  await section('Mis citas');
+  await page.getByText('pagada',{exact:true}).waitFor();
+  await app('recepcion');
+  await operate('Confirmar llegada',page.locator('tr').filter({hasText:'Consulta · Dra. Elena Vega'}));
+  await app('vega');
+  await operate('Abrir consulta');
+  await operate('Firmar orden de laboratorio');
+  await operate('Solicitar cirugía programada');
+
+  await app('laboratorio');
+  for (const name of ['Programar examen','Iniciar examen','Registrar resultado ficticio','Validar y publicar resultado']) await operate(name);
+  await app('vega');
+  await section('Resultados y recetas');
+  await operate('Revisar resultado');
+  await operate('Firmar receta ficticia');
+  await app('farmacia');
+  await operate('Dispensar receta ficticia');
+  await app('paciente');
+  await section('Mis recetas');
+  await page.getByText('dispensada',{exact:true}).waitFor();
+
+  await app('quirofano');
+  const occupied=button('Quirófano 01 · ocupado');
+  assert.equal(await occupied.isDisabled(),true);
+  await operate('Asignar quirófano · Quirófano 02');
+  await operate('Asignar equipo de turno');
+  await app('esterilizacion');
+  await section('Instrumental');
+  await operate('Validar esterilización');
+  await section('Preparación de sala');
+  await operate('Confirmar preparación');
+  await app('quirofano');
+  await operate('Iniciar uso de quirófano');
+  await section('Salas y franjas');
+  await row('qx2').getByText('ocupado',{exact:true}).waitFor();
+  await section('Agenda quirúrgica');
+  await operate('Terminar y enviar a limpieza');
+  await app('limpieza');
+  await operate('Confirmar limpieza');
+  await app('calidad');
+  await operate('Liberar quirófano',row('qx2'));
+
+  await app('admisiones');
+  await operate('Asignar cama · Lucía Rivera · paciente ficticia',row('cama01'));
+  await app('enfermeria');
+  await operate('Registrar ronda',page.locator('article').filter({hasText:'Ronda · Cama H-01'}));
+  await app('admisiones');
+  await section('Estancias y traslados');
+  await operate('Registrar alta',page.locator('tr').filter({hasText:'Lucía Rivera · paciente ficticia · estancia'}));
+  await app('limpieza');
+  await operate('Confirmar limpieza');
+  await app('calidad');
+  await operate('Aprobar habitación',row('cama01'));
+
+  await app('compras');
+  const restock=page.locator('tr').filter({hasText:'Reposición · Suministro de farmacia'});
+  await operate('Emitir orden de compra',restock);
+  await operate('Recibir en bodega',restock);
+  await app('logistica');
+  await operate('Entregar al departamento');
+  await app('finanzas');
+  await page.getByText('Egreso · adquisición de materiales',{exact:true}).waitFor();
+
+  await app('seguridad');
+  await operate('Capturar conteo anónimo',page.locator('.spatial-panel'));
+  await operate('Simular congestión',page.locator('.spatial-panel'));
+  await section('Incidencias e intervenciones');
+  await operate('Asignar intervención');
+  await operate('Registrar intervención y cierre');
+
+  await app('direccion');
+  const model=page.waitForResponse(r => r.url().endsWith('/media/santa-ana.glb') && r.ok());
+  await button('Abrir gemelo digital').click();
+  await model;
+  await page.locator('canvas').waitFor();
+  await page.getByLabel('Torre',{exact:true}).selectOption('torre3');
+  await page.getByLabel('Piso',{exact:true}).selectOption('p3-1');
+  await page.getByLabel('Localizar entidad').selectOption('qx2');
+  await page.getByRole('heading',{name:'Quirófano 02',exact:true}).waitFor();
+  await button('Cerrar ficha').click();
+  await page.getByLabel('Separar niveles').check();
+  await page.getByLabel('Capa',{exact:true}).selectOption('Cámaras y sensores');
+
+  const mobile=await browser.newPage({ viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2 });
+  await mobile.goto(url);
+  await app('paciente',mobile);
+  assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth),true);
+  await button('Reservar cita',mobile.locator('[data-entity="franja-vega"]')).click();
+  await mobile.getByRole('status').filter({hasText:'Operación confirmada'}).waitFor();
+  await mobile.close();
+
+  for (const key of Object.keys(profiles)) await app(key);
+  await app('direccion');
+  await button('Restablecer ensayo').click();
+  await button('Confirmar restablecimiento').click();
+  await page.getByRole('status').filter({hasText:'Escenario restablecido'}).waitFor();
+  await app('paciente');
+  await page.locator('[data-entity="franja-vega"]').getByRole('button',{name:'Reservar cita'}).waitFor();
+  assert.deepEqual(faults,[]);
+  console.log('PASS · 21 perfiles, atención, quirófanos, hospitalización, abastecimiento, seguridad, GLB, móvil, persistencia, pestañas y reset');
 } finally {
   await browser.close();
 }

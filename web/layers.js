@@ -1,6 +1,13 @@
 export const layers = {
-  Ocupación: ['Bed', 'Room', 'OperatingRoom', 'SurgeryRequest'], Personal: ['Shift'], Mantenimiento: ['Equipment', 'WorkOrder'],
-  Equipamiento: ['Equipment', 'SterileKit'], Limpieza: ['Bed', 'CleaningTask', 'OperatingRoom'], Inventario: ['Inventory', 'StockMovement'],
-  Seguridad: ['Camera', 'Incident'], Cámaras: ['Camera'], Sensores: ['Sensor'],
-  Incidencias: ['Incident'], Infraestructura: ['Tower', 'Floor', 'Room']
+  Ocupación: ['Bed','Room','OperatingRoom'],
+  Hospitalización: ['Bed','Admission','NursingTask'],
+  Quirófanos: ['OperatingRoom','SurgeryRequest','SterileKit'],
+  Personal: ['Staff','Shift','SurgicalTeam'],
+  Equipamiento: ['Equipment','SterileKit'],
+  Mantenimiento: ['Equipment','WorkOrder'],
+  Limpieza: ['Bed','CleaningTask','OperatingRoom'],
+  Seguridad: ['Incident','Observation','Intervention'],
+  'Cámaras y sensores': ['Camera','Sensor'],
+  Logística: ['Inventory','StockMovement','ServiceRequest','Purchase'],
+  Infraestructura: ['Tower','Floor','Room']
 };

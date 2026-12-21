@@ -1,0 +1,14 @@
+#!/usr/bin/env python3
+"""Export the shared clinic and Blender catalog for the static web build."""
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from healthcare.catalog import CLINIC, DOCTORS, ROOMS, clinic_seed, doctor_seed
+
+worlds = {CLINIC: clinic_seed(), **{key: doctor_seed(key) for key in DOCTORS}}
+(ROOT / "web/model/catalog.json").write_text(
+    json.dumps({"worlds": worlds, "rooms": ROOMS}, ensure_ascii=False, indent=2) + "\n"
+)

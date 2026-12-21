@@ -1,52 +1,41 @@
 # Entity Healthcare · Clínica Santa Ana
 
-Demo web con aplicaciones por participante y un gemelo Blender de cuatro torres. Todos los casos, cobros y datos de percepción espacial son sintéticos.
+Demo navegable de un hospital con 21 perfiles, cuatro torres y un universo de datos sintéticos. La interfaz pública funciona como un sitio estático. Los roles representan capacidades del escenario, con filtros y validación de comandos, y pueden alternarse desde **Cambiar aplicación**.
 
-## Instalación y arranque
-
-Requiere Python 3.12, Git, Node.js 22 o posterior y acceso de lectura a [ENTITY_CORE](https://github.com/drbrownlabs-afk/ENTITY_CORE). La instalación fija el Core original por revisión y lo conserva en el directorio local ignorado de runtime.
+## Arranque y verificación
 
 ```sh
-./scripts/install
-./scripts/start
-```
-
-El servidor escucha en loopback en el puerto 3000. Para una red de presentación autorizada, configurar `SANTA_ANA_HOST` y `SANTA_ANA_PORT`. Abrir la interfaz con el código del perfil correspondiente desde `.runtime/profiles.json`. El presentador usa el perfil `direccion` y puede cambiar aplicaciones desde el selector. Si se comparte la demo, publicar detrás de HTTPS con acceso restringido. Los códigos de presentación permiten operar datos sintéticos y nunca deben publicarse.
-
-## Qué demostrar
-
-1. En **Mi Santa Ana**, abrir el perfil de la Dra. Vega, reservar su horario y realizar el pago simulado. En **Admisiones y recepción**, registrar la llegada.
-2. En el mundo de la **Dra. Vega**, abrir la cita y solicitar cirugía programada. En **Quirófano** aparece la solicitud para las 09:30–10:30. El quirófano 01 está ocupado. Seleccionar el quirófano 02, compatible y disponible, y asignar el equipo de turno.
-3. En **Esterilización**, validar el kit. Volver a **Quirófano** para confirmar preparación e iniciar el uso. Hospital Operations Center y la planta 1 de la torre 3 ahora muestran la ocupación. El médico ve la confirmación en su propia agenda.
-4. Terminar el procedimiento. **Limpieza** recibe la sala y **Calidad** valida su reapertura. La dirección puede seguir la traza desde la ficha del quirófano.
-5. Alternar con el circuito consulta → orden de laboratorio o imagenología → resultado → receta → farmacia. Probar también admisión, ronda, alta con limpieza e inspección, y reposición por consumo. Spatial Intelligence permite inyectar una congestión secundaria, abrir la fuente simulada y registrar la intervención.
-
-**Restablecer ensayo** inicia una nueva generación hospitalaria. Los profesionales conservan su agenda privada y su mundo. El selector de presentación está disponible con la sesión de Dirección.
-
-## Persistencia y gobernanza
-
-La aplicación extiende el runtime de Entity Core con comandos Healthcare. Las transiciones, eventos y recibos de idempotencia confirman en la misma transacción de Core que guarda la entidad. El almacenamiento es SQLite de Core, un archivo por mundo. Los intercambios entre espacios son entidades durables en el mundo emisor y se aplican por Entidadizador en el mundo receptor con identidad de entrega estable. Los permisos de ambos mundos y los tipos admitidos se verifican al entregar. Clínica, Dra. Vega y Dr. Mora tienen espacios y credenciales distintos. Las agendas privadas nunca se publican en el espacio clínico.
-
-Núcleo ejecuta la confirmación simulada del pago y el evento queda en Core. Scorpio es una proyección opcional para futuras consultas NGSI-LD. Este arranque usa el grafo de Core y no requiere una base de datos externa. El frontend refresca estados compartidos automáticamente.
-
-## Gemelo
-
-`spatial/Santa-Ana.blend` contiene el campus editable, pisos y anclas. Para regenerar fuentes y exportación web:
-
-```sh
-blender -b -t 3 -P spatial/build.py
+npm ci
+npm test
 npm run build
+npm run preview
+SANTA_ANA_URL=http://127.0.0.1:4173/ node tests/browser.mjs
 ```
 
-El GLB se vincula al World Model mediante `extras.spatialId`. La geometría es preliminar y necesita una revisión contra fotos y material institucional autorizado. La cámara muestra una animación sintética de conteos, flujos y calor con origen en el escenario.
+La prueba de navegador usa Chromium. Si está en otra ruta, exportar `CHROMIUM`. El workflow de GitHub Pages prueba el modelo, publica `web/dist` y ejecuta la prueba Chromium sobre la URL publicada tras comprobar el commit en `deployment.json`. El repositorio debe usar **GitHub Actions** como fuente de Pages.
 
-## Verificación
+## Recorridos del escenario
 
-Ejecutar las pruebas contra una instancia de ensayo. Los dos recorridos restablecen datos del escenario.
+- **Atención.** En Mi Santa Ana, busca a la Dra. Vega, reserva y paga. Recepción llama el turno y confirma la llegada. La médica abre la consulta y firma una orden de laboratorio o imagenología. El servicio programa, procesa y valida el resultado, la médica lo revisa y emite una receta. Farmacia dispensa y el paciente recibe el estado. Cada operación tiene un evento y un perfil responsable.
+- **Hospitalización.** Asigna una cama desde Admisiones. Enfermería registra la ronda y puede solicitar ropa a logística. Admisiones puede trasladar la estancia o dar el alta. Limpieza recibe la tarea y Calidad valida la apertura de la cama. Dirección y la capa de hospitalización muestran los cambios.
+- **Quirófanos.** La médica solicita cirugía. Coordinación compara el quirófano ocupado con el libre, selecciona sala y asigna personal. Esterilización valida el kit y confirma la preparación. Coordinación controla el uso. Limpieza y Calidad devuelven disponibilidad. La agenda médica recibe los cambios de programación.
+- **Inventario y servicios.** El consumo o la dispensación reducen existencias y generan reposición al cruzar el mínimo. Compras emite y recibe, Logística entrega y Finanzas registra el egreso. Logística también atiende lavandería, alimentación y solicitudes de enfermería.
+- **Institución.** Dirección enlaza a las operaciones desde las métricas y el gemelo. Personal asigna turnos, Mantenimiento programa revisiones, y Seguridad puede capturar lecturas anónimas o resolver una incidencia simulada. **Restablecer ensayo** en Dirección vuelve al catálogo inicial.
+
+## Modelo compartido
+
+`web/model/world.js` y `commands.js` exponen el modelo y los comandos sin acceso al navegador. El adaptador estático confirma en IndexedDB una única transacción por comando, incluyendo entidades, relaciones, eventos, memoria y recibos de idempotencia. Las pestañas del mismo origen actualizan su lectura mediante BroadcastChannel. Cada navegador y dispositivo tiene su propia copia del escenario. El almacenamiento contiene exclusivamente datos ficticios y los perfiles se pueden seleccionar libremente para la demostración.
+
+Los médicos tienen mundos propios y un catálogo de capacidades. Los intercambios requieren un permiso activo en los dos mundos y un tipo permitido. Se persisten mediante la misma transacción que la operación de origen. Las agendas privadas tienen eventos separados. Una operación expresa permite publicar solo disponibilidad para una segunda institución sintética. `web/model/transport.js` conserva un puerto API para una integración autenticada posterior. El backend Python de Entity Core permanece en el repositorio como referencia y puede probarse de manera independiente con `scripts/install`, `scripts/start` y `tests/smoke.py`.
+
+## Gemelo editable
+
+`spatial/Santa-Ana.blend` y `web/public/media/santa-ana.glb` se versionan juntos. El modelo interpreta las imágenes adjuntas: frente curvo, carpintería azul y marquesina en el acceso principal, fachadas de ladrillo en las torres III y IV, núcleos acristalados, conexiones y acceso de emergencias. Las dimensiones y la topología son aproximadas.
 
 ```sh
-.runtime/venv/bin/python tests/smoke.py
-node tests/browser.mjs
+./scripts/export-seed
+blender -b -t 3 -P spatial/build.py
+npm test
 ```
 
-`SANTA_ANA_URL` cambia la instancia. La prueba de interfaz usa Chromium y acepta una ruta alternativa en `CHROMIUM`.
+Cada ancla `extras.spatialId` corresponde a una entidad del catálogo. El visor permite ocultar o separar niveles y filtrar capas operativas. Las cámaras y sensores visualizan cobertura y generan series sintéticas de aforo, flujos y calor, vinculadas a intervenciones en el modelo.

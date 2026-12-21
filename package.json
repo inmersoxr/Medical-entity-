@@ -4,8 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vite build web",
-    "dev": "vite web"
+    "build": "vite build web --base=./",
+    "dev": "vite web",
+    "preview": "vite preview web --host 127.0.0.1 --port 4173",
+    "test": "node --test tests/model.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

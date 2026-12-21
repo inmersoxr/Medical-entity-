@@ -9,7 +9,9 @@ ROLES = ("direccion", "recepcion", "enfermeria", "quirofano", "laboratorio", "im
 ROOMS = [
     (1, 0, "entrada", "Recepción y acceso", "recepcion"),
     (1, 1, "consulta", "Consultorios", "medico"),
+    (1, 1, "consulta2", "Consultorio 102", "medico"),
     (2, 1, "sala", "Hospitalización y enfermería", "enfermeria"),
+    (2, 1, "habitacion2", "Habitación 204", "enfermeria"),
     (2, 0, "urgencias", "Emergencias", "enfermeria"),
     (2, 2, "uci", "Cuidados intensivos", "enfermeria"),
     (3, 1, "cirugia", "Quirófanos y esterilización", "quirofano"),
@@ -36,12 +38,21 @@ def topology():
         entry("cama01", "Bed", "Cama H-01", "disponible", parent="sala"),
         entry("cama02", "Bed", "Cama H-02", "ocupada", parent="sala"),
         entry("cama03", "Bed", "Cama UCI-01", "disponible", parent="uci"),
+        entry("cama04", "Bed", "Cama H-03", "disponible", parent="habitacion2"),
+        entry("cama05", "Bed", "Cama H-04", "disponible", parent="sala"),
         entry("qx1", "OperatingRoom", "Quirófano 01", "ocupado", parent="cirugia", compatibility="general", window="09:30–10:30"),
         entry("qx2", "OperatingRoom", "Quirófano 02", "disponible", parent="cirugia", compatibility="general", window="09:30–10:30"),
         entry("monitor", "Equipment", "Monitor biomédico", "operativo", parent="qx2"),
+        entry("imagen", "Equipment", "Equipo de estudios de imagen", "operativo", parent="diagnostico", department="imagenologia"),
+        entry("infusion", "Equipment", "Bomba de infusión B-04", "operativo", parent="habitacion2"),
         entry("camara", "Camera", "Cámara de sala de espera", "activa", parent="entrada",
-              pose={"position": [2, 3, 1], "yaw": 40, "pitch": -17, "fov": 65}),
-        entry("sensor", "Sensor", "Contador de paso", "activo", parent="entrada"),
+              pose={"position": [2, 3, 1], "yaw": 40, "pitch": -17, "fov": 65, "range": 10}),
+        entry("camaraqx", "Camera", "Cámara de pasillo quirúrgico", "activa", parent="cirugia", baseline=6,
+              pose={"position": [2, 3, 1], "yaw": 65, "pitch": -18, "fov": 55, "range": 9}),
+        entry("sensor", "Sensor", "Contador de paso", "activo", parent="entrada",
+              pose={"position": [2, 2, 1], "yaw": 0, "pitch": 0, "fov": 90, "range": 6}),
+        entry("sensorfarm", "Sensor", "Aforo de farmacia", "activo", parent="farmacia", baseline=9,
+              pose={"position": [2, 2, 1], "yaw": -20, "pitch": 0, "fov": 95, "range": 6}),
     ])
     return items
 

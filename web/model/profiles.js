@@ -1,0 +1,63 @@
+export const profiles = {
+  direccion: { role: 'direccion', label: 'Hospital Operations Center', group: 'Dirección' },
+  paciente: { role: 'paciente', label: 'Mi Santa Ana', group: 'Atención' },
+  vega: { role: 'medico', label: 'Dra. Elena Vega', group: 'Atención', space: 'vega' },
+  mora: { role: 'medico', label: 'Dr. Mateo Mora', group: 'Atención', space: 'mora' },
+  recepcion: { role: 'recepcion', label: 'Recepción', group: 'Atención' },
+  admisiones: { role: 'admisiones', label: 'Admisiones y hospitalización', group: 'Atención' },
+  enfermeria: { role: 'enfermeria', label: 'Estación de enfermería', group: 'Atención' },
+  quirofano: { role: 'quirofano', label: 'Coordinación de quirófanos', group: 'Atención' },
+  esterilizacion: { role: 'esterilizacion', label: 'Preparación y esterilización', group: 'Atención' },
+  laboratorio: { role: 'laboratorio', label: 'Laboratorio', group: 'Diagnóstico y farmacia' },
+  imagenologia: { role: 'imagenologia', label: 'Imagenología', group: 'Diagnóstico y farmacia' },
+  farmacia: { role: 'farmacia', label: 'Farmacia', group: 'Diagnóstico y farmacia' },
+  limpieza: { role: 'limpieza', label: 'Limpieza hospitalaria', group: 'Operaciones' },
+  mantenimiento: { role: 'mantenimiento', label: 'Mantenimiento biomédico', group: 'Operaciones' },
+  abastecimiento: { role: 'abastecimiento', label: 'Abastecimiento e inventarios', group: 'Operaciones' },
+  compras: { role: 'compras', label: 'Compras', group: 'Gestión' },
+  personal: { role: 'personal', label: 'Recursos humanos', group: 'Gestión' },
+  finanzas: { role: 'finanzas', label: 'Finanzas y administración', group: 'Gestión' },
+  seguridad: { role: 'seguridad', label: 'Seguridad y Spatial Intelligence', group: 'Operaciones' },
+  logistica: { role: 'logistica', label: 'Servicios generales y logística', group: 'Operaciones' },
+  calidad: { role: 'calidad', label: 'Calidad', group: 'Operaciones' },
+};
+
+export const spatialTypes = ['Campus', 'Tower', 'Floor', 'Room', 'Bed', 'OperatingRoom', 'Equipment', 'Camera', 'Sensor'];
+
+export const views = {
+  paciente: [
+    ['Especialistas', ['ProfessionalReference', 'Slot']],
+    ['Mis citas', ['Appointment', 'Reminder', 'LedgerEntry', 'Invoice', 'Followup']],
+    ['Mis estudios', ['DiagnosticOrder', 'DiagnosticResult']],
+    ['Mis recetas', ['Prescription']]
+  ],
+  medico: [
+    ['Agenda clínica', ['Appointment', 'SurgeryRequest']],
+    ['Práctica privada', ['Professional', 'PrivateAgenda']],
+    ['Resultados y recetas', ['DiagnosticOrder', 'DiagnosticResult', 'Prescription', 'Followup']],
+    ['Instituciones', ['WorldGrant', 'WorldExchange']]
+  ],
+  recepcion: [['Llegadas y turnos', ['Appointment', 'ReceptionTurn']], ['Confirmaciones y caja', ['Reminder', 'LedgerEntry']]],
+  admisiones: [['Mapa de camas', ['Bed']], ['Estancias y traslados', ['Patient', 'Admission']]],
+  enfermeria: [['Rondas y cuidados', ['NursingTask', 'Admission']], ['Camas y turnos', ['Bed', 'Shift']], ['Solicitudes internas', ['ServiceRequest']]],
+  quirofano: [['Agenda quirúrgica', ['SurgeryRequest', 'SurgerySchedule']], ['Salas y franjas', ['OperatingRoom']], ['Equipos y personal', ['SurgicalTeam', 'Equipment', 'Shift']]],
+  esterilizacion: [['Preparación de sala', ['SurgeryRequest', 'OperatingRoom']], ['Instrumental', ['SterileKit']]],
+  laboratorio: [['Órdenes y agenda', ['DiagnosticOrder']], ['Resultados autorizados', ['DiagnosticResult']]],
+  imagenologia: [['Órdenes y agenda', ['DiagnosticOrder']], ['Equipos de imagen', ['Equipment']], ['Resultados autorizados', ['DiagnosticResult']]],
+  farmacia: [['Dispensación', ['Prescription']], ['Existencias y movimientos', ['Inventory', 'StockMovement']]],
+  limpieza: [['Tareas de limpieza', ['CleaningTask']], ['Habitaciones y salas', ['Bed', 'OperatingRoom']]],
+  mantenimiento: [['Equipos biomédicos', ['Equipment']], ['Preventivos y órdenes', ['WorkOrder']]],
+  abastecimiento: [['Existencias y consumo', ['Inventory', 'StockMovement']], ['Reposición departamental', ['Purchase', 'ServiceRequest']]],
+  compras: [['Solicitudes y órdenes', ['Purchase']], ['Proveedores', ['Supplier']]],
+  personal: [['Personal y servicios', ['Staff', 'OrganizationUnit']], ['Turnos y asignaciones', ['Shift', 'SurgicalTeam']]],
+  finanzas: [['Ingresos y facturación', ['LedgerEntry', 'Invoice']], ['Compras y egresos', ['Purchase', 'Supplier']]],
+  seguridad: [['Centro espacial', ['Camera', 'Sensor', 'Observation']], ['Incidencias e intervenciones', ['Incident', 'Intervention']]],
+  logistica: [['Rutas y distribución', ['Purchase', 'StockMovement']], ['Lavandería y alimentación', ['ServiceRequest']]],
+  calidad: [['Inspecciones habilitantes', ['Bed', 'OperatingRoom', 'CleaningTask']], ['Protocolos y verificaciones', ['Protocol', 'Inspection', 'WorkOrder']]],
+  direccion: [
+    ['Centro de operaciones', ['Appointment', 'Bed', 'OperatingRoom', 'SurgeryRequest', 'Inventory', 'Incident', 'Scenario']],
+    ['Actividad institucional', ['Admission', 'NursingTask', 'CleaningTask', 'SurgicalTeam', 'Shift', 'OrganizationUnit', 'Staff', 'ServiceRequest', 'WorkOrder', 'Inspection', 'SurgerySchedule']],
+    ['Recursos y finanzas', ['Equipment', 'SterileKit', 'Inventory', 'Purchase', 'LedgerEntry', 'Invoice', 'StockMovement', 'Supplier']],
+    ['Seguridad y cobertura', ['Camera', 'Sensor', 'Observation', 'Incident', 'Intervention']]
+  ]
+};

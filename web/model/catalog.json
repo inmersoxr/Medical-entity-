@@ -1,0 +1,1004 @@
+{
+  "worlds": {
+    "santaana": [
+      {
+        "namespace": "healthcare",
+        "key": "campus",
+        "type": "Campus",
+        "attributes": {
+          "name": "Clínica Santa Ana"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "torre1",
+        "type": "Tower",
+        "attributes": {
+          "name": "Torre 1",
+          "parent": "campus",
+          "levels": 4
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "p1-0",
+        "type": "Floor",
+        "attributes": {
+          "name": "Piso 0",
+          "parent": "torre1"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "p1-1",
+        "type": "Floor",
+        "attributes": {
+          "name": "Piso 1",
+          "parent": "torre1"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "p1-2",
+        "type": "Floor",
+        "attributes": {
+          "name": "Piso 2",
+          "parent": "torre1"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "p1-3",
+        "type": "Floor",
+        "attributes": {
+          "name": "Piso 3",
+          "parent": "torre1"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "torre2",
+        "type": "Tower",
+        "attributes": {
+          "name": "Torre 2",
+          "parent": "campus",
+          "levels": 5
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "p2-0",
+        "type": "Floor",
+        "attributes": {
+          "name": "Piso 0",
+          "parent": "torre2"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "p2-1",
+        "type": "Floor",
+        "attributes": {
+          "name": "Piso 1",
+          "parent": "torre2"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "p2-2",
+        "type": "Floor",
+        "attributes": {
+          "name": "Piso 2",
+          "parent": "torre2"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "p2-3",
+        "type": "Floor",
+        "attributes": {
+          "name": "Piso 3",
+          "parent": "torre2"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "p2-4",
+        "type": "Floor",
+        "attributes": {
+          "name": "Piso 4",
+          "parent": "torre2"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "torre3",
+        "type": "Tower",
+        "attributes": {
+          "name": "Torre 3",
+          "parent": "campus",
+          "levels": 4
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "p3-0",
+        "type": "Floor",
+        "attributes": {
+          "name": "Piso 0",
+          "parent": "torre3"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "p3-1",
+        "type": "Floor",
+        "attributes": {
+          "name": "Piso 1",
+          "parent": "torre3"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "p3-2",
+        "type": "Floor",
+        "attributes": {
+          "name": "Piso 2",
+          "parent": "torre3"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "p3-3",
+        "type": "Floor",
+        "attributes": {
+          "name": "Piso 3",
+          "parent": "torre3"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "torre4",
+        "type": "Tower",
+        "attributes": {
+          "name": "Torre 4",
+          "parent": "campus",
+          "levels": 5
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "p4-0",
+        "type": "Floor",
+        "attributes": {
+          "name": "Piso 0",
+          "parent": "torre4"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "p4-1",
+        "type": "Floor",
+        "attributes": {
+          "name": "Piso 1",
+          "parent": "torre4"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "p4-2",
+        "type": "Floor",
+        "attributes": {
+          "name": "Piso 2",
+          "parent": "torre4"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "p4-3",
+        "type": "Floor",
+        "attributes": {
+          "name": "Piso 3",
+          "parent": "torre4"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "p4-4",
+        "type": "Floor",
+        "attributes": {
+          "name": "Piso 4",
+          "parent": "torre4"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "entrada",
+        "type": "Room",
+        "attributes": {
+          "name": "Recepción y acceso",
+          "parent": "p1-0",
+          "unit": "recepcion"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consulta",
+        "type": "Room",
+        "attributes": {
+          "name": "Consultorios",
+          "parent": "p1-1",
+          "unit": "medico"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consulta2",
+        "type": "Room",
+        "attributes": {
+          "name": "Consultorio 102",
+          "parent": "p1-1",
+          "unit": "medico"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "sala",
+        "type": "Room",
+        "attributes": {
+          "name": "Hospitalización y enfermería",
+          "parent": "p2-1",
+          "unit": "enfermeria"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "habitacion2",
+        "type": "Room",
+        "attributes": {
+          "name": "Habitación 204",
+          "parent": "p2-1",
+          "unit": "enfermeria"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "urgencias",
+        "type": "Room",
+        "attributes": {
+          "name": "Emergencias",
+          "parent": "p2-0",
+          "unit": "enfermeria"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "uci",
+        "type": "Room",
+        "attributes": {
+          "name": "Cuidados intensivos",
+          "parent": "p2-2",
+          "unit": "enfermeria"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cirugia",
+        "type": "Room",
+        "attributes": {
+          "name": "Quirófanos y esterilización",
+          "parent": "p3-1",
+          "unit": "quirofano"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "diagnostico",
+        "type": "Room",
+        "attributes": {
+          "name": "Laboratorio e imagenología",
+          "parent": "p3-0",
+          "unit": "laboratorio"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "farmacia",
+        "type": "Room",
+        "attributes": {
+          "name": "Farmacia y bodega",
+          "parent": "p4-0",
+          "unit": "farmacia"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "gestion",
+        "type": "Room",
+        "attributes": {
+          "name": "Dirección y área técnica",
+          "parent": "p4-1",
+          "unit": "direccion"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama01",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama H-01",
+          "parent": "sala"
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama02",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama H-02",
+          "parent": "sala"
+        },
+        "state": {
+          "status": "ocupada"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama03",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama UCI-01",
+          "parent": "uci"
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama04",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama H-03",
+          "parent": "habitacion2"
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama05",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama H-04",
+          "parent": "sala"
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "qx1",
+        "type": "OperatingRoom",
+        "attributes": {
+          "name": "Quirófano 01",
+          "parent": "cirugia",
+          "compatibility": "general",
+          "window": "09:30–10:30"
+        },
+        "state": {
+          "status": "ocupado"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "qx2",
+        "type": "OperatingRoom",
+        "attributes": {
+          "name": "Quirófano 02",
+          "parent": "cirugia",
+          "compatibility": "general",
+          "window": "09:30–10:30"
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "monitor",
+        "type": "Equipment",
+        "attributes": {
+          "name": "Monitor biomédico",
+          "parent": "qx2"
+        },
+        "state": {
+          "status": "operativo"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "imagen",
+        "type": "Equipment",
+        "attributes": {
+          "name": "Equipo de estudios de imagen",
+          "parent": "diagnostico",
+          "department": "imagenologia"
+        },
+        "state": {
+          "status": "operativo"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "infusion",
+        "type": "Equipment",
+        "attributes": {
+          "name": "Bomba de infusión B-04",
+          "parent": "habitacion2"
+        },
+        "state": {
+          "status": "operativo"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "camara",
+        "type": "Camera",
+        "attributes": {
+          "name": "Cámara de sala de espera",
+          "parent": "entrada",
+          "pose": {
+            "position": [
+              2,
+              3,
+              1
+            ],
+            "yaw": 40,
+            "pitch": -17,
+            "fov": 65,
+            "range": 10
+          }
+        },
+        "state": {
+          "status": "activa"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "camaraqx",
+        "type": "Camera",
+        "attributes": {
+          "name": "Cámara de pasillo quirúrgico",
+          "parent": "cirugia",
+          "baseline": 6,
+          "pose": {
+            "position": [
+              2,
+              3,
+              1
+            ],
+            "yaw": 65,
+            "pitch": -18,
+            "fov": 55,
+            "range": 9
+          }
+        },
+        "state": {
+          "status": "activa"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "sensor",
+        "type": "Sensor",
+        "attributes": {
+          "name": "Contador de paso",
+          "parent": "entrada",
+          "pose": {
+            "position": [
+              2,
+              2,
+              1
+            ],
+            "yaw": 0,
+            "pitch": 0,
+            "fov": 90,
+            "range": 6
+          }
+        },
+        "state": {
+          "status": "activo"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "sensorfarm",
+        "type": "Sensor",
+        "attributes": {
+          "name": "Aforo de farmacia",
+          "parent": "farmacia",
+          "baseline": 9,
+          "pose": {
+            "position": [
+              2,
+              2,
+              1
+            ],
+            "yaw": -20,
+            "pitch": 0,
+            "fov": 95,
+            "range": 6
+          }
+        },
+        "state": {
+          "status": "activo"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "institucion",
+        "type": "Institution",
+        "attributes": {
+          "name": "Clínica Santa Ana",
+          "parent": "campus"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "demo",
+        "type": "Scenario",
+        "attributes": {
+          "name": "Escenario de presentación"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "ana",
+        "type": "Patient",
+        "attributes": {
+          "name": "Ana Torres · paciente ficticia"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "paciente",
+        "type": "Patient",
+        "attributes": {
+          "name": "Lucía Rivera · paciente ficticia"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "ocupacionqx",
+        "type": "SurgerySchedule",
+        "attributes": {
+          "name": "Cirugía ya programada · 09:30–10:30",
+          "parent": "qx1"
+        },
+        "state": {
+          "status": "en curso"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "kit",
+        "type": "SterileKit",
+        "attributes": {
+          "name": "Kit estéril QX-02",
+          "parent": "cirugia"
+        },
+        "state": {
+          "status": "pendiente"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "equipoqx",
+        "type": "SurgicalTeam",
+        "attributes": {
+          "name": "Equipo quirúrgico de turno",
+          "parent": "unidad-quirofano",
+          "window": "09:30–10:30"
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "stock",
+        "type": "Inventory",
+        "attributes": {
+          "name": "Suministro de farmacia",
+          "parent": "farmacia",
+          "minimum": 3
+        },
+        "state": {
+          "status": "abierto",
+          "quantity": 3,
+          "warehouse": 0
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "unidad-direccion",
+        "type": "OrganizationUnit",
+        "attributes": {
+          "name": "Direccion",
+          "parent": "institucion"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "unidad-recepcion",
+        "type": "OrganizationUnit",
+        "attributes": {
+          "name": "Recepcion",
+          "parent": "institucion"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "unidad-enfermeria",
+        "type": "OrganizationUnit",
+        "attributes": {
+          "name": "Enfermeria",
+          "parent": "institucion"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "unidad-quirofano",
+        "type": "OrganizationUnit",
+        "attributes": {
+          "name": "Quirofano",
+          "parent": "institucion"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "unidad-laboratorio",
+        "type": "OrganizationUnit",
+        "attributes": {
+          "name": "Laboratorio",
+          "parent": "institucion"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "unidad-imagenologia",
+        "type": "OrganizationUnit",
+        "attributes": {
+          "name": "Imagenologia",
+          "parent": "institucion"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "unidad-farmacia",
+        "type": "OrganizationUnit",
+        "attributes": {
+          "name": "Farmacia",
+          "parent": "institucion"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "unidad-esterilizacion",
+        "type": "OrganizationUnit",
+        "attributes": {
+          "name": "Esterilizacion",
+          "parent": "institucion"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "unidad-limpieza",
+        "type": "OrganizationUnit",
+        "attributes": {
+          "name": "Limpieza",
+          "parent": "institucion"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "unidad-mantenimiento",
+        "type": "OrganizationUnit",
+        "attributes": {
+          "name": "Mantenimiento",
+          "parent": "institucion"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "unidad-seguridad",
+        "type": "OrganizationUnit",
+        "attributes": {
+          "name": "Seguridad",
+          "parent": "institucion"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "unidad-abastecimiento",
+        "type": "OrganizationUnit",
+        "attributes": {
+          "name": "Abastecimiento",
+          "parent": "institucion"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "unidad-finanzas",
+        "type": "OrganizationUnit",
+        "attributes": {
+          "name": "Finanzas",
+          "parent": "institucion"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "unidad-personal",
+        "type": "OrganizationUnit",
+        "attributes": {
+          "name": "Personal",
+          "parent": "institucion"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "unidad-calidad",
+        "type": "OrganizationUnit",
+        "attributes": {
+          "name": "Calidad",
+          "parent": "institucion"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "unidad-paciente",
+        "type": "OrganizationUnit",
+        "attributes": {
+          "name": "Paciente",
+          "parent": "institucion"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "unidad-medico",
+        "type": "OrganizationUnit",
+        "attributes": {
+          "name": "Medico",
+          "parent": "institucion"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "prof-vega",
+        "type": "ProfessionalReference",
+        "attributes": {
+          "name": "Dra. Elena Vega",
+          "specialty": "Medicina interna",
+          "world": "vega",
+          "parent": "consulta"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "grant-vega",
+        "type": "WorldGrant",
+        "attributes": {
+          "name": "Intercambio asistencial con Dra. Elena Vega",
+          "peer": "vega"
+        },
+        "state": {
+          "status": "activo"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "franja-vega",
+        "type": "Slot",
+        "attributes": {
+          "name": "09:30 · Consultorios",
+          "doctor": "vega",
+          "parent": "consulta"
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "prof-mora",
+        "type": "ProfessionalReference",
+        "attributes": {
+          "name": "Dr. Mateo Mora",
+          "specialty": "Traumatología",
+          "world": "mora",
+          "parent": "consulta"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "grant-mora",
+        "type": "WorldGrant",
+        "attributes": {
+          "name": "Intercambio asistencial con Dr. Mateo Mora",
+          "peer": "mora"
+        },
+        "state": {
+          "status": "activo"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "franja-mora",
+        "type": "Slot",
+        "attributes": {
+          "name": "09:30 · Consultorios",
+          "doctor": "mora",
+          "parent": "consulta"
+        },
+        "state": {
+          "status": "disponible"
+        }
+      }
+    ],
+    "vega": [
+      {
+        "namespace": "healthcare",
+        "key": "profesional",
+        "type": "Professional",
+        "attributes": {
+          "name": "Dra. Elena Vega",
+          "specialty": "Medicina interna"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "grant-santaana",
+        "type": "WorldGrant",
+        "attributes": {
+          "name": "Conexión Clínica Santa Ana",
+          "peer": "santaana"
+        },
+        "state": {
+          "status": "activo"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "agenda",
+        "type": "PrivateAgenda",
+        "attributes": {
+          "name": "Consulta independiente · 16:00",
+          "parent": "profesional"
+        },
+        "state": {
+          "status": "disponible"
+        }
+      }
+    ],
+    "mora": [
+      {
+        "namespace": "healthcare",
+        "key": "profesional",
+        "type": "Professional",
+        "attributes": {
+          "name": "Dr. Mateo Mora",
+          "specialty": "Traumatología"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "grant-santaana",
+        "type": "WorldGrant",
+        "attributes": {
+          "name": "Conexión Clínica Santa Ana",
+          "peer": "santaana"
+        },
+        "state": {
+          "status": "activo"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "agenda",
+        "type": "PrivateAgenda",
+        "attributes": {
+          "name": "Consulta independiente · 16:00",
+          "parent": "profesional"
+        },
+        "state": {
+          "status": "disponible"
+        }
+      }
+    ]
+  },
+  "rooms": [
+    [
+      1,
+      0,
+      "entrada",
+      "Recepción y acceso",
+      "recepcion"
+    ],
+    [
+      1,
+      1,
+      "consulta",
+      "Consultorios",
+      "medico"
+    ],
+    [
+      1,
+      1,
+      "consulta2",
+      "Consultorio 102",
+      "medico"
+    ],
+    [
+      2,
+      1,
+      "sala",
+      "Hospitalización y enfermería",
+      "enfermeria"
+    ],
+    [
+      2,
+      1,
+      "habitacion2",
+      "Habitación 204",
+      "enfermeria"
+    ],
+    [
+      2,
+      0,
+      "urgencias",
+      "Emergencias",
+      "enfermeria"
+    ],
+    [
+      2,
+      2,
+      "uci",
+      "Cuidados intensivos",
+      "enfermeria"
+    ],
+    [
+      3,
+      1,
+      "cirugia",
+      "Quirófanos y esterilización",
+      "quirofano"
+    ],
+    [
+      3,
+      0,
+      "diagnostico",
+      "Laboratorio e imagenología",
+      "laboratorio"
+    ],
+    [
+      4,
+      0,
+      "farmacia",
+      "Farmacia y bodega",
+      "farmacia"
+    ],
+    [
+      4,
+      1,
+      "gestion",
+      "Dirección y área técnica",
+      "direccion"
+    ]
+  ]
+}
