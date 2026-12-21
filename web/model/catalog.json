@@ -97,8 +97,8 @@
           "parent": "campus",
           "levels": 7,
           "basements": 1,
-          "access": "Av. Manuel J. Calle, conexión por el patio",
-          "summary": "Fachada blanca y núcleo vertical curvo acristalado.",
+          "access": "Calle posterior de la manzana · acceso propio",
+          "summary": "Edificio al fondo de la manzana, con fachada blanca, núcleo curvo y conexión por el patio longitudinal.",
           "plotAreaM2": 829.5,
           "registeredBuiltAreaM2": 1864.75
         }
@@ -739,7 +739,11 @@
         "attributes": {
           "name": "Acceso público · Av. Paucarbamba",
           "parent": "campus",
-          "summary": "Pacientes y público"
+          "summary": "Pacientes y público",
+          "connects": [
+            "torre1",
+            "torre3"
+          ]
         }
       },
       {
@@ -749,7 +753,24 @@
         "attributes": {
           "name": "Acceso secundario · Av. Manuel J. Calle",
           "parent": "campus",
-          "summary": "Operaciones y servicios"
+          "summary": "Operaciones y servicios",
+          "connects": [
+            "torre4",
+            "plaza-central"
+          ]
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "acceso-torre-ii",
+        "type": "SiteFeature",
+        "attributes": {
+          "name": "Acceso Torre II · calle posterior",
+          "parent": "campus",
+          "summary": "Entrada propia por la calle del extremo opuesto de la manzana. Nombre de vía pendiente de confirmar.",
+          "connects": [
+            "torre2"
+          ]
         }
       },
       {
@@ -759,7 +780,29 @@
         "attributes": {
           "name": "Plaza central de conexión",
           "parent": "campus",
-          "summary": "Circulación y áreas verdes"
+          "summary": "Circulación y áreas verdes",
+          "connects": [
+            "torre1",
+            "torre3",
+            "torre4",
+            "patio-longitudinal"
+          ]
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "patio-longitudinal",
+        "type": "SiteFeature",
+        "attributes": {
+          "name": "Patio longitudinal · enlace con Torre II",
+          "parent": "campus",
+          "summary": "Conexión interior común. La demarcación de estacionamiento en superficie es indicativa.",
+          "connects": [
+            "plaza-central",
+            "torre2",
+            "torre3",
+            "torre4"
+          ]
         }
       },
       {
@@ -769,7 +812,11 @@
         "attributes": {
           "name": "Conexión cubierta · I–III",
           "parent": "campus",
-          "summary": "Vínculo de circulación"
+          "summary": "Vínculo de circulación",
+          "connects": [
+            "torre1",
+            "torre3"
+          ]
         }
       },
       {
@@ -777,9 +824,14 @@
         "key": "pasarela-ii-iv",
         "type": "SiteFeature",
         "attributes": {
-          "name": "Conexión cubierta · II–IV",
+          "name": "Recorrido interno · II–IV",
           "parent": "campus",
-          "summary": "Vínculo de circulación"
+          "summary": "Conexión por el patio longitudinal",
+          "connects": [
+            "torre2",
+            "patio-longitudinal",
+            "torre4"
+          ]
         }
       },
       {
@@ -787,9 +839,15 @@
         "key": "pasarela-ii-i",
         "type": "SiteFeature",
         "attributes": {
-          "name": "Circulación interna · II–I",
+          "name": "Recorrido interno · II–I",
           "parent": "campus",
-          "summary": "Ruta a través del patio"
+          "summary": "Ruta desde la plaza por el patio longitudinal",
+          "connects": [
+            "torre2",
+            "patio-longitudinal",
+            "plaza-central",
+            "torre1"
+          ]
         }
       },
       {
@@ -799,7 +857,8 @@
         "attributes": {
           "name": "Redondel José Peralta",
           "parent": "campus",
-          "summary": "Referencia urbana"
+          "summary": "Referencia urbana",
+          "connects": []
         }
       },
       {
@@ -1573,5 +1632,5 @@
       "direccion"
     ]
   ],
-  "topologyRevision": 2
+  "topologyRevision": 3
 }

@@ -65,8 +65,8 @@ def topology():
                                elevation=round(elevation, 2), levelIndex=-basement, underground=True))
     items.extend(entry(key, "Room", name, parent=f"p{tower}-{floor}", unit=unit, representative=True)
                  for tower, floor, key, name, unit in ROOMS)
-    items.extend(entry(key, "SiteFeature", name, parent="campus", summary=summary)
-                 for key, name, _, summary in SITE_FEATURES)
+    items.extend(entry(key, "SiteFeature", name, parent="campus", summary=summary, connects=list(connects))
+                 for key, name, _, summary, connects in SITE_FEATURES)
     items.extend([
         entry("cama01", "Bed", "Cama H-01", "disponible", parent="sala"),
         entry("cama02", "Bed", "Cama H-02", "ocupada", parent="sala"),

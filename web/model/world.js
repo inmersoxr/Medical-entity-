@@ -21,6 +21,9 @@ export function event(snapshot, space, source, type, subject, payload = {}) {
 function store(world, key, entity) {
   world.entities[key] = entity;
   world.relations = world.relations.filter(edge => edge.source !== key);
+  for (const target of entity.attributes.connects ?? []) {
+    world.relations.push({ source:key, target, type:'conectaCon' });
+  }
   for (const [field, type] of Object.entries(relationshipFields)) {
     const target = entity.state[field] ?? entity.attributes[field];
     if (target) world.relations.push({ source: key, target, type });

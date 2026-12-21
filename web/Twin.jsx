@@ -38,7 +38,7 @@ export function Twin({ world, selected, select, tower, floor, layer, separate, a
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.target.set(0, 5, 0);
     controls.maxPolarAngle = Math.PI / 2.08;
-    controls.maxDistance = 250;
+    controls.maxDistance = 340;
     controls.minDistance = 4;
     controls.update();
     const size = new ResizeObserver(() => {
@@ -129,8 +129,8 @@ export function Twin({ world, selected, select, tower, floor, layer, separate, a
         object.position.y = data.originalHeight + (separate ? data.levelIndex * 2.6 : 0);
       }
     }
-    controls.target.set(0,3,3);
-    const overviewDistance = Math.max(133, 125 / Math.max(camera.aspect, .65));
+    controls.target.set(0,3,-14);
+    const overviewDistance = Math.max(168, 150 / Math.max(camera.aspect, .65));
     if (target) {
       target.getWorldPosition(controls.target);
       const spread = separate ? 61 : target.userData.kind === 'Tower' ? 42 : 25;
@@ -138,8 +138,8 @@ export function Twin({ world, selected, select, tower, floor, layer, separate, a
         ? new THREE.Vector3(0,spread*1.52,.5)
         : new THREE.Vector3(spread*.66,spread*.94,spread));
     } else if (aerial) {
-      controls.target.set(0,0,16);
-      camera.position.set(0,Math.max(205,overviewDistance+45),16.5);
+      controls.target.set(0,0,-8);
+      camera.position.set(0,Math.max(268,overviewDistance+65),-7.5);
     } else {
       camera.position.set(overviewDistance*.35,overviewDistance*.49,overviewDistance*.89);
     }

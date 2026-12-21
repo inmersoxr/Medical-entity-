@@ -155,11 +155,12 @@ test('la actualización geométrica conserva citas, eventos y recibos del ensayo
   const h = harness();
   h.act('paciente','reservar','franja-vega');
   const before = structuredClone(h.world);
-  delete before.topologyRevision;
+  before.topologyRevision = 2;
   const clinic = before.worlds.santaana;
   delete clinic.entities['p4--3'];
   delete clinic.entities['plaza-central'];
   clinic.entities.torre2.attributes.levels = 5;
+  clinic.entities.torre2.attributes.access = 'Av. Manuel J. Calle';
   const after = upgradeTopology(before);
   assert.equal(after.generation, before.generation);
   assert.deepEqual(after.receipts, before.receipts);
@@ -168,6 +169,8 @@ test('la actualización geométrica conserva citas, eventos y recibos del ensayo
   assert.equal(after.worlds.santaana.entities.torre2.attributes.levels, 7);
   assert.equal(after.worlds.santaana.entities['p4--3'].attributes.underground, true);
   assert.equal(after.worlds.santaana.entities['plaza-central'].type, 'SiteFeature');
+  assert.match(after.worlds.santaana.entities.torre2.attributes.access, /calle posterior/i);
+  assert.ok(readEntity(after, 'direccion', 'patio-longitudinal').relations.some(edge => edge.target === 'torre2' && edge.type === 'conectaCon'));
   assert.equal(upgradeTopology(after), after);
 });
 
@@ -189,6 +192,10 @@ test('implantación, niveles y jerarquía exportada de las cuatro torres',() => 
   assert.ok(byId.torre3.translation[2] > byId.torre2.translation[2]);
   assert.ok(byId.torre1.translation[0] > byId.torre3.translation[0]);
   assert.ok(byId.torre4.translation[0] > byId.torre2.translation[0]);
+  assert.ok(byId.torre4.translation[2] - byId.torre2.translation[2] > 27);
+  assert.ok(byId['acceso-torre-ii'].translation[2] < byId.torre2.translation[2]);
+  assert.ok(byId['patio-longitudinal'].translation[2] > byId.torre2.translation[2]);
+  assert.ok(byId['patio-longitudinal'].translation[2] < byId['plaza-central'].translation[2]);
   assert.ok(glb.byteLength < 2_500_000, 'GLB fuera del presupuesto de descarga');
   assert.ok(extensionsUsed.some(name => name.endsWith('_meshopt_compression')));
   assert.ok(meshes.length < 1200, 'Las mallas de fachada deben estar agrupadas');

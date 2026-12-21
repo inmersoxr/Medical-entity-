@@ -129,6 +129,11 @@ try {
   await page.getByLabel('Localizar entidad').selectOption('plaza-central');
   await page.getByRole('heading',{name:'Plaza central de conexión',exact:true}).waitFor();
   await button('Cerrar ficha').click();
+  await page.getByLabel('Localizar entidad').selectOption('patio-longitudinal');
+  await page.getByRole('heading',{name:'Patio longitudinal · enlace con Torre II',exact:true}).waitFor();
+  await page.getByRole('dialog',{name:'Ficha del World Model'}).getByRole('button',{name:/conectaCon.*Torre II/}).click();
+  await page.getByText(/Acceso: Calle posterior de la manzana/).waitFor();
+  await button('Cerrar ficha').click();
   await page.getByLabel('Torre',{exact:true}).selectOption('torre2');
   assert.equal(await page.getByLabel('Piso',{exact:true}).locator('option').count(),9);
   await page.getByLabel('Piso',{exact:true}).selectOption('p2--1');

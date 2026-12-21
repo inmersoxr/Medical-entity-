@@ -2,7 +2,7 @@
 
 PLAN_ORIGIN = (730, 395)
 PIXELS_PER_METER = 5.54
-TOPOLOGY_REVISION = 2
+TOPOLOGY_REVISION = 3
 
 
 def meters(point):
@@ -11,8 +11,16 @@ def meters(point):
             (PLAN_ORIGIN[1] - point[1]) / PIXELS_PER_METER)
 
 
-SITE_BOUNDARY = [(602, 62), (1011, 132), (917, 673), (883, 700), (773, 708),
-                 (674, 676), (625, 620), (555, 588), (454, 536), (499, 404)]
+SITE_BOUNDARY = [(594, -156), (808, -133), (853, 66), (1011, 132), (917, 673),
+                 (883, 700), (773, 708), (674, 676), (625, 620), (555, 588), (454, 536),
+                 (499, 404), (520, 225), (534, 122), (555, -68)]
+TOWER_II_OFFSET = (-26, -210)
+
+
+def rear_tower(points):
+    dx,dy = TOWER_II_OFFSET
+    return [(x+dx,y+dy) for x,y in points]
+
 
 # The campus drawing provides relative placement. Floor schedules are per tower.
 TOWERS = {
@@ -27,15 +35,15 @@ TOWERS = {
     },
     2: {
         "roman": "II",
-        "access": "Av. Manuel J. Calle, conexión por el patio",
-        "outline": [(612, 82), (687, 94), (696, 70), (776, 83), (765, 115), (829, 130),
-                    (812, 198), (741, 186), (696, 317), (669, 314), (660, 338), (553, 320),
-                    (562, 288), (592, 296), (603, 264), (560, 251)],
+        "access": "Calle posterior de la manzana · acceso propio",
+        "outline": rear_tower([(612, 82), (687, 94), (696, 70), (776, 83), (765, 115), (829, 130),
+                               (812, 198), (741, 186), (696, 317), (669, 314), (660, 338), (553, 320),
+                               (562, 288), (592, 296), (603, 264), (560, 251)]),
         "heights": [3.85, 3.35, 3.35, 3.25, 3.25, 3.2, 3.2],
         "basements": [3.25],
         "plotAreaM2": 829.50,
         "registeredBuiltAreaM2": 1864.75,
-        "summary": "Fachada blanca y núcleo vertical curvo acristalado."
+        "summary": "Edificio al fondo de la manzana, con fachada blanca, núcleo curvo y conexión por el patio longitudinal."
     },
     3: {
         "roman": "III",
@@ -58,13 +66,15 @@ TOWERS = {
 }
 
 SITE_FEATURES = [
-    ("acceso-paucarbamba", "Acceso público · Av. Paucarbamba", (641, 602), "Pacientes y público"),
-    ("acceso-manuel", "Acceso secundario · Av. Manuel J. Calle", (971, 355), "Operaciones y servicios"),
-    ("plaza-central", "Plaza central de conexión", (721, 371), "Circulación y áreas verdes"),
-    ("pasarela-i-iii", "Conexión cubierta · I–III", (673, 507), "Vínculo de circulación"),
-    ("pasarela-ii-iv", "Conexión cubierta · II–IV", (781, 171), "Vínculo de circulación"),
-    ("pasarela-ii-i", "Circulación interna · II–I", (746, 331), "Ruta a través del patio"),
-    ("redondel", "Redondel José Peralta", (579, 790), "Referencia urbana"),
+    ("acceso-paucarbamba", "Acceso público · Av. Paucarbamba", (641, 602), "Pacientes y público", ("torre1","torre3")),
+    ("acceso-manuel", "Acceso secundario · Av. Manuel J. Calle", (971, 355), "Operaciones y servicios", ("torre4","plaza-central")),
+    ("acceso-torre-ii", "Acceso Torre II · calle posterior", (666, -147), "Entrada propia por la calle del extremo opuesto de la manzana. Nombre de vía pendiente de confirmar.", ("torre2",)),
+    ("plaza-central", "Plaza central de conexión", (721, 371), "Circulación y áreas verdes", ("torre1","torre3","torre4","patio-longitudinal")),
+    ("patio-longitudinal", "Patio longitudinal · enlace con Torre II", (674, 221), "Conexión interior común. La demarcación de estacionamiento en superficie es indicativa.", ("plaza-central","torre2","torre3","torre4")),
+    ("pasarela-i-iii", "Conexión cubierta · I–III", (673, 507), "Vínculo de circulación", ("torre1","torre3")),
+    ("pasarela-ii-iv", "Recorrido interno · II–IV", (755, 154), "Conexión por el patio longitudinal", ("torre2","patio-longitudinal","torre4")),
+    ("pasarela-ii-i", "Recorrido interno · II–I", (738, 332), "Ruta desde la plaza por el patio longitudinal", ("torre2","patio-longitudinal","plaza-central","torre1")),
+    ("redondel", "Redondel José Peralta", (579, 790), "Referencia urbana", ()),
 ]
 
 EXPANSION = {

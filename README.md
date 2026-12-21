@@ -30,12 +30,12 @@ Los médicos tienen mundos propios y un catálogo de capacidades. Los intercambi
 
 ## Gemelo editable
 
-`spatial/Santa-Ana.blend` y `web/public/media/santa-ana.glb` se versionan juntos. El croquis adjunto proporciona el norte, la escala gráfica y las huellas relativas. La vista aérea orienta la relación entre volúmenes construidos. Las fotos de la fachada y de obra, junto con el render del proyecto, orientan los materiales y la composición vertical. Se tomó el acceso público junto al redondel José Peralta y el acceso secundario desde Manuel J. Calle a través del patio. Las huellas, alturas individuales e interiores son aproximaciones.
+`spatial/Santa-Ana.blend` y `web/public/media/santa-ana.glb` se versionan juntos. El croquis adjunto proporciona el norte, la escala gráfica y las huellas relativas. La vista aérea orienta la relación entre volúmenes construidos. Las fotos de la fachada y de obra, junto con el render del proyecto, orientan los materiales y la composición vertical. El acceso público está junto al redondel José Peralta. La Torre II ocupa el extremo posterior de la misma manzana y tiene entrada independiente por la calle opuesta. El acceso secundario de Manuel J. Calle y la plaza se enlazan con ella por el patio longitudinal. La demarcación de estacionamiento en superficie es indicativa y el nombre de la calle posterior está pendiente de confirmar. Las huellas, alturas individuales e interiores son aproximaciones.
 
 | Torre | Niveles modelados | Rasgos |
 | --- | --- | --- |
 | I | 5 sobre rasante | Predio esquinero irregular, cuerpos escalonados de hormigón y núcleo oscuro facetado. |
-| II | Planta baja, 6 plantas altas y 1 sótano | Huella alargada, panel blanco y núcleo curvo de vidrio. |
+| II | Planta baja, 6 plantas altas y 1 sótano | Volumen posterior separado por un patio longitudinal, panel blanco y núcleo curvo de vidrio. |
 | III | 7 plantas, 3 sótanos y azotea | Ladrillo, machones verticales, jardineras y terraza con cafetería representativa. |
 | IV | 7 plantas, 3 sótanos y azotea | Volumen posterior retranqueado, paños horizontales, lamas y terraza con auditorio representativo. |
 

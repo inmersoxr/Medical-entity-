@@ -11,7 +11,7 @@ import bpy
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from healthcare.catalog import ROOMS, topology
-from healthcare.site import SITE_BOUNDARY, SITE_FEATURES, TOWERS, meters
+from healthcare.site import SITE_BOUNDARY, SITE_FEATURES, TOWERS, meters, rear_tower
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.scene.unit_settings.system = "METRIC"
@@ -174,13 +174,14 @@ ground = bpy.data.objects.new("Terreno y vías",None)
 site.objects.link(ground)
 ground.parent = campus
 ground["terrain"] = True
-polygon("Base urbana",[(-79,-92),(67,-92),(67,81),(-79,81)],-.31,.8,stone,ground,site)
+polygon("Base urbana",[(-79,-92),(76,-92),(76,121),(-79,121)],-.31,.8,stone,ground,site)
 polygon("Límite del predio",list(map(meters,SITE_BOUNDARY)),0,.3,light_concrete,ground,site)
 
 roads = [
     ("Av. Paucarbamba",[(331,320),(412,455),(506,611),(560,740)],12),
     ("Av. 12 de Abril",[(574,811),(689,785),(821,752),(948,702),(1080,656)],13),
-    ("Av. Manuel J. Calle",[(937,719),(963,589),(994,400),(1034,185),(1068,0)],11.5),
+    ("Av. Manuel J. Calle",[(937,719),(963,589),(994,400),(1034,185),(1068,0),(1090,-150)],11.5),
+    ("Calle posterior",[(428,-212),(626,-180),(848,-155),(1090,-150)],10.5),
 ]
 def road_strip(path, width):
     left, right = [], []
@@ -208,7 +209,7 @@ for road_index,(name, points, width) in enumerate(roads):
             text("Nombre de vía",name,((start[0]+end[0])/2,(start[1]+end[1])/2,-.018),.68,road_mark,ground,site).rotation_euler.z = angle
 
 feature_nodes = {}
-for key, name, point, _ in SITE_FEATURES:
+for key, _, point, _, _ in SITE_FEATURES:
     xy = meters(point)
     feature_nodes[key] = anchor(key,(*xy,0),site,ground if key == "redondel" else campus)
 
@@ -225,6 +226,7 @@ for angle in [0,1.25,2.5,3.75,5]:
 for key, road_point, yard_point in [
     ("acceso-paucarbamba",(548,635),(660,537)),
     ("acceso-manuel",(1003,358),(754,337)),
+    ("acceso-torre-ii",(668,-177),(653,-100)),
 ]:
     access = feature_nodes[key]
     ox,oy,_ = access.location
@@ -235,7 +237,7 @@ for key, road_point, yard_point in [
     for x in [-1.3,1.3]:
         primitive("Poste de acceso",(x,0,1.29),(.20,.20,2.58),dark,access,site)
     primitive("Portal",(0,0,2.63),(2.82,.33,.49),blue,access,site)
-    text("Identificación del acceso","Público" if key.endswith("paucarbamba") else "Servicios",(0,-.175,2.50),.24,white,access,site,0)
+    text("Identificación del acceso",{"acceso-paucarbamba":"Público","acceso-manuel":"Servicios","acceso-torre-ii":"Torre II"}[key],(0,-.175,2.50),.24,white,access,site,0)
 
 for n, center in enumerate([(578,620),(932,627),(978,371)]):
     x,y = meters(center)
@@ -259,18 +261,44 @@ for point in [(507,367),(481,509),(623,574),(894,647),(928,551),(966,414),(986,1
     planter(x,y,0,2.7,1.25,ground,site)
     tree(x,y,.34,ground,site,rng.uniform(.63,1.02))
 
-for key, points, z, width in [
-    ("pasarela-i-iii",[(628,497),(746,517)],4.3,5.6),
-    ("pasarela-ii-iv",[(760,160),(856,177)],7.4,5.0),
-    ("pasarela-ii-i",[(670,285),(789,310),(783,390)],4.0,4.3),
+patio = feature_nodes["patio-longitudinal"]
+ox,oy,_ = patio.location
+patio_plan = [(626, 99), (694, 85), (762, 132), (779, 219), (735, 304),
+              (724, 365), (686, 350), (654, 306), (612, 224), (603, 145)]
+patio_outline = [(x-ox,y-oy) for x,y in map(meters,patio_plan)]
+polygon("Patio longitudinal de conexión",patio_outline,.063,.16,stone,patio,site)
+main_path = [(717,370),(702,320),(683,264),(665,211),(648,152),(642,105)]
+local_path = [(x-ox,y-oy) for x,y in map(meters,main_path)]
+for start,end in zip(local_path,local_path[1:]):
+    bar("Paseo interno hacia Torre II",start,end,.14,2.7,.15,light_concrete,patio,site)
+for i in range(8):
+    x,y = meters((630+i*2.4,145+i*22))
+    x,y = x-ox,y-oy
+    primitive("Bahía de superficie indicativa",(x,y,.168),(4.7,2.35,.022),concrete,patio,site,rotation=-.11)
+    primitive("Demarcación indicativa",(x,y-1.17,.187),(4.72,.08,.022),road_mark,patio,site,rotation=-.11)
+    if i in (1,4,6):
+        primitive("Referencia de vehículo",(x,y,.55),(3.7,1.58,.59),white if i==1 else dark,patio,site,rotation=-.11)
+        primitive("Cubierta de vehículo",(x+.28,y,.90),(1.77,1.35,.30),glass,patio,site,rotation=-.11)
+for point in [(616,125),(614,195),(631,260),(708,120),(739,201),(731,267)]:
+    x,y = meters(point)
+    planter(x-ox,y-oy,.09,2.5,1.35,patio,site)
+    tree(x-ox,y-oy,.46,patio,site,.63)
+
+bridge = feature_nodes["pasarela-i-iii"]
+cx,cy,_ = bridge.location
+start,end = [(x-cx,y-cy) for x,y in map(meters,[(628,497),(746,517)])]
+bar("Losa del puente",start,end,4.3,5.6,.38,concrete,bridge,site)
+bar("Galería acristalada",start,end,5.65,5.42,2.59,glass_light,bridge,site)
+bar("Cubierta de conexión",start,end,7.0,5.72,.23,light_concrete,bridge,site)
+for key, points in [
+    ("pasarela-ii-iv",[(722,209),(774,193),(833,204)]),
+    ("pasarela-ii-i",[(699,318),(724,347),(774,399)]),
 ]:
-    bridge = feature_nodes[key]
-    cx,cy,_ = bridge.location
+    connection = feature_nodes[key]
+    cx,cy,_ = connection.location
     local_path = [(x-cx,y-cy) for x,y in map(meters,points)]
     for start,end in zip(local_path,local_path[1:]):
-        bar("Losa del puente",start,end,z,width,.38,concrete,bridge,site)
-        bar("Galería acristalada",start,end,z+1.35,width-.18,2.59,glass_light,bridge,site)
-        bar("Cubierta de conexión",start,end,z+2.7,width+.12,.23,light_concrete,bridge,site)
+        bar("Conexión a través del patio",start,end,.15,2.32,.15,light_concrete,connection,site)
 
 # Footprints are registered independently to the supplied drawing coordinates.
 def perimeter(points):
@@ -332,7 +360,7 @@ def prism_for(tower, level, height, center, parent, col):
     if tower == 1:
         points = [(765,555),(802,557),(800,611),(781,631),(756,604)]
     elif tower == 2:
-        points = [(722,251),(744,250),(758,254),(766,267),(763,279),(753,288),(734,288),(717,281)]
+        points = rear_tower([(722,251),(744,250),(758,254),(766,267),(763,279),(753,288),(734,288),(717,281)])
     else:
         return
     local = [(x-center[0],y-center[1]) for x,y in map(meters,points)]
@@ -481,7 +509,7 @@ for tower,spec in TOWERS.items():
         local = [(x-cx-2.1,y-cy+1.6),(x-cx+2.3,y-cy+1.6),(x-cx,y-cy-.29)]
         polygon("Exterior · remate prismático",local,height+2.35,2.57,black_glass,root,col,True)
     if tower == 2:
-        x,y = meters((769,277))
+        x,y = meters(rear_tower([(769,277)])[0])
         primitive("Exterior · pilastra blanca del acceso",(x-cx,y-cy,height*.47),(.86,1.2,height*.95),white,root,col,exterior=True)
         text("Clínica Santa Ana vertical","S\nA\nN\nT\nA\n \nA\nN\nA",(x-cx+.04,y-cy-.62,height-2.2),
              .45,blue,root,col,0,True)
