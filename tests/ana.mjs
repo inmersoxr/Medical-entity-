@@ -94,7 +94,7 @@ function diagnose(h) {
 test('etapa 3: agenda, llegada, procesamiento, publicación autorizada y segunda cita',()=>{
   const h=circuit(), review=diagnose(h);
   assert.equal(h.read('vega',review).state.status,'revisión pendiente');
-  assert.equal(h.read('recepcion',review).attributes.time,'09:30');
+  assert.equal(h.read('recepcion',review).attributes.time,'15:00');
   assert.equal(h.list('paciente','DiagnosticResult').length,2);
 });
 
@@ -277,4 +277,21 @@ test('etapa 10: alta, retiro autorizado, pago, reloj domiciliario y liberación 
   assert.equal(h.list('paciente','Reminder').filter(item=>item.state.status==='enviado').length,2);
   assert.equal(h.read('paciente',episode).state.status,'en recuperación domiciliaria');
   assert.equal(h.list('paciente','Followup').at(-1).attributes.date,'2026-12-15');
+});
+
+
+test('una paciente y un profesional distintos recorren sus propios estados y permisos',()=>{
+  const h=circuit();
+  h.act('ana','reservar','franja-mora-2');
+  const appointment=h.list('ana','Appointment').at(-1).key;
+  assert.throws(()=>h.read('paciente',appointment));
+  assert.throws(()=>h.read('vega',appointment));
+  h.act('ana','pagar',appointment);
+  h.act('recepcion','llegada',appointment,h.read('ana',appointment).state.code);
+  h.act('mora','llamar_paciente',appointment);
+  h.act('mora','abrir_consulta',appointment);
+  h.act('mora','orden_lab',appointment);
+  assert.equal(h.list('ana','DiagnosticOrder').length,1);
+  assert.equal(h.list('paciente','DiagnosticOrder').length,0);
+  assert.equal(h.read('mora',appointment).attributes.office,'consulta2');
 });

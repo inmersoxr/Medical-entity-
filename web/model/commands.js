@@ -35,14 +35,14 @@ function diagnostic(department) {
   return ctx => {
     check(!ctx.list('DiagnosticOrder').some(e => e.attributes.encounter === ctx.entity.key && e.attributes.department === department),
       'Este estudio ya fue solicitado durante la consulta');
-    ctx.send('santaana', appointmentCase(ctx, 'DiagnosticOrder', 'Orden de ' + department, 'solicitada', { department }));
+    ctx.send('santaana', appointmentCase(ctx, 'DiagnosticOrder', 'Orden de ' + department, 'solicitada', { department,parent:'diagnostico',summary:department==='laboratorio' ? 'Panel sintético preoperatorio.' : 'Ecografía abdominal simulada.' }));
   };
 }
 function pay(ctx) {
   const { entity, add, send, read } = ctx;
   const { patient, doctor, time } = entity.attributes;
   const receipt = add('LedgerEntry', 'Ingreso · consulta simulada', 'registrado',
-    { amount:45, currency:'USD', classification:'ingreso', parent:'entrada', patient, appointment:entity.key });
+    { amount:45, currency:'USD', classification:'ingreso', parent:'entrada', patient, appointment:entity.key, recordedAt:ctx.next.clock.at });
   add('Invoice', 'Comprobante simulado de consulta', 'emitido', { patient, appointment:entity.key, subject:receipt.key, amount:45, currency:'USD' });
   add('Reminder', 'Recordatorio · consulta a las ' + time, 'programado', { patient, appointment:entity.key, parent:entity.attributes.parent });
   ctx.update(entity.key,{ code:crypto.randomUUID(), payment:'aprobado' });
@@ -106,10 +106,10 @@ export const rules = {
   reset: step('direccion','Scenario',undefined,undefined,'Restablecer ensayo'),
   reservar: step('paciente','Slot','disponible','reservada','Reservar cita', ctx => {
     const { doctor, parent, time = '09:30', date = '2026-12-02' } = ctx.entity.attributes;
-    check(!ctx.list('Appointment').some(item=>item.attributes.patient===ctx.actor.key && item.attributes.date===date && item.attributes.time===time && item.state.status!=='cancelada'),'Ana tiene otra cita en esa hora');
+    check(!ctx.list('Appointment').some(item=>item.attributes.patient===ctx.actor.key && item.attributes.date===date && item.attributes.time===time && item.state.status!=='cancelada'),'Tienes otra cita en esa hora');
     const professional = ctx.read('prof-' + doctor);
     const appointment = ctx.add('Appointment', 'Consulta · ' + professional.attributes.name, 'reservada',
-      { patient:ctx.actor.key, doctor, slot:ctx.entity.key, parent:professional.attributes.parent ?? parent, time, date });
+      { patient:ctx.actor.key, patientName:ctx.read(ctx.actor.key).attributes.name, doctor, office:professional.attributes.parent ?? parent, slot:ctx.entity.key, parent:professional.attributes.parent ?? parent, time, date });
     ctx.send(doctor, appointment);
   }),
   pagar: step('paciente','Appointment','reservada','pagada','Simular pago', pay),
@@ -147,6 +147,7 @@ export const rules = {
     check(!ctx.entity.state.code || ctx.option === ctx.entity.state.code,'El código no corresponde a la cita');
     for (const item of [...ctx.list('Reminder'), ...ctx.list('ReceptionTurn')])
       if (item.attributes.appointment === ctx.entity.key) ctx.update(item.key, { status:'completado' });
+    ctx.update(ctx.entity.key,{arrivedAt:ctx.next.clock.at});
     publicClinicCase(ctx, ctx.entity.key);
   }),
   llamar_turno: step('recepcion','ReceptionTurn','pendiente','llamado','Llamar turno'),
@@ -155,7 +156,8 @@ export const rules = {
     ctx.update(ctx.entity.key, { confirmed:true });
     publicClinicCase(ctx, ctx.entity.key);
   }),
-  llamar_paciente: step('medico','Appointment','en espera','en consulta','Llamar a Ana',ctx=>{
+  llamar_paciente: step('medico','Appointment','en espera','en consulta','Llamar a paciente',ctx=>{
+    ctx.update(ctx.entity.key,{calledAt:ctx.next.clock.at});
     ctx.send('santaana',ctx.read(ctx.entity.key));
     ctx.send('santaana',appointmentCase(ctx,'Notification','Puedes pasar a consulta','nueva',{appointment:ctx.entity.key}));
   }),
@@ -190,12 +192,13 @@ export const rules = {
   }),
   publicar_resultado: step('diagnostico','DiagnosticOrder','por validar','resultado publicado','Validar y publicar resultado', ctx => {
     const { patient, doctor, encounter, department } = ctx.entity.attributes;
+    ctx.update(ctx.entity.key,{publishedAt:ctx.next.clock.at});
     const result = ctx.add('DiagnosticResult', 'Resultado de ' + department + ' · ficticio', 'publicado',
-      { patient, doctor, encounter, department, order:ctx.entity.key, summary:department==='laboratorio' ? 'Panel sintético de control preparado para revisión por la médica.' :
+      { patient, doctor, encounter, department, order:ctx.entity.key, parent:ctx.entity.attributes.parent, summary:department==='laboratorio' ? 'Panel sintético de control preparado para revisión por la médica.' :
         'Ejercicio de ecografía con hallazgo simulado para la segunda consulta.',
         evidence:department==='laboratorio' ? [['Marcador A','7.2 unidades demo'],['Marcador B','18 unidades demo']] :
           [['Estudio','Ecografía abdominal simulada'],['Hallazgo ficticio','Imagen de ejemplo para revisión profesional']],
-        reference:ctx.entity.state.reference });
+        image:department==='imagenologia'?'eco-sintetica.png':undefined,reference:ctx.entity.state.reference });
     ctx.add('Notification','Resultado de '+department+' disponible','nueva',{patient,encounter});
     ctx.send(doctor,result);
   }),
@@ -213,7 +216,8 @@ export const rules = {
     const results=ctx.list('DiagnosticResult').filter(item=>item.attributes.encounter===ctx.entity.key);
     check(new Set(results.map(item=>item.attributes.department)).size===2,'Espera los dos informes autorizados');
     const review=appointmentCase(ctx,'Appointment','Segunda consulta · revisión diagnóstica','revisión pendiente',
-      {date:'2026-12-03',time:'09:30',parent:'consulta-304'});
+      {date:'2026-12-03',time:'15:00',parent:ctx.entity.attributes.office??'consulta-304',
+        office:ctx.entity.attributes.office??'consulta-304',patientName:ctx.entity.attributes.patientName});
     ctx.send('santaana',review);
   }),
   cerrar_agenda: step('medico','PrivateAgenda','disponible','bloqueada','Bloquear agenda privada'),

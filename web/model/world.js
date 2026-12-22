@@ -34,9 +34,10 @@ function store(world, key, entity) {
 function roomState(world, roomKey) {
   const beds = Object.values(world.entities).filter(entity => entity.type === 'Bed' && entity.attributes.parent === roomKey);
   const availableBeds = beds.filter(bed => bed.state.status === 'disponible').length;
+  const reservedBeds = beds.filter(bed => bed.state.status==='reservada').length;
   const occupiedBeds = beds.filter(bed => ['ocupada','atendida'].includes(bed.state.status)).length;
-  return { status:availableBeds ? 'disponible' : occupiedBeds ? 'ocupada' : 'en preparación',
-    capacity:beds.length, availableBeds, occupiedBeds };
+  return { status:availableBeds ? 'disponible' : occupiedBeds ? 'ocupada' : reservedBeds ? 'reservada' : 'en preparación',
+    capacity:beds.length, availableBeds, occupiedBeds, reservedBeds };
 }
 function seedExtra(world) {
   const seed = [
@@ -181,12 +182,20 @@ function visible(entity, actor) {
   return true;
 }
 function project(entity, actor) {
+  const {code, ...state}=entity.state;
+  if (code && actor.role!=='paciente') entity={...entity,state};
   if (!['laboratorio','imagenologia'].includes(actor.role) && entity.type==='DiagnosticOrder') {
     const { draft, reference, ...state }=entity.state;
     return {...entity,state};
   }
   return entity;
 }
+function projectEvent(entry) {
+  if (!entry.type.startsWith('healthcare.')) return entry;
+  const { option, ...payload }=entry.payload;
+  return {...entry,payload};
+}
+
 export function readWorld(snapshot, key) {
   const actor = actorFor(key);
   const local = professionalWorld(snapshot,actor.space);
@@ -199,22 +208,49 @@ export function readWorld(snapshot, key) {
   }
   const visibleKeys = new Set(entities.map(item => item.key));
   const output = { ...actor, generation:snapshot.generation, revision:snapshot.revision, clock:snapshot.clock,
-    entities, spatial:catalog.rooms, activity:local.events.filter(e => visibleKeys.has(e.subject)).slice(-8).reverse() };
+    entities, spatial:catalog.rooms, activity:local.events.filter(e => visibleKeys.has(e.subject)).slice(-8).reverse().map(projectEvent) };
   if (actor.role==='direccion') {
     const now = (snapshot.clock?.at || moment(0)).slice(0,10);
     output.census = Object.fromEntries(Object.entries(census).map(([key])=>{
       const type={offices:'ConsultingOffice',doctors:'ProfessionalReference',beds:'Bed',theaters:'OperatingRoom',staff:'Staff',patients:'Patient'}[key];
       return [key,Object.values(local.entities).filter(item=>item.type===type).length];
     }));
-    output.periods = Object.fromEntries([1,7,30,365].map(days=>{
+    const all=Object.values(local.entities);
+    const count=(rows,predicate)=>rows.filter(predicate).length;
+    const physicianByKey=new Map(all.filter(e=>e.type==='ProfessionalReference').map(e=>[e.attributes.world,e]));
+    const dateOf=(item,field)=>item.state[field]?.slice(0,10) ?? item.attributes[field]?.slice(0,10);
+    output.periods=Object.fromEntries([1,7,30,365].map(days=>{
       const since=new Date(Date.parse(now+'T00:00:00Z')-(days-1)*86400000).toISOString().slice(0,10);
-      const history=Object.values(local.entities).filter(e=>e.type==='HistoricalActivity' && e.attributes.date>=since && e.attributes.date<=now);
-      const visits=entities.filter(e=>e.type==='Appointment' && ['en consulta','completada'].includes(e.state.status));
-      return [days,{ patients:new Set([...history,...visits].map(e=>e.attributes.patient)).size,
-        visits:history.filter(e=>e.attributes.kind==='consulta').length+visits.length,
-        studies:history.filter(e=>e.attributes.kind==='estudio').length,
-        surgeries:history.filter(e=>e.attributes.kind==='cirugía').length+entities.filter(e=>e.type==='SurgeryRequest'&&e.state.status==='finalizada').length,
-        revenue:history.reduce((sum,e)=>sum+e.attributes.charge,0)}];
+      const within=date=>date&&date>=since&&date<=now;
+      const history=all.filter(e=>e.type==='HistoricalActivity'&&within(e.attributes.date));
+      const visits=all.filter(e=>e.type==='Appointment'&&within(dateOf(e,'date'))&&
+        ['en consulta','consulta abierta','revisión programada','revisión completada','cirugía solicitada'].includes(e.state.status));
+      const studies=all.filter(e=>e.type==='DiagnosticOrder'&&within(dateOf(e,'publishedAt')));
+      const episodes=all.filter(e=>e.type==='Episode');
+      const activeSurgeries=episodes.filter(e=>within(dateOf(e,'endedAt')));
+      const waitTimes=visits.filter(e=>e.state.arrivedAt&&e.state.calledAt).map(e=>
+        (Date.parse(e.state.calledAt)-Date.parse(e.state.arrivedAt))/60000);
+      waitTimes.push(...history.filter(e=>e.attributes.kind==='consulta').map(e=>e.attributes.waitMinutes));
+      const amounts=all.filter(e=>e.type==='LedgerEntry'&&within(dateOf(e,'recordedAt')));
+      const specialties={};
+      for (const visit of [...history.filter(e=>e.attributes.kind==='consulta'),...visits]) {
+        const reference=physicianByKey.get(visit.attributes.doctor);
+        const specialty=visit.attributes.specialty ?? reference?.attributes.specialty ?? 'Consulta general';
+        specialties[specialty]=(specialties[specialty]??0)+1;
+      }
+      return [days,{
+        patients:new Set([...history,...visits].map(e=>e.attributes.patient)).size,
+        visits:count(history,e=>e.attributes.kind==='consulta')+visits.length,
+        studies:count(history,e=>e.attributes.kind==='estudio')+studies.length,
+        surgeries:count(history,e=>e.attributes.kind==='cirugía')+activeSurgeries.length,
+        admissions:count(episodes,e=>within(dateOf(e,'arrivedAt'))),
+        discharges:count(episodes,e=>within(dateOf(e,'leftAt'))),
+        wait:waitTimes.length ? Math.round(waitTimes.reduce((sum,value)=>sum+value,0)/waitTimes.length) : null,
+        theaterMinutes:activeSurgeries.reduce((sum,e)=>sum+e.state.elapsedMinutes,0),
+        revenue:history.reduce((sum,e)=>sum+e.attributes.charge,0)+amounts.reduce((sum,e)=>
+          sum+e.attributes.amount*(e.attributes.classification==='egreso'?-1:1),0),
+        specialties:Object.entries(specialties).sort((a,b)=>b[1]-a[1]).slice(0,5)
+      }];
     }));
   }
   return output;
@@ -224,8 +260,12 @@ export function readEntity(snapshot, key, id) {
   const local = professionalWorld(snapshot,actor.space);
   const entity = local.entities[id];
   if (!entity || !visible(entity, actor)) throw Error('Entidad no disponible para esta aplicación');
-  return { entity:project(entity,actor), events: local.events.filter(e => e.subject === id && (['laboratorio','imagenologia'].includes(actor.role) || e.type !== 'entidad.actualizada' || entity.type !== 'DiagnosticOrder')).slice(-18).reverse(),
-    relations: local.relations.filter(e => e.source === id && local.entities[e.target] && visible(local.entities[e.target], actor)) };
+  const outgoing=local.relations.filter(edge=>edge.source===id&&local.entities[edge.target]&&visible(local.entities[edge.target],actor));
+  const incoming=spatialTypes.includes(entity.type) ? local.relations.filter(edge=>edge.target===id&&
+    ['ubicadoEn','asignadoA','usaEquipo'].includes(edge.type)&&visible(local.entities[edge.source],actor))
+    .map(edge=>({source:id,target:edge.source,type:edge.type==='ubicadoEn'?'contiene':'vinculadoCon'})).slice(0,35) : [];
+  return { entity:project(entity,actor), events: local.events.filter(e => e.subject === id && (['laboratorio','imagenologia'].includes(actor.role) || e.type !== 'entidad.actualizada' || entity.type !== 'DiagnosticOrder')).slice(-18).reverse().map(projectEvent),
+    relations:[...outgoing,...incoming] };
 }
 export function setChapter(snapshot,scene) {
   if (!Number.isInteger(scene) || !scenes[scene]) throw Error('Capítulo inválido');
@@ -293,7 +333,7 @@ export function applyCommand(snapshot, actorKey, command) {
     send: (target, item) => publish(next, actor.space, target, item, actor.key)
   };
   rule.run?.({...context,changeStock:(...args)=>changeStock(context,...args)});
-  event(next, actor.space, actor.key, 'healthcare.' + action, key, { commandId: id, option: option ?? null });
+  event(next, actor.space, actor.key, 'healthcare.' + action, key, { commandId: id, ...(permitted.input?{}:{option:option??null}) });
   world.memory.lastCommand = { id, key, action, actor: actor.key, at: at() };
   next.receipts[id] = fingerprint;
   next.revision++;

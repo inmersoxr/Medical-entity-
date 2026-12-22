@@ -22,6 +22,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+        env:
+          VITE_DEMO_API: ${{ vars.VITE_DEMO_API }}
       - name: Identificar versión
         run: |
           node -e 'require("node:fs").writeFileSync("web/dist/deployment.json",JSON.stringify({commit:process.env.GITHUB_SHA})+"\n")'
@@ -71,3 +73,4 @@ jobs:
           JS
           export CHROMIUM="$(node --input-type=module -e 'import {chromium} from "playwright-core"; console.log(chromium.executablePath())')"
           node tests/browser.mjs
+          node tests/ana-browser.mjs

@@ -34,8 +34,8 @@ export const episodeRules = {
   abrir_episodio: step('medico','Appointment','revisión completada','cirugía solicitada',
     'Solicitar cirugía del episodio',ctx=>{
       course(ctx);
-      const item=ctx.add('Episode','Episodio quirúrgico · Ana Martínez','solicitado',{
-        ...details(ctx),encounter:ctx.entity.key,date:'2026-12-08',window:'09:30–10:30',compatibility:'general'
+      const item=ctx.add('Episode','Episodio quirúrgico · '+(ctx.entity.attributes.patientName??'Paciente demo'),'solicitado',{
+        ...details(ctx),encounter:ctx.entity.key,office:ctx.entity.attributes.office,date:'2026-12-08',window:'09:30–10:30',compatibility:'general'
       });
       ctx.send('santaana',item);
     }),
@@ -109,7 +109,7 @@ export const episodeRules = {
     check(requireState(ward,'reservada'),'La habitación debe estar reservada');
     ctx.update(ward.key,{status:'ocupada'});
     ctx.update(ctx.entity.key,{arrivedAt:stamp(ctx)},{parent:ward.attributes.parent});
-    ctx.add('CareTask','Acompañar y preparar a Ana','asignada',{
+    ctx.add('CareTask','Acompañamiento y preparación preoperatoria','asignada',{
       ...details(ctx),department:'enfermeria',parent:ward.attributes.parent
     });
     notify(ctx,'Ingreso quirúrgico confirmado');
@@ -327,8 +327,8 @@ export const episodeRules = {
     ctx.send('santaana',ctx.add('Prescription','Receta de recuperación · simulada','prescrita para alta',{
       ...common,quantity:1,medication:'Suministro demo',instructions:'Horario ilustrativo 08:00 por dos días. Sin uso clínico.'
     },{code:crypto.randomUUID()}));
-    ctx.send('santaana',ctx.add('Followup','Control posoperatorio con la Dra. Vega','programado',{
-      ...common,parent:'consulta-304',date:'2026-12-15',time:'09:30'
+    ctx.send('santaana',ctx.add('Followup','Control posoperatorio con el profesional tratante','programado',{
+      ...common,parent:ctx.entity.attributes.office??'consulta-304',date:'2026-12-15',time:'09:30'
     }));
     course(ctx);
   }),
@@ -351,7 +351,7 @@ export const episodeRules = {
     const {patient,amount,currency,cost_center,subject}=ctx.entity.attributes;
     ctx.update(ctx.entity.key,{paidAt:stamp(ctx)});
     ctx.add('LedgerEntry','Ingreso · estancia simulada','registrado',{
-      patient,amount,currency,cost_center,subject,classification:'ingreso'
+      patient,amount,currency,cost_center,subject,classification:'ingreso',recordedAt:stamp(ctx)
     });
   }),
   autorizar_retiro_alta: step('paciente','Prescription','prescrita para alta','retiro autorizado',

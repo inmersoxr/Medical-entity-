@@ -20,7 +20,8 @@ const types = {
   SurgicalTeam:'Equipo de turno', Scenario:'Ensayo', WorldGrant:'Institución vinculada', WorldExchange:'Intercambio',
   Intervention:'Intervención', Admission:'Estancia', NursingTask:'Tarea de enfermería', StockMovement:'Movimiento de stock',
   OrganizationUnit:'Unidad', Campus:'Campus', Institution:'Institución', Followup:'Seguimiento', ReceptionTurn:'Turno de recepción',
-  Staff:'Personal', Supplier:'Proveedor', ServiceRequest:'Servicio interno', Protocol:'Protocolo', Inspection:'Inspección', Patient:'Paciente'
+  Episode:'Episodio asistencial', CareTask:'Tarea asistencial', CareOrder:'Orden de cuidado', CareRecord:'Registro asistencial',
+  ClinicalDocument:'Informe clínico', VisitGrant:'Autorización de visita', Staff:'Personal', Supplier:'Proveedor', ServiceRequest:'Servicio interno', Protocol:'Protocolo', Inspection:'Inspección', Patient:'Paciente'
 };
 const roleCopy = {
   direccion:'Ocupación, actividad asistencial y recursos del campus', paciente:'Encuentra a tu especialista y sigue tu atención',
@@ -47,7 +48,7 @@ const statusColors = {
   'por limpiar':'alert', abierto:'alert', inspección:'warm', 'por inspeccionar':'warm', activa:'good', activo:'good'
 };
 
-function QrCode({ code }) {
+function QrCode({ code, title }) {
   const [image,setImage]=useState('');
   useEffect(()=>{
     if (!code) return;
@@ -55,7 +56,7 @@ function QrCode({ code }) {
     QRCode.toDataURL(code,{width:184,margin:3}).then(value=>{if(active)setImage(value);}).catch(()=>{});
     return ()=>{active=false;};
   },[code]);
-  return <div><h3>Código de llegada</h3>{image&&<img src={image} alt="Código QR de llegada"/>}<p><code>{code}</code></p></div>;
+  return <div><h3>{title}</h3>{image&&<img src={image} alt={title}/>}<p><code>{code}</code></p></div>;
 }
 
 function Status({ value }) {
@@ -65,7 +66,7 @@ function recordMeta(item, world) {
   const a = item.attributes;
   const s = item.state;
   const name = key => world.entities.find(e => e.key === key)?.attributes.name;
-  if (item.type === 'Room' && s.capacity) return `${s.availableBeds} camas disponibles · ${s.occupiedBeds} ocupadas · ${s.capacity} total`;
+  if (item.type === 'Room' && s.capacity) return `${s.availableBeds} camas disponibles · ${s.occupiedBeds} ocupadas · ${s.reservedBeds??0} reservadas · ${s.capacity} total`;
   if (item.type === 'Inventory') return `${s.quantity} disponibles · ${s.warehouse} en bodega · mínimo ${a.minimum}`;
   if (item.type === 'Purchase') return `${a.quantity} unidades · ${name(a.supplier) || 'Proveedor local'} · ${cash(a.quantity * a.unitCost)}`;
   if (item.type === 'LedgerEntry' || item.type === 'Invoice')
@@ -156,7 +157,10 @@ function Specialists({ items, world, open, act, busy }) {
         {slot.actions.length ? <Actions item={slot} act={act} busy={busy}/> : <Status value={slot.state.status}/>}</div>)}
   </article>)}</div>;
 }
-function Dashboard({ world, chooseApp, navigate }) {
+function Dashboard({ world, chooseApp, navigate, open }) {
+  const [days,setDays]=useState(7);
+  const period=world.periods?.[days];
+  const signedIn=Boolean(activeMembership());
   const data = type => world.entities.filter(e => e.type === type);
   const beds = data('Bed');
   const rooms = data('OperatingRoom');
@@ -170,13 +174,32 @@ function Dashboard({ world, chooseApp, navigate }) {
   ];
   return <>
     <div className="stats">{metrics.map(([Icon,label,value,app]) =>
-      <button key={app} onClick={() => chooseApp(app)}><span><Icon size={19}/>{label}<ArrowUpRight size={14}/></span><strong>{value}</strong></button>)}</div>
+      <button key={app} onClick={() => signedIn ? navigate('gemelo') : chooseApp(app)}><span><Icon size={19}/>{label}<ArrowUpRight size={14}/></span><strong>{value}</strong></button>)}</div>
     <div className="operation-banner">
       <div><span className="tag"><CircleDot size={13}/> Modelo institucional activo</span><h2>Campus y operaciones</h2>
         <p>Explora las cuatro torres y consulta el estado de camas, quirófanos y equipos en cada planta.</p>
         <button className="primary" onClick={() => navigate('gemelo')}><Building2 size={17}/> Abrir gemelo digital</button></div>
       <div className="building-glyph" aria-hidden="true"><i/><i/><i/><i/></div>
     </div>
+    {period && <div className="overview-grid"><section className="panel activity">
+      <header><h2>Actividad por período</h2><label>Período <select value={days} onChange={event=>setDays(Number(event.target.value))}>
+        {[['Hoy',1],['Semana',7],['Mes',30],['Año',365]].map(([name,days])=><option key={days} value={days}>{name}</option>)}
+      </select></label></header>
+      {[
+        ['Pacientes atendidos',period.patients,'recepcion'],['Consultas',period.visits,'recepcion'],
+        ['Estudios publicados',period.studies,'laboratorio'],['Cirugías completadas',period.surgeries,'quirofano'],
+        ['Ingresos y altas',period.admissions+' / '+period.discharges,'admisiones'],
+        ['Uso de sala registrado',period.theaterMinutes+' min','quirofano'],
+        ['Espera media registrada',period.wait===null?'Sin registros':period.wait+' min','recepcion'],
+        ['Saldo del período',cash(period.revenue),'finanzas']
+      ].map(([label,value,actor])=><button key={label} onClick={()=>signedIn?navigate('gemelo'):chooseApp(actor)}><strong>{label}</strong><small>{value}</small></button>)}
+    </section><section className="panel activity">
+      <header><h2>Demanda por especialidad</h2></header>
+      {period.specialties.map(([name,total])=><div key={name}><strong>{name}</strong><small>{total} consultas</small></div>)}
+      <header><h2>Cirugías programadas</h2></header>
+      {data('SurgerySchedule').filter(item=>item.state.status==='programada').slice(0,5).map(item=>
+        <button key={item.key} onClick={()=>open(item.key)}><strong>{item.attributes.name}</strong><small>{item.attributes.date}</small></button>)}
+    </section></div>}
     <div className="overview-grid">
       <section className="panel activity"><header><h2>Circuitos institucionales</h2></header>
         {[['Atención clínica','Reserva, consulta y receta','paciente'],['Hospitalización','Camas, rondas y alta','admisiones'],
@@ -392,7 +415,7 @@ function App() {
         <h1>{world.label}</h1><p>{roleCopy[role]}</p></div>
         {role === 'direccion' && (!membership || membership.host) && <button className="outline" onClick={() => showReset(true)}>Restablecer ensayo</button>}</div>
       {notice && <div className={'notice ' + (notice.error ? 'error' : 'success')} role={notice.error ? 'alert' : 'status'}>{notice.text}</div>}
-      {dashboard && <Dashboard world={world} chooseApp={chooseApp} navigate={navigate}/>}
+      {dashboard && <Dashboard world={world} chooseApp={chooseApp} navigate={navigate} open={choose}/>}
       {role === 'finanzas' && view === 0 && <FinanceSummary world={world}/>}
       {view === 'gemelo' && <Campus world={world} locate={locate} selection={selection} choose={choose} {...{tower,setTower,floor,setFloor,layer,setLayer}}/>}
       {(view === 'espacial' || role === 'seguridad' && view === 0) && <Spatial {...{world,locate,act,busy,chooseApp}}/>}
@@ -422,11 +445,11 @@ function App() {
         <span className="eyebrow">{selected.type === 'ProfessionalReference' || selected.type === 'Professional' ? 'Perfil de demostración' : types[selected.type] || selected.type}</span><h2>{selected.attributes.name}</h2><Status value={selected.state.status}/>
         <p>{recordMeta(selected,world) || selected.attributes.summary}</p>
         <Actions item={selected} act={act} busy={busy}/>
-        {role==='paciente'&&selected.state.code&&<QrCode code={selected.state.code}/>}
+        {role==='paciente'&&selected.state.code&&<QrCode code={selected.state.code} title={{Prescription:'Código QR de retiro',VisitGrant:'Código QR de visita'}[selected.type] || 'Código de llegada'}/>}
         {selected.state.payment==='rechazado'&&<p>El intento simulado fue rechazado. Puedes volver a pagar.</p>}
         {role === 'paciente' && ['Appointment','ProfessionalReference'].includes(selected.type) && <>
           <h3>Orientación al consultorio</h3><ol><li>Entra por Paucarbamba, junto al redondel José Peralta, y pasa por recepción.</li><li>Consulta la torre y el piso asignados en el gemelo.</li><li>Sigue el pasillo de consultorios.</li></ol>
-          <button className="outline" onClick={() => locate(selected.attributes.parent || 'consulta')}><MapPin size={16}/> Ver consultorio digital</button>
+          <button className="outline" onClick={() => locate(selected.attributes.parent || selected.attributes.office || 'consulta')}><MapPin size={16}/> Ver consultorio digital</button>
         </>}
         {selectedLocation && role !== 'medico' && <button className="outline" onClick={() => locate(selected.key)}>
           <MapPin size={16}/> Ubicar en el gemelo</button>}
@@ -453,6 +476,10 @@ function App() {
             </div>;
           })}
         </section>}
+        {selected.attributes.image==='eco-sintetica.png' && <figure className="diagnostic-evidence">
+          <img src={import.meta.env.BASE_URL+'media/eco-sintetica.png'} alt="Ecografía generada con geometría y textura sintéticas"/>
+          <figcaption>Ilustración del estudio de demostración</figcaption>
+        </figure>}
         {selected.attributes.evidence && <section className="panel">
           <h3>{selected.type==='Invoice'?'Detalle de la liquidación':selected.type==='CareRecord'?'Registro sintético':'Informe sintético'}</h3>
           <dl>{selected.attributes.evidence.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>

@@ -56,3 +56,19 @@ Cada ancla `extras.spatialId` corresponde a una entidad del catálogo. El visor 
 `./scripts/collect-references` consulta los orígenes públicos y dos alternativas de descubrimiento, el índice de Internet Archive y el geocodificador OpenStreetMap, además de una búsqueda indexada. Tras recibir el sitio institucional, localiza enlaces publicados a directorios, especialidades, consultorios, torres y galerías. El registro distingue denegaciones en CONNECT, errores TLS, recursos rechazados por el origen y archivos recuperados para revisión. Conserva copias y sumas SHA-256 en `.runtime/referencias-santa-ana/`, fuera del sitio publicado.
 
 Las observaciones de las imágenes y los datos de programa facilitados describen la referencia del campus. El directorio de la aplicación usa perfiles de demostración identificados como tales. La recuperación de una página constituye evidencia de procedencia para revisarla. La incorporación al sitio se limita a hechos comprobados y a materiales con permiso de reutilización.
+
+## Ensayo de Ana y sincronización entre dispositivos
+
+En el sitio estático, abre **Entity Presentation Controller** para avanzar el reloj y alterna las aplicaciones desde **Cambiar aplicación**. El circuito completo de Ana se verifica con `node tests/ana-browser.mjs`. El reloj y los perfiles comparten el estado de IndexedDB en ese navegador.
+
+Para ensayar con dispositivos independientes, el Worker en `worker/index.js` comprueba la identidad y autoriza cada comando antes de guardar en D1. GitHub Pages sirve el cliente. El anfitrión crea la sesión desde Dirección y distribuye invitaciones individuales por aplicación. La versión compartida incluye puntos de control y restauración. El transporte local y el Worker usan las mismas reglas deterministas.
+
+Para una ejecución local con D1, aplica las migraciones y arranca Wrangler con un código de creación de ensayo local.
+
+```sh
+npx wrangler d1 migrations apply entity-healthcare-demo --local --persist-to .runtime/demo-d1
+npx wrangler dev --persist-to .runtime/demo-d1 --var SESSION_CREATE_KEY:local-only
+node tests/shared.mjs
+```
+
+Para una instancia duradera, usa una cuenta de Cloudflare con acceso a Workers y D1. El identificador de D1 de `wrangler.toml` debe corresponder a la base remota. Aplica las migraciones remotas, publica el Worker y guarda `SESSION_CREATE_KEY` como secreto del Worker. Configura el origen de Pages en `ALLOWED_ORIGINS` y la URL del Worker en la variable `VITE_DEMO_API` de GitHub Actions. El secreto de creación se introduce en el panel de anfitrión y queda fuera de la compilación del sitio.

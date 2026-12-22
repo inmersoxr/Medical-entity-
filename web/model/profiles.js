@@ -6,6 +6,7 @@ export const profiles = {
   anestesia:{ role:'anestesia', label:'Anestesiología', group:'Atención' },
   intensivos:{ role:'intensivos', label:'Cuidados intensivos', group:'Atención' },
   direccion: { role: 'direccion', label: 'Hospital Operations Center', group: 'Dirección' },
+  ana: { role:'paciente', label:'Mi Santa Ana · Ana Torres', group:'Atención', directoryOnly:true },
   paciente: { role: 'paciente', label: 'Mi Santa Ana', group: 'Atención' },
   vega: { role: 'medico', label: 'Dra. Elena Vega', group: 'Atención', space: 'vega' },
   mora: { role: 'medico', label: 'Dr. Mateo Mora', group: 'Atención', space: 'mora' },

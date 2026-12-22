@@ -71,3 +71,9 @@ La cámara del corredor genera una observación anónima por permanencia prolong
 ## Etapa 10 — Alta y continuidad
 
 El alta firmada entrega a Ana el informe, la receta y la próxima cita. Farmacia exige autorización familiar y valida el QR antes de preparar y dispensar. Finanzas consolida y cobra la liquidación simulada. El egreso actualiza habitación, limpieza e inspección. La prueba de etapa 10 pasó desde la reserva hasta la recuperación domiciliaria, con comprobación de recorrido, QR inválido, reposición y recordatorios activados por el reloj.
+
+## Validación transversal
+
+El modelo de Dirección calcula actividad por período y muestra agenda quirúrgica según registros; los enlaces espaciales incluyen las relaciones inversas a los recursos y las tareas visibles. El informe de imagenología incorpora una ilustración ecográfica sintética, servida desde el sitio. Se verificó la cronología completa de Ana en Chromium local, incluyendo cambio de aplicaciones, reloj, persistencia tras recarga, código de retiro, informes y recordatorios. Las pruebas de navegador existentes verificaron además los circuitos generales, el GLB y el tamaño móvil emulado.
+
+La publicación está configurada en GitHub Pages. El ensayo compartido usa el Worker y D1 locales en las pruebas. Wrangler confirmó que esta sesión carece de autenticación en Cloudflare, y la integración de GitHub devuelve HTTP 403 al consultar o configurar la infraestructura mediante variables o secretos. Se necesita una cuenta de Cloudflare autorizada para publicar un Worker persistente con D1. Sigue pendiente la verificación en dispositivos físicos.

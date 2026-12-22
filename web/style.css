@@ -218,3 +218,17 @@ td small { display: block; }
   .task-board,.tile-grid,.doctor-grid{padding:0 8px 8px;}td,th{padding:7px;}
 }
 @media(prefers-reduced-motion:reduce) {.person{animation:none;}}
+
+.diagnostic-evidence {
+  margin: 1rem 0;
+}
+.diagnostic-evidence img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: .5rem;
+}
+.diagnostic-evidence figcaption {
+  padding-top: .35rem;
+  font-size: .85rem;
+}

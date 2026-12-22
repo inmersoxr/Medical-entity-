@@ -58,7 +58,7 @@ try {
   await consultation.getByLabel('Código de llegada').fill(code);
   await operate('Confirmar llegada',consultation);
   await app('vega');
-  await operate('Llamar a Ana');
+  await operate('Llamar a paciente');
   await operate('Abrir consulta');
   await operate('Firmar orden de laboratorio');
   await operate('Solicitar cirugía programada');
