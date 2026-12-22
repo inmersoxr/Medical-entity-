@@ -36,13 +36,16 @@ export function sharedTransport(endpoint, membership) {
     },
     entity:(_actor,key)=>request('entity/'+encodeURIComponent(key)),
     async command(_actor,body) {
-      try { await request('command',body); }
+      let result;
+      try { result=await request('command',body); }
       catch (reason) {
         if (reason.status) throw reason;
         // Keep the exact ID when the first attempt may have been committed.
-        await request('command',body);
+        result=await request('command',body);
       }
+      cached=result;
       version=undefined;
+      return {...result,connected:true};
     },
     subscribe(callback) {
       const timer=window.setInterval(callback,1900);

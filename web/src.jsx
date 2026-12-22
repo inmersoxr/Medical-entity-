@@ -362,8 +362,8 @@ function App() {
     setBusy(true);
     announce(null);
     try {
-      await transport.command(actor,{ id:crypto.randomUUID(), generation:world.generation, action:action.command,key:item.key,option });
-      setWorld(await transport.world(actor));
+      const confirmed=await transport.command(actor,{ id:crypto.randomUUID(), generation:world.generation, action:action.command,key:item.key,option });
+      setWorld(confirmed ?? await transport.world(actor));
       if (action.command === 'reset') { navigate(0);showReset(false); }
       const selectionName = action.alternatives?.find(item => item.key === option)?.name;
       const label = selectionName ? action.label + ' · ' + selectionName : action.label;

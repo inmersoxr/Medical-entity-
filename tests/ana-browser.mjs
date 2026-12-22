@@ -8,7 +8,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM || '/us
 const sharedEndpoint=process.env.DEMO_API;
 const testViewport={width:1400,height:950};
 const context=await browser.newContext({viewport:testViewport});
-const pages=new Map();
+const participantContexts=new Map();
 const errors=[];
 function observe(page) {
   page.setDefaultTimeout(15000);
@@ -16,6 +16,7 @@ function observe(page) {
   return page;
 }
 let page=observe(await context.newPage());
+let pageActor;
 
 async function sessionRequest(operation,data,token) {
   const response=await fetch(new URL('v1/demo/'+operation,sharedEndpoint),{
@@ -28,24 +29,29 @@ async function sessionRequest(operation,data,token) {
 }
 let host;
 async function connectActor(actor) {
-  if (pages.has(actor)) return pages.get(actor);
-  host ??= await sessionRequest('create',{},process.env.DEMO_CREATE_KEY||'local-only');
-  const isolated=await browser.newContext({viewport:testViewport});
-  const target=observe(await isolated.newPage());
-  let member=host;
-  if (actor!=='direccion') {
-    const invitation=await sessionRequest('invite',{actor},host.token);
-    member=await sessionRequest('join',{},invitation.code);
-  }
-  await isolated.addInitScript(membership=>{
-    if (!sessionStorage.getItem('santa-ana.membership')) {
-      sessionStorage.setItem('santa-ana.membership',JSON.stringify(membership));
+  if (pageActor===actor) return page;
+  await page.close();
+  let isolated=participantContexts.get(actor);
+  if (!isolated) {
+    host ??= await sessionRequest('create',{},process.env.DEMO_CREATE_KEY||'local-only');
+    let member=host;
+    if (actor!=='direccion') {
+      const invitation=await sessionRequest('invite',{actor},host.token);
+      member=await sessionRequest('join',{},invitation.code);
     }
-  },{...member,endpoint:sharedEndpoint});
+    isolated=await browser.newContext({viewport:testViewport});
+    await isolated.addInitScript(membership=>{
+      if (!sessionStorage.getItem('santa-ana.membership')) {
+        sessionStorage.setItem('santa-ana.membership',JSON.stringify(membership));
+      }
+    },{...member,endpoint:sharedEndpoint});
+    participantContexts.set(actor,isolated);
+  }
+  const target=observe(await isolated.newPage());
   const route=new URL(url);
   route.searchParams.set('app',actor);
   await target.goto(route.href);
-  pages.set(actor,target);
+  pageActor=actor;
   return target;
 }
 const button=(name,root=page)=>root.getByRole('button',{name,exact:true});
@@ -63,7 +69,12 @@ async function app(actor,section) {
 async function run(name,{root=page,label,value}={}) {
   if (label) await root.getByLabel(label).fill(value);
   await button(name,root).and(root.locator("button.action")).click();
-  await status(name).waitFor();
+  try { await status(name).waitFor(); }
+  catch (error) {
+    const alerts=await page.getByRole('alert').allTextContents();
+    if (alerts.length) error.message+=' · '+alerts.join(' · ');
+    throw error;
+  }
 }
 async function code(name) {
   await button(name).click();
