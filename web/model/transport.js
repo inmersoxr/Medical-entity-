@@ -1,4 +1,4 @@
-import { applyCommand, fresh, readEntity, readWorld, schemaVersion, upgradeTopology } from './world.js';
+import { applyCommand, fresh, readEntity, readWorld, schemaVersion, setChapter, upgradeTopology } from './world.js';
 import { profiles } from './profiles.js';
 
 const databaseName = 'entity-santa-ana-pages';
@@ -48,6 +48,12 @@ export const localTransport = {
   async command(actor,command) {
     await initialize();
     await state(snapshot => applyCommand(snapshot,actor,command),true);
+    notifications?.postMessage('worldchange');
+  },
+  async control(action, body) {
+    if (action!=='chapter') throw Error('Los puntos de control están disponibles en un ensayo compartido');
+    await initialize();
+    await state(snapshot=>setChapter(snapshot,body.scene),true);
     notifications?.postMessage('worldchange');
   },
   subscribe(callback) {

@@ -9,7 +9,9 @@ Referencias [Historia](HISTORIA-ANA-MARTINEZ.md) · [Plan](PLAN-DE-IMPLEMENTACIO
 | 2 — Recepción y consulta | Verificada en el modelo |
 | 3 — Estudios diagnósticos | Verificada en el modelo |
 | 4 — Planificación quirúrgica | Verificada en el modelo |
-| 5–10 — Circuito integral | En ejecución progresiva |
+| 5 — Preparación y admisión quirúrgica | Verificada en el modelo |
+| 6 — Intervención y liberación de sala | Verificada en el modelo |
+| 7–10 — Circuito integral | En ejecución progresiva |
 | 11 — Entity Core real | Fuera del alcance actual |
 
 ## Fase 0
@@ -36,3 +38,13 @@ Laboratorio e imagenología programan, registran llegada, identifican muestra o 
 ## Etapa 4 — Planificación quirúrgica
 
 La segunda consulta requiere los dos informes. Coordinación descarta QX-01 ocupado, reserva QX-02 con monitor, equipo, instrumental y cama UCI, y entrega tareas a Anestesiología, Esterilización y Enfermería. Se verificó el estado desde la médica, la paciente y Dirección, y el aislamiento del otro modelo profesional con la prueba de etapa 4.
+
+
+## Etapa 5 — Preparación y admisión quirúrgica
+
+Anestesiología valida indicaciones, Esterilización confirma lote y sala, y Enfermería verifica las dos camas reservadas. Avanzar el reloj al día 7 envía un recordatorio. Admisiones valida el QR y la fecha antes de ocupar la habitación; los controles de enfermería desbloquean el traslado. La prueba verificó rechazo de QR incorrecto, bloqueo por verificaciones incompletas, privacidad y envío único del recordatorio. El controlador local permite avanzar el reloj del ensayo individual.
+
+
+## Etapa 6 — Intervención y liberación de sala
+
+Enfermería traslada a Ana, Coordinación confirma presencia y ocupa QX-02, y la médica firma el registro simulado. El cierre registra duración, autoriza el traslado UCI, devuelve personal e instrumental y genera limpieza. Se verificó que Calidad no puede liberar la sala antes de confirmar la limpieza. Pasó la prueba de etapa 6.

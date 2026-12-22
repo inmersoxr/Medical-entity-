@@ -32,8 +32,8 @@ export const spatialTypes = ['Campus', 'Tower', 'Floor', 'Room', 'SiteFeature', 
 
 export const views = {
   presentador: [['Capítulos', []]],
-  anestesia: [['Evaluaciones', ['Episode','CareTask']]],
-  intensivos: [['Vigilancia posoperatoria', ['Admission','CareTask','CareRecord','CareOrder','Bed']]],
+  anestesia: [['Evaluaciones', ['Episode','CareTask','CareRecord']]],
+  intensivos: [['Vigilancia posoperatoria', ['Admission','CareTask','CareRecord','Episode','CareRecord','CareOrder','Bed','Episode']]],
   paciente: [
     ['Especialistas', ['ProfessionalReference', 'Slot', 'ConsultingOffice']],
     ['Mis citas', ['Appointment', 'Reminder', 'LedgerEntry', 'Invoice', 'Followup', 'Notification', 'PaymentAttempt', 'Episode']],
@@ -43,12 +43,12 @@ export const views = {
   medico: [
     ['Agenda clínica', ['Appointment', 'SurgeryRequest', 'Notification', 'Episode']],
     ['Práctica privada', ['Professional', 'PrivateAgenda']],
-    ['Resultados y recetas', ['DiagnosticOrder', 'DiagnosticResult', 'Prescription', 'Followup', 'ClinicalNote']],
+    ['Resultados y recetas', ['DiagnosticOrder', 'DiagnosticResult', 'Prescription', 'Followup', 'ClinicalNote', 'CareRecord']],
     ['Instituciones', ['WorldGrant', 'WorldExchange']]
   ],
   recepcion: [['Llegadas y turnos', ['Appointment', 'ReceptionTurn']], ['Confirmaciones y caja', ['Reminder', 'LedgerEntry']]],
-  admisiones: [['Mapa de camas', ['Bed']], ['Estancias y traslados', ['Patient', 'Admission']]],
-  enfermeria: [['Rondas y cuidados', ['NursingTask', 'Admission','CareTask']], ['Camas y turnos', ['Bed', 'Shift']], ['Solicitudes internas', ['ServiceRequest']]],
+  admisiones: [['Mapa de camas', ['Bed']], ['Estancias y traslados', ['Patient', 'Admission', 'Episode']]],
+  enfermeria: [['Rondas y cuidados', ['NursingTask', 'Admission','CareTask','CareRecord','Episode']], ['Camas y turnos', ['Bed', 'Shift']], ['Solicitudes internas', ['ServiceRequest']]],
   quirofano: [['Agenda quirúrgica', ['SurgeryRequest', 'SurgerySchedule', 'Episode']], ['Salas y franjas', ['OperatingRoom']], ['Equipos y personal', ['SurgicalTeam', 'Equipment', 'Shift']]],
   esterilizacion: [['Preparación de sala', ['SurgeryRequest', 'OperatingRoom','CareTask']], ['Instrumental', ['SterileKit']]],
   laboratorio: [['Órdenes y agenda', ['DiagnosticOrder']], ['Resultados autorizados', ['DiagnosticResult']]],

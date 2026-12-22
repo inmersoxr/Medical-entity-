@@ -1,4 +1,4 @@
-import { applyCommand, fresh, readEntity, readWorld, upgradeTopology } from '../web/model/world.js';
+import { applyCommand, fresh, readEntity, readWorld, setChapter, upgradeTopology } from '../web/model/world.js';
 import { profiles } from '../web/model/profiles.js';
 import { moment, scenes } from '../web/model/scenes.js';
 
@@ -157,10 +157,7 @@ async function route(request,env) {
     const action=path.split('/').at(-1);
     if (action==='chapter') {
       if (!Number.isInteger(body.scene) || !scenes[body.scene]) throw error(400,'Capítulo inválido');
-      const next=await modify(db,id, current=>{
-        const clock={scene:body.scene,at:moment(body.scene)};
-        return {...current, revision:current.revision+1, clock};
-      });
+      const next=await modify(db,id,current=>setChapter(current,body.scene));
       return project(next,principal.actor);
     }
     if (action==='checkpoint') {

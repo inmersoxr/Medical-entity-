@@ -394,11 +394,11 @@ function App() {
       {role === 'finanzas' && view === 0 && <FinanceSummary world={world}/>}
       {view === 'gemelo' && <Campus world={world} locate={locate} selection={selection} choose={choose} {...{tower,setTower,floor,setFloor,layer,setLayer}}/>}
       {(view === 'espacial' || role === 'seguridad' && view === 0) && <Spatial {...{world,locate,act,busy,chooseApp}}/>}
-      {role==='presentador' && (membership ? <Presentation world={world} clock={world.clock} control={async(action,body)=>{
+      {role==='presentador' && <Presentation shared={Boolean(membership)} world={world} clock={world.clock} control={async(action,body)=>{
         const result=await transport.control(action,body);
         setWorld(await transport.world(actor));
         return result;
-      }}/> : <button className="primary" onClick={()=>showSession(true)}>Conectar controlador a un ensayo</button>)}
+      }}/>}
       {world.clock&&<p className="demo-label">Reloj del ensayo · {world.clock.at.slice(0,16).replace('T',' ')}</p>}
       {activeSection && role!=='presentador' && <section className="panel records">
         <header><div><h2>{dashboard ? 'Control de operaciones' : sectionName}</h2><small>{rows.length} {rows.length === 1 ? 'registro' : 'registros'}{role==='paciente'&&view===0 ? ' · busca por nombre o especialidad para acotar' : ''}</small></div>
@@ -440,6 +440,8 @@ function App() {
         {selected.attributes.documentedAreaM2 && <p>Superficie documentada: {number(selected.attributes.documentedAreaM2)} m².</p>}
         {selected.attributes.representative && <p>Distribución interior representativa.</p>}
         {selected.attributes.summary && <p>{selected.attributes.summary}</p>}
+        {selected.type==='Episode' && selected.attributes.arrival && <p>Ingreso el {selected.attributes.date} a las {selected.attributes.arrival}. {selected.attributes.documents}.</p>}
+        {selected.attributes.instructions && <p>{selected.attributes.instructions}</p>}
         {selected.attributes.evidence && <section className="panel">
           <h3>Informe sintético</h3>
           <dl>{selected.attributes.evidence.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>

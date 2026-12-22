@@ -2,7 +2,7 @@ import catalog from './catalog.json' with { type: 'json' };
 import { profiles, spatialTypes, views } from './profiles.js';
 import { rules, createActions } from './commands.js';
 import { census, physicianProfiles, seedUniverse } from './universe.js';
-import { moment } from './scenes.js';
+import { moment, scenes } from './scenes.js';
 
 export const clinic = 'santaana';
 export const schemaVersion = 1;
@@ -131,7 +131,7 @@ export function upgradeTopology(snapshot) {
   return next;
 }
 const exchanges = {
-  [clinic]: ['Episode', 'Appointment', 'DiagnosticResult', 'SurgeryRequest'],
+  [clinic]: ['CareRecord', 'Episode', 'Appointment', 'DiagnosticResult', 'SurgeryRequest'],
   professional: ['Episode', 'Appointment', 'Notification', 'DiagnosticOrder', 'Prescription', 'SurgeryRequest', 'Followup'],
   centro: ['Availability']
 };
@@ -225,6 +225,27 @@ export function readEntity(snapshot, key, id) {
   if (!entity || !visible(entity, actor)) throw Error('Entidad no disponible para esta aplicación');
   return { entity:project(entity,actor), events: local.events.filter(e => e.subject === id && (['laboratorio','imagenologia'].includes(actor.role) || e.type !== 'entidad.actualizada' || entity.type !== 'DiagnosticOrder')).slice(-18).reverse(),
     relations: local.relations.filter(e => e.source === id && local.entities[e.target] && visible(local.entities[e.target], actor)) };
+}
+export function setChapter(snapshot,scene) {
+  if (!Number.isInteger(scene) || !scenes[scene]) throw Error('Capítulo inválido');
+  const next=structuredClone(snapshot);
+  next.clock={scene,at:moment(scene)};
+  next.revision++;
+  const world=next.worlds[clinic];
+  for (const item of Object.values(world.entities)) {
+    if (item.type!=='Reminder' || item.state.status!=='programado' || !item.attributes.due ||
+        Date.parse(item.attributes.due)>Date.parse(next.clock.at)) continue;
+    const associated=world.entities[item.attributes.subject];
+    if (item.attributes.trigger==='preoperatorio' && !associated?.attributes.instructions) continue;
+    const summary=item.attributes.summary ?? associated?.attributes.instructions;
+    store(world,item.key,{...item,state:{...item.state,status:'enviado',sentAt:next.clock.at}});
+    const key=crypto.randomUUID();
+    store(world,key,record(key,'Notification',item.attributes.name,'nueva',{
+      patient:item.attributes.patient,subject:item.attributes.subject,summary
+    }));
+    event(next,clinic,'presentador','recordatorio.enviado',key);
+  }
+  return next;
 }
 export function applyCommand(snapshot, actorKey, command) {
   const actor = actorFor(actorKey);

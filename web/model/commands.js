@@ -52,7 +52,7 @@ function pay(ctx) {
 }
 function closeTasks(ctx, reference) {
   for (const task of ctx.list('CleaningTask')) {
-    if (task.attributes.subject === reference && status(task, 'asignada')) ctx.update(task.key, { status:'completada' });
+    if (task.attributes.subject === reference && ['asignada','en limpieza'].includes(task.state.status)) ctx.update(task.key, { status:'completada' });
   }
 }
 function cleanResource(ctx) {
@@ -262,7 +262,10 @@ export const rules = {
     ctx.add('CleaningTask','Limpieza de ' + bed.attributes.name,'asignada',
       { subject:bed.key, parent:bed.attributes.parent });
   }),
-  limpiar: step('limpieza','CleaningTask','asignada',null,'Confirmar limpieza',cleanResource),
+  comenzar_limpieza: step('limpieza','CleaningTask','asignada','en limpieza','Iniciar acondicionamiento',ctx=>{
+    ctx.update(ctx.entity.key,{startedAt:ctx.next.clock.at});
+  }),
+  limpiar: step('limpieza','CleaningTask',['asignada','en limpieza'],null,'Confirmar limpieza',cleanResource),
   inspeccionar: step('calidad','Bed','inspección','disponible','Aprobar habitación',inspect),
   liberar_quirofano: step('calidad','OperatingRoom','por inspeccionar','disponible','Liberar quirófano',inspect),
   solicitar_cirugia: step('medico','Appointment',['en consulta','consulta abierta'],null,'Solicitar cirugía programada', ctx => {
@@ -377,8 +380,8 @@ export function createActions(snapshot, actor, entity) {
     if (role !== actor.role || rule.kind !== entity.type || !states.includes(entity.state.status)) return [];
     if (command === 'confirmar_cita' && entity.state.confirmed) return [];
     const alternatives = rule.options?.({ entities, entity });
-    const input = command==='llegada' && entity.state.code ? {label:'Código de llegada',camera:true} :
-      command==='registrar_clinica' ? {label:'Antecedentes, síntomas y observaciones'} : undefined;
+    const input = (command==='llegada' && entity.state.code || command==='ingreso_quirurgico') ? {label:'Código de llegada',camera:true} :
+      ['registrar_clinica','nota_intervencion'].includes(command) ? {label:'Antecedentes, síntomas y observaciones'} : undefined;
     return [{ command, label:rule.label, ...(alternatives ? { alternatives } : {}), ...(input ? {input} : {}) }];
   });
 }

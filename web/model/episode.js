@@ -52,11 +52,18 @@ export const episodeRules = {
       item.attributes.window===ctx.entity.attributes.window);
     const kit=ctx.read('kit');
     const bed=ctx.read(ctx.option);
+    const ward=beds(ctx.world.entities,'sala').find(item=>requireState(item,'disponible'));
+    check(ward,'Selecciona una fecha con habitación disponible');
     check(equipment&&team&&kit&&!kit.state.episode,'Verifica el monitor, el equipo de turno y el instrumental');
     ctx.update(team.key,{status:'asignado',episode:ctx.entity.key});
     ctx.update(kit.key,{episode:ctx.entity.key});
     ctx.update(bed.key,{status:'reservada',episode:ctx.entity.key});
-    ctx.update(ctx.entity.key,{bed:bed.key,team:team.key,kit:kit.key,equipment:equipment.key});
+    ctx.update(ward.key,{status:'reservada',episode:ctx.entity.key});
+    ctx.update(ctx.entity.key,{bed:bed.key,ward:ward.key,team:team.key,kit:kit.key,equipment:equipment.key,
+      code:crypto.randomUUID()}, {arrival:'06:30',documents:'Identificación y confirmación de ingreso'});
+    ctx.add('Reminder','Indicaciones preoperatorias','programado',{
+      ...details(ctx),due:'2026-12-07T18:00:00-05:00',department:'paciente',trigger:'preoperatorio'
+    });
     const current=active(ctx);
     for (const [department,name,parent] of [
       ['anestesia','Evaluación preanestésica',room],['esterilizacion','Preparación de instrumental',room],
@@ -68,4 +75,108 @@ export const episodeRules = {
     notify(ctx,'Cirugía programada para el 8 de diciembre');
     echo(ctx);
   },({entities})=>alternatives(beds(entities,'uci'))),
+  evaluar_anestesia: step('anestesia','CareTask','pendiente','completada','Validar evaluación preanestésica',ctx=>{
+    const target=ctx.read(ctx.entity.attributes.subject);
+    check(requireState(target,'programado'),'El episodio ya pasó la evaluación inicial');
+    ctx.update(target.key,{anesthesia:true},{
+      instructions:'Demostración. Confirma con Anestesiología el ayuno y la medicación habitual. Presenta tu identificación a las 06:30.'
+    });
+    ctx.add('CareRecord','Evaluación preanestésica · simulada','registrado',{
+      ...target.attributes,subject:target.key,department:'anestesia',recordedAt:stamp(ctx)
+    });
+    ctx.send(target.attributes.doctor,ctx.read(target.key));
+  }),
+  esterilizar_episodio: step('esterilizacion','CareTask','pendiente','completada','Liberar lote estéril y verificar sala',ctx=>{
+    const target=ctx.read(ctx.entity.attributes.subject);
+    check(requireState(ctx.read(target.state.room),'reservado'),'La sala debe estar reservada');
+    check(ctx.read(target.state.kit)?.state.episode===target.key,'El instrumental debe estar asignado al episodio');
+    ctx.update(target.state.kit,{status:'estéril',validatedAt:stamp(ctx)});
+    ctx.update(target.key,{sterile:true});
+    ctx.send(target.attributes.doctor,ctx.read(target.key));
+  }),
+  verificar_cama_episodio: step('enfermeria','CareTask','pendiente','completada','Verificar cama UCI y habitación',ctx=>{
+    const target=ctx.read(ctx.entity.attributes.subject);
+    check(requireState(ctx.read(target.state.bed),'reservada')&&requireState(ctx.read(target.state.ward),'reservada'),
+      'Confirma primero que ambas camas estén reservadas');
+    ctx.update(target.key,{bedsChecked:true});
+    ctx.send(target.attributes.doctor,ctx.read(target.key));
+  }),
+  ingreso_quirurgico: episode('admisiones','programado','ingresado','Confirmar ingreso quirúrgico',ctx=>{
+    const {state,attributes}=ctx.entity;
+    check(ctx.option===state.code,'Comprueba el código QR quirúrgico');
+    check(stamp(ctx).slice(0,10)>=attributes.date,'El ingreso corresponde a la fecha programada');
+    const ward=ctx.read(state.ward);
+    check(requireState(ward,'reservada'),'La habitación debe estar reservada');
+    ctx.update(ward.key,{status:'ocupada'});
+    ctx.update(ctx.entity.key,{arrivedAt:stamp(ctx)},{parent:ward.attributes.parent});
+    ctx.add('CareTask','Acompañar y preparar a Ana','asignada',{
+      ...details(ctx),department:'enfermeria',parent:ward.attributes.parent
+    });
+    notify(ctx,'Ingreso quirúrgico confirmado');
+    echo(ctx);
+  }),
+  completar_preoperatorio: step('enfermeria','CareTask','asignada','completada','Acompañar y registrar controles preoperatorios',ctx=>{
+    const target=ctx.read(ctx.entity.attributes.subject);
+    check(requireState(target,'ingresado'),'Admisiones debe confirmar el ingreso');
+    const values={temperatura:36.6,presion:'118/76',pulso:76,saturacion:98};
+    ctx.update(target.key,{preop:true});
+    const record=ctx.add('CareRecord','Controles preoperatorios · simulados','registrado',{
+      patient:target.attributes.patient,doctor:target.attributes.doctor,subject:target.key,department:'enfermeria',
+      staff:ctx.actor.key,recordedAt:stamp(ctx),evidence:Object.entries(values)
+    });
+    ctx.send(target.attributes.doctor,record);
+    ctx.send(target.attributes.doctor,ctx.read(target.key));
+  }),
+  aprobar_preparacion_episodio: episode('quirofano','ingresado','preparado','Autorizar traslado al quirófano',ctx=>{
+    const {state}=ctx.entity;
+    check(state.anesthesia&&state.sterile&&state.bedsChecked&&state.preop,'Faltan verificaciones preoperatorias');
+    check(requireState(ctx.read(state.equipment),'operativo')&&requireState(ctx.read(state.team),'asignado'),
+      'Confirma equipo biomédico y personal disponible');
+    ctx.add('CareTask','Trasladar a Ana al quirófano','para traslado',{
+      ...details(ctx),department:'enfermeria',parent:state.room
+    });
+    echo(ctx);
+  }),
+  traslado_quirofano: step('enfermeria','CareTask','para traslado','completada','Trasladar a Ana al quirófano',ctx=>{
+    const target=ctx.read(ctx.entity.attributes.subject);
+    check(requireState(target,'preparado'),'Coordinación debe autorizar el traslado');
+    ctx.update(target.state.ward,{status:'reservada'});
+    ctx.update(target.key,{status:'trasladado',transferredAt:stamp(ctx)},{parent:target.state.room});
+    ctx.send(target.attributes.doctor,ctx.read(target.key));
+  }),
+  iniciar_episodio: episode('quirofano','trasladado','en intervención','Confirmar equipo presente e iniciar intervención',ctx=>{
+    const {state}=ctx.entity;
+    check(requireState(ctx.read(state.room),'reservado')&&requireState(ctx.read(state.team),'asignado')&&
+      requireState(ctx.read(state.kit),'estéril')&&requireState(ctx.read(state.equipment),'operativo'),
+      'Verifica recursos asignados antes de ocupar la sala');
+    ctx.update(state.room,{status:'ocupado',inUseSince:stamp(ctx)});
+    ctx.update(ctx.entity.key,{startedAt:stamp(ctx),teamPresentAt:stamp(ctx)});
+    echo(ctx);
+  }),
+  nota_intervencion: episode('medico','en intervención','intervención documentada','Firmar registro de intervención',ctx=>{
+    const text=String(ctx.option??'').trim();
+    check(text.length>=12&&text.length<=500,'Registra entre 12 y 500 caracteres de información sintética');
+    ctx.add('CareRecord','Registro de intervención · simulado','registrado',{
+      ...details(ctx),department:'quirofano',staff:ctx.actor.key,recordedAt:stamp(ctx),summary:text
+    });
+    course(ctx);
+  }),
+  terminar_episodio: episode('quirofano','intervención documentada','traslado UCI autorizado','Concluir y autorizar traslado a UCI',ctx=>{
+    const {state}=ctx.entity;
+    check(requireState(ctx.read(state.bed),'reservada'),'La cama UCI debe estar reservada');
+    const elapsedMinutes=Math.max(0,(Date.parse(stamp(ctx))-Date.parse(state.startedAt))/60000);
+    ctx.update(ctx.entity.key,{endedAt:stamp(ctx),elapsedMinutes});
+    ctx.update(state.room,{status:'por limpiar',lastUseMinutes:elapsedMinutes});
+    ctx.update(state.team,{status:'disponible',episode:null});
+    ctx.update(state.kit,{status:'pendiente',episode:null});
+    ctx.add('CleaningTask','Acondicionar sala tras intervención','asignada',{
+      ...details(ctx),subject:state.room,parent:state.room,protocol:'pr-qx',priority:'alta'
+    });
+    ctx.add('CareTask','Recibir a Ana en UCI','recepción UCI',{...details(ctx),department:'intensivos',
+      parent:ctx.read(state.bed).attributes.parent});
+    for (const entry of ctx.list('SurgerySchedule')) {
+      if (entry.attributes.subject===ctx.entity.key) ctx.update(entry.key,{status:'completada'});
+    }
+    echo(ctx);
+  }),
 };

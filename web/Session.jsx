@@ -68,7 +68,7 @@ export function SessionPanel({membership,transport,connect,close,refresh}) {
   </section></div>;
 }
 
-export function Presentation({clock,world,control}) {
+export function Presentation({clock,world,control,shared}) {
   const [label,setLabel]=useState('');
   const [points,setPoints]=useState([]);
   const [privateMode,setPrivate]=useState(false);
@@ -94,12 +94,12 @@ export function Presentation({clock,world,control}) {
     <p>Aplicación protagonista: {profiles[actor]?.label}. Revisión del mundo: {world.revision}.</p>
     <button className="outline" aria-pressed={privateMode} onClick={()=>setPrivate(!privateMode)}>Teleprompter privado</button>
     {privateMode&&<section><p>{narration}</p><ul>{operations.map(operation=><li key={operation}>{operation.replaceAll('_',' ')}</li>)}</ul></section>}
-    <div className="filters">
+    {shared&&<div className="filters">
       <input aria-label="Nombre del punto de control" value={label} onChange={event=>setLabel(event.target.value)}/>
       <button className="action" onClick={()=>perform('checkpoint',{label})}>Guardar punto de control</button>
       <button className="outline" onClick={()=>perform('list')}>Ver puntos de control</button>
       {points.map(point=><button key={point.id} className="outline" onClick={()=>perform('restore',{id:point.id})}>Recuperar {point.label}</button>)}
-    </div>
+    </div>}
     {notice&&<p role="alert">{notice}</p>}
   </section>;
 }

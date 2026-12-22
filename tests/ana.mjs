@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {applyCommand,fresh,readEntity,readWorld} from '../web/model/world.js';
+import {applyCommand,fresh,readEntity,readWorld,setChapter} from '../web/model/world.js';
 
 function circuit() {
   let snapshot=fresh();
@@ -9,7 +9,7 @@ function circuit() {
   };
   const read=(actor,id)=>readEntity(snapshot,actor,id).entity;
   const list=(actor,type)=>readWorld(snapshot,actor).entities.filter(e=>e.type===type);
-  return {act,read,list,snapshot:()=>snapshot};
+  return {act,read,list,advance:scene=>{snapshot=setChapter(snapshot,scene);},snapshot:()=>snapshot};
 }
 function reserve(h) {
   h.act('paciente','reservar','franja-vega');
@@ -118,4 +118,58 @@ test('etapa 4: segunda consulta, solicitud, sala alternativa y coordinación de 
   assert.equal(h.list('esterilizacion','CareTask').length,1);
   assert.equal(h.list('enfermeria','CareTask').length,1);
   assert.throws(()=>h.read('mora',episode));
+});
+
+function prepare(h) {
+  const episode=schedule(h);
+  const getTask=actor=>h.list(actor,'CareTask').at(-1).key;
+  h.act('anestesia','evaluar_anestesia',getTask('anestesia'));
+  h.act('esterilizacion','esterilizar_episodio',getTask('esterilizacion'));
+  h.act('enfermeria','verificar_cama_episodio',getTask('enfermeria'));
+  h.advance(4);
+  assert.equal(h.list('paciente','Reminder').find(e=>e.attributes.trigger==='preoperatorio').state.status,'enviado');
+  h.advance(5);
+  const {state}=h.read('paciente',episode);
+  assert.throws(()=>h.act('admisiones','ingreso_quirurgico',episode,'otro'),/código QR/);
+  h.act('admisiones','ingreso_quirurgico',episode,state.code);
+  assert.throws(()=>h.act('quirofano','aprobar_preparacion_episodio',episode),/Faltan verificaciones/);
+  h.act('enfermeria','completar_preoperatorio',getTask('enfermeria'));
+  h.act('quirofano','aprobar_preparacion_episodio',episode);
+  return episode;
+}
+test('etapa 5: preparación, reloj, recordatorio, check-in con QR y puerta clínica',()=>{
+  const h=circuit(), episode=prepare(h);
+  assert.equal(h.read('vega',episode).state.status,'preparado');
+  assert.equal(h.list('vega','CareRecord').length,1);
+  assert.equal(h.list('direccion','CareRecord').length,0);
+  assert.ok(h.read('paciente',episode).attributes.instructions);
+  assert.equal(h.list('paciente','Notification').filter(item=>item.attributes.name==='Indicaciones preoperatorias').length,1);
+});
+
+function operate(h) {
+  const episode=prepare(h);
+  h.advance(6);
+  assert.throws(()=>h.act('quirofano','iniciar_episodio',episode));
+  const transfer=h.list('enfermeria','CareTask').find(task=>task.state.status==='para traslado');
+  h.act('enfermeria','traslado_quirofano',transfer.key);
+  h.act('quirofano','iniciar_episodio',episode);
+  assert.equal(h.read('direccion','qx2').state.status,'ocupado');
+  assert.throws(()=>h.act('quirofano','terminar_episodio',episode));
+  h.act('vega','nota_intervencion',episode,'Se completa el procedimiento ficticio y se registra evolución para UCI.');
+  h.advance(7);
+  h.act('quirofano','terminar_episodio',episode);
+  return episode;
+}
+test('etapa 6: transferencia, procedimiento documentado, duración, limpieza e inspección',()=>{
+  const h=circuit(), episode=operate(h);
+  assert.equal(h.read('vega',episode).state.status,'traslado UCI autorizado');
+  assert.equal(h.read('direccion',episode).state.elapsedMinutes,90);
+  assert.equal(h.read('direccion','qx2').state.status,'por limpiar');
+  const task=h.list('limpieza','CleaningTask').at(-1).key;
+  h.act('limpieza','comenzar_limpieza',task);
+  assert.throws(()=>h.act('calidad','liberar_quirofano','qx2'));
+  h.act('limpieza','limpiar',task);
+  h.act('calidad','liberar_quirofano','qx2');
+  assert.equal(h.read('quirofano','qx2').state.status,'disponible');
+  assert.equal(h.list('intensivos','CareTask').length,1);
 });
