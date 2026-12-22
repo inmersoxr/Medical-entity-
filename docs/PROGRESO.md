@@ -12,7 +12,8 @@ Referencias [Historia](HISTORIA-ANA-MARTINEZ.md) · [Plan](PLAN-DE-IMPLEMENTACIO
 | 5 — Preparación y admisión quirúrgica | Verificada en el modelo |
 | 6 — Intervención y liberación de sala | Verificada en el modelo |
 | 7 — Cuidados intensivos | Verificada en el modelo |
-| 8–10 — Circuito integral | En ejecución progresiva |
+| 8 — Traslado y hospitalización | Verificada en el modelo |
+| 9–10 — Circuito integral | En ejecución progresiva |
 | 11 — Entity Core real | Fuera del alcance actual |
 
 ## Fase 0
@@ -54,3 +55,8 @@ Enfermería traslada a Ana, Coordinación confirma presencia y ocupa QX-02, y la
 ## Etapa 7 — Cuidados intensivos
 
 UCI recibe a Ana y ocupa la cama. Los controles sintéticos quedan fechados y la médica puede consultarlos. La orden firmada se entrega desde Farmacia, registra una salida de inventario y requiere confirmación de administración por UCI. Pasó la prueba de etapa 7 con verificación de permisos y del estado final de la orden.
+
+
+## Etapa 8 — Traslado y hospitalización
+
+La médica autoriza el traslado tras revisar UCI y cerrar las órdenes activas. Admisiones verifica la reserva y Enfermería ocupa la habitación, registra la ronda y genera el acondicionamiento de la cama UCI. Alimentación y Lavandería reciben solicitudes separadas. La prueba completó el traslado, la liberación de UCI y ambas entregas.

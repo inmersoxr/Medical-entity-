@@ -199,3 +199,30 @@ test('etapa 7: UCI, controles autorizados y ejecución cerrada de una orden',()=
   assert.throws(()=>h.read('direccion',readings[0].key));
   assert.equal(h.list('farmacia','StockMovement').length,1);
 });
+
+function hospitalize(h) {
+  const {episode}=intensiveCare(h);
+  h.advance(8);
+  h.act('vega','autorizar_traslado_sala',episode);
+  h.act('admisiones','confirmar_habitacion',episode);
+  const task=h.list('enfermeria','CareTask').find(item=>item.state.status==='traslado de sala');
+  h.act('enfermeria','recibir_habitacion',task.key);
+  h.act('enfermeria','documentar_ronda_sala',h.list('enfermeria','CareTask').find(item=>item.state.status==='ronda de sala').key);
+  return episode;
+}
+test('etapa 8: autorización, traslado, acondicionamiento UCI, ronda y servicios',()=>{
+  const h=circuit(), episode=hospitalize(h);
+  const {state}=h.read('direccion',episode);
+  assert.equal(h.read('direccion',state.ward).state.status,'ocupada');
+  assert.equal(h.read('direccion','cama03').state.status,'sucia');
+  const task=h.list('limpieza','CleaningTask').find(item=>item.attributes.subject==='cama03');
+  h.act('limpieza','limpiar',task.key);
+  h.act('calidad','inspeccionar','cama03');
+  assert.equal(h.read('direccion','cama03').state.status,'disponible');
+  assert.equal(h.read('vega',episode).state.wardRounds,1);
+  for (const order of h.list('logistica','ServiceRequest').filter(item=>item.attributes.subject===episode)) {
+    h.act('logistica','asignar_servicio',order.key);
+    h.act('logistica','entregar_servicio',order.key);
+    assert.equal(h.read('logistica',order.key).state.status,'entregada');
+  }
+});

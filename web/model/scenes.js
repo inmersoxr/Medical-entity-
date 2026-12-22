@@ -7,7 +7,7 @@ export const scenes = [
   [8,'06:30','Ingreso hospitalario','admisiones',['ingreso_quirurgico'],'Admisiones registra el ingreso y Enfermería recibe la tarea de acompañamiento.'],
   [8,'09:30','Intervención quirúrgica','quirofano',['traslado_quirofano','iniciar_episodio','nota_intervencion','terminar_episodio'],'El traslado a quirófano y la intervención cambian la ocupación y activan tareas.'],
   [8,'11:00','Cuidados intensivos','intensivos',['recibir_uci','control_vital'],'UCI recibe a Ana y registra su evolución.'],
-  [9,'10:00','Hospitalización','enfermeria',['recibir_habitacion'],'La paciente se traslada a una habitación disponible y UCI queda pendiente de acondicionamiento.'],
+  [9,'10:00','Hospitalización','enfermeria',['autorizar_traslado_sala','confirmar_habitacion','recibir_habitacion','documentar_ronda_sala'],'La paciente se traslada a una habitación disponible y UCI queda pendiente de acondicionamiento.'],
   [11,'14:00','Alta médica','vega',['autorizar_alta','salida_hospitalaria'],'El informe, las recetas y la liquidación activan la coordinación de salida.'],
   [12,'08:00','Recuperación domiciliaria','paciente',['dispensar_alta'],'Ana consulta los controles, documentos e indicaciones autorizadas desde su teléfono.'],
 ];

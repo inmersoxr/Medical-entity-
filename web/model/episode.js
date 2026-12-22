@@ -225,4 +225,53 @@ export const episodeRules = {
     ctx.send(ctx.entity.attributes.doctor,record);
     echo(ctx);
   }),
+  autorizar_traslado_sala: episode('medico','vigilancia UCI','traslado a habitación autorizado','Autorizar traslado a habitación',ctx=>{
+    check(ctx.entity.state.vitals>=2,'Registra al menos dos controles para revisar la evolución simulada');
+    check(ctx.list('CareOrder').every(item=>item.attributes.subject!==ctx.entity.key || requireState(item,'ejecutada')),
+      'Cierra la orden asistencial antes del traslado');
+    course(ctx);
+  }),
+  confirmar_habitacion: episode('admisiones','traslado a habitación autorizado','habitación confirmada','Confirmar disponibilidad de habitación',ctx=>{
+    const ward=ctx.read(ctx.entity.state.ward);
+    check(requireState(ward,'reservada')&&ward.state.episode===ctx.entity.key,'La habitación debe estar reservada para Ana');
+    ctx.add('CareTask','Coordinar traslado a habitación','traslado de sala',{
+      ...details(ctx),department:'enfermeria',parent:ward.attributes.parent
+    });
+    echo(ctx);
+  }),
+  recibir_habitacion: step('enfermeria','CareTask','traslado de sala','completada','Registrar traslado y recepción en habitación',ctx=>{
+    const target=ctx.read(ctx.entity.attributes.subject);
+    const {ward,bed}=target.state;
+    const destination=ctx.read(ward);
+    check(requireState(target,'habitación confirmada')&&requireState(destination,'reservada')&&
+      requireState(ctx.read(bed),'ocupada'),'Confirma la habitación y el origen del traslado');
+    ctx.update(ward,{status:'ocupada'});
+    ctx.update(bed,{status:'sucia',episode:null});
+    ctx.update(target.key,{status:'hospitalizada',wardAt:stamp(ctx)},{parent:destination.attributes.parent});
+    ctx.add('CleaningTask','Acondicionar cama UCI tras el traslado','asignada',{
+      subject:bed,parent:ctx.read(bed).attributes.parent,protocol:'pr-limpieza',priority:'normal'
+    });
+    ctx.add('CareTask','Ronda de convalecencia','ronda de sala',{
+      ...details(ctx),subject:target.key,department:'enfermeria',parent:destination.attributes.parent
+    });
+    for (const [service,summary] of [
+      ['Alimentación','Entregar bandeja de dieta aprobada por el equipo para el escenario.'],
+      ['Lavandería','Entregar ropa limpia para la habitación asignada.']
+    ]) ctx.add('ServiceRequest',service+' · habitación','solicitada',{
+      subject:target.key,parent:destination.attributes.parent,service,quantity:1,summary
+    });
+    ctx.send(target.attributes.doctor,ctx.read(target.key));
+  }),
+  documentar_ronda_sala: step('enfermeria','CareTask','ronda de sala','completada','Registrar ronda de recuperación',ctx=>{
+    const target=ctx.read(ctx.entity.attributes.subject);
+    check(requireState(target,'hospitalizada'),'Confirma primero el traslado');
+    const item=ctx.add('CareRecord','Ronda en habitación · simulada','registrado',{
+      patient:target.attributes.patient,doctor:target.attributes.doctor,subject:target.key,
+      parent:target.attributes.parent,department:'enfermeria',recordedAt:stamp(ctx),staff:ctx.actor.key,
+      summary:'Se completa el control rutinario y se registra recuperación estable en la demostración.'
+    });
+    ctx.update(target.key,{wardRounds:(target.state.wardRounds??0)+1});
+    ctx.send(target.attributes.doctor,item);
+    ctx.send(target.attributes.doctor,ctx.read(target.key));
+  }),
 };
