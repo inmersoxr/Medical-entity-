@@ -133,7 +133,7 @@ export function upgradeTopology(snapshot) {
 }
 const exchanges = {
   [clinic]: ['CareOrder', 'CareRecord', 'Episode', 'Appointment', 'DiagnosticResult', 'SurgeryRequest'],
-  professional: ['CareOrder', 'Episode', 'Appointment', 'Notification', 'DiagnosticOrder', 'Prescription', 'SurgeryRequest', 'Followup'],
+  professional: ['ClinicalDocument', 'CareOrder', 'Episode', 'Appointment', 'Notification', 'DiagnosticOrder', 'Prescription', 'SurgeryRequest', 'Followup'],
   centro: ['Availability']
 };
 function professionalWorld(snapshot,key) {

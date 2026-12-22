@@ -247,3 +247,34 @@ test('etapa 9: detección anónima, asignación y dos desenlaces de verificació
   assert.equal(handle('credencial-inválida'),'acompañamiento a zona pública');
   assert.equal(h.list('seguridad','Observation').at(-1).attributes.dwellMinutes,12);
 });
+
+test('etapa 10: alta, retiro autorizado, pago, reloj domiciliario y liberación de habitación',()=>{
+  const h=circuit(), episode=hospitalize(h);
+  h.advance(9);
+  h.act('vega','autorizar_alta',episode,'Informe sintético: consultar las indicaciones y acudir al control acordado.');
+  assert.equal(h.list('paciente','ClinicalDocument').length,1);
+  h.act('enfermeria','preparar_salida',episode);
+  assert.throws(()=>h.act('admisiones','salida_hospitalaria',episode),/liquidación/);
+  h.act('finanzas','emitir_liquidacion',episode);
+  const invoice=h.list('paciente','Invoice').at(-1).key;
+  h.act('paciente','pagar_liquidacion',invoice);
+  assert.equal(h.read('finanzas',invoice).state.status,'pagada');
+  const prescription=h.list('paciente','Prescription').at(-1);
+  assert.throws(()=>h.act('farmacia','preparar_alta',prescription.key,prescription.state.code));
+  h.act('paciente','autorizar_retiro_alta',prescription.key);
+  assert.throws(()=>h.act('farmacia','preparar_alta',prescription.key,'incorrecto'),/código QR/);
+  h.act('farmacia','preparar_alta',prescription.key,prescription.state.code);
+  h.act('farmacia','dispensar_alta',prescription.key);
+  assert.equal(h.read('paciente',prescription.key).state.status,'dispensada');
+  assert.equal(h.list('abastecimiento','Purchase').at(-1).state.status,'solicitada');
+  h.act('admisiones','salida_hospitalaria',episode);
+  const ward=h.read('direccion',episode).state.ward;
+  assert.equal(h.read('direccion',ward).state.status,'sucia');
+  h.act('limpieza','limpiar',h.list('limpieza','CleaningTask').find(item=>item.attributes.subject===ward).key);
+  h.act('calidad','inspeccionar',ward);
+  assert.equal(h.read('direccion',ward).state.status,'disponible');
+  h.advance(10);
+  assert.equal(h.list('paciente','Reminder').filter(item=>item.state.status==='enviado').length,2);
+  assert.equal(h.read('paciente',episode).state.status,'en recuperación domiciliaria');
+  assert.equal(h.list('paciente','Followup').at(-1).attributes.date,'2026-12-15');
+});

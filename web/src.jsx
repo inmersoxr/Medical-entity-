@@ -76,7 +76,7 @@ function recordMeta(item, world) {
   if (item.type === 'Observation') return `${a.count} personas · flujo ${a.flow} · umbral ${a.threshold}`;
   if (['SurgeryRequest','Episode'].includes(item.type)) return [s.window || a.window, s.roomLabel || name(s.room), s.team && (name(s.team) || s.team)].filter(Boolean).join(' · ');
   return [a.specialty, s.time || a.time || a.window, name(s.bed), a.service, a.staff, a.responsibility, a.institution,
-    a.category, a.department && !['DiagnosticOrder','DiagnosticResult'].includes(item.type) ? a.department : null].filter(Boolean).join(' · ');
+    a.date, a.category, a.department && !['DiagnosticOrder','DiagnosticResult'].includes(item.type) ? a.department : null].filter(Boolean).join(' · ');
 }
 function Tile({ item, world, open, act, busy }) {
   return <article className="tile" data-entity={item.key}>
@@ -454,7 +454,7 @@ function App() {
           })}
         </section>}
         {selected.attributes.evidence && <section className="panel">
-          <h3>{selected.type==='CareRecord'?'Registro sintético':'Informe sintético'}</h3>
+          <h3>{selected.type==='Invoice'?'Detalle de la liquidación':selected.type==='CareRecord'?'Registro sintético':'Informe sintético'}</h3>
           <dl>{selected.attributes.evidence.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
           <small>Documento de demostración sin uso clínico.</small>
         </section>}

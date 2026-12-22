@@ -14,7 +14,7 @@ Referencias [Historia](HISTORIA-ANA-MARTINEZ.md) · [Plan](PLAN-DE-IMPLEMENTACIO
 | 7 — Cuidados intensivos | Verificada en el modelo |
 | 8 — Traslado y hospitalización | Verificada en el modelo |
 | 9 — Operaciones y seguridad espacial | Verificada en el modelo |
-| 10 — Alta y continuidad | En ejecución |
+| 10 — Alta y continuidad | Verificada en el modelo |
 | 11 — Entity Core real | Fuera del alcance actual |
 
 ## Fase 0
@@ -66,3 +66,8 @@ La médica autoriza el traslado tras revisar UCI y cerrar las órdenes activas. 
 ## Etapa 9 — Operaciones y seguridad espacial
 
 La cámara del corredor genera una observación anónima por permanencia prolongada. Seguridad asigna un agente y registra la verificación presencial de una visita familiar, con hora, resultado y cierre. Se probaron el permiso vigente y la orientación hacia una zona pública cuando la credencial carece de autorización. Dirección ve dónde ocurrió y el resultado operativo.
+
+
+## Etapa 10 — Alta y continuidad
+
+El alta firmada entrega a Ana el informe, la receta y la próxima cita. Farmacia exige autorización familiar y valida el QR antes de preparar y dispensar. Finanzas consolida y cobra la liquidación simulada. El egreso actualiza habitación, limpieza e inspección. La prueba de etapa 10 pasó desde la reserva hasta la recuperación domiciliaria, con comprobación de recorrido, QR inválido, reposición y recordatorios activados por el reloj.

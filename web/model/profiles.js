@@ -38,12 +38,12 @@ export const views = {
     ['Especialistas', ['ProfessionalReference', 'Slot', 'ConsultingOffice']],
     ['Mis citas', ['Appointment', 'Reminder', 'LedgerEntry', 'Invoice', 'Followup', 'Notification', 'PaymentAttempt', 'Episode','VisitGrant']],
     ['Mis estudios', ['DiagnosticOrder', 'DiagnosticResult']],
-    ['Mis recetas', ['Prescription']]
+    ['Mis recetas y documentos', ['Prescription','ClinicalDocument']]
   ],
   medico: [
     ['Agenda clínica', ['Appointment', 'SurgeryRequest', 'Notification', 'Episode']],
     ['Práctica privada', ['Professional', 'PrivateAgenda']],
-    ['Resultados y recetas', ['DiagnosticOrder', 'DiagnosticResult', 'Prescription', 'Followup', 'ClinicalNote', 'CareRecord','CareOrder']],
+    ['Resultados y recetas', ['DiagnosticOrder', 'DiagnosticResult', 'Prescription', 'Followup', 'ClinicalNote', 'CareRecord','CareOrder','ClinicalDocument']],
     ['Instituciones', ['WorldGrant', 'WorldExchange']]
   ],
   recepcion: [['Llegadas y turnos', ['Appointment', 'ReceptionTurn']], ['Confirmaciones y caja', ['Reminder', 'LedgerEntry']]],
@@ -59,7 +59,7 @@ export const views = {
   abastecimiento: [['Existencias y consumo', ['Inventory', 'StockMovement']], ['Reposición departamental', ['Purchase', 'ServiceRequest']]],
   compras: [['Solicitudes y órdenes', ['Purchase']], ['Proveedores', ['Supplier']]],
   personal: [['Personal y servicios', ['Staff', 'OrganizationUnit']], ['Turnos y asignaciones', ['Shift', 'SurgicalTeam']]],
-  finanzas: [['Ingresos y facturación', ['LedgerEntry', 'Invoice']], ['Compras y egresos', ['Purchase', 'Supplier']]],
+  finanzas: [['Ingresos y facturación', ['LedgerEntry', 'Invoice','Episode']], ['Compras y egresos', ['Purchase', 'Supplier']]],
   seguridad: [['Centro espacial', ['Camera', 'Sensor', 'Observation']], ['Incidencias e intervenciones', ['Incident', 'AccessIncident','Intervention']]],
   logistica: [['Rutas y distribución', ['Purchase', 'StockMovement']], ['Lavandería y alimentación', ['ServiceRequest']]],
   calidad: [['Inspecciones habilitantes', ['Bed', 'OperatingRoom', 'CleaningTask']], ['Protocolos y verificaciones', ['Protocol', 'Inspection', 'WorkOrder']]],

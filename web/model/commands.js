@@ -381,8 +381,8 @@ export function createActions(snapshot, actor, entity) {
     if (rule.eligible && !rule.eligible(entity)) return [];
     if (command === 'confirmar_cita' && entity.state.confirmed) return [];
     const alternatives = rule.options?.({ entities, entity });
-    const input = (command==='llegada' && entity.state.code || ['ingreso_quirurgico','verificar_acceso'].includes(command)) ? {label:'Código de llegada',camera:true} :
-      ['registrar_clinica','nota_intervencion'].includes(command) ? {label:'Antecedentes, síntomas y observaciones'} : undefined;
+    const input = (command==='llegada' && entity.state.code || ['ingreso_quirurgico','verificar_acceso','preparar_alta'].includes(command)) ? {label:command==='verificar_acceso'?'Código de visita':command==='preparar_alta'?'Código de la receta':'Código de llegada',camera:true} :
+      ['registrar_clinica','nota_intervencion','autorizar_alta'].includes(command) ? {label:command==='autorizar_alta'?'Informe e instrucciones de recuperación':'Observaciones clínicas simuladas'} : undefined;
     return [{ command, label:rule.label, ...(alternatives ? { alternatives } : {}), ...(input ? {input} : {}) }];
   });
 }

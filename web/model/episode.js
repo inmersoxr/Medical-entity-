@@ -315,4 +315,73 @@ export const episodeRules = {
     const elapsedMinutes=Math.max(0,(Date.parse(stamp(ctx))-Date.parse(ctx.entity.state.detectedAt))/60000);
     ctx.update(ctx.entity.key,{closedAt:stamp(ctx),elapsedMinutes});
   }),
+  autorizar_alta: episode('medico','hospitalizada','alta médica autorizada','Firmar alta y continuidad de cuidados',ctx=>{
+    check(ctx.entity.state.wardRounds>=1,'Enfermería debe registrar la recuperación en habitación');
+    const summary=String(ctx.option??'').trim();
+    check(summary.length>=12&&summary.length<=500,'Escribe entre 12 y 500 caracteres para el informe sintético');
+    const common=details(ctx);
+    const document=ctx.add('ClinicalDocument','Informe de alta · demostración','firmado',{
+      ...common,summary,recordedAt:stamp(ctx),staff:ctx.actor.key
+    });
+    ctx.send('santaana',document);
+    ctx.send('santaana',ctx.add('Prescription','Receta de recuperación · simulada','prescrita para alta',{
+      ...common,quantity:1,medication:'Suministro demo',instructions:'Horario ilustrativo 08:00 por dos días. Sin uso clínico.'
+    },{code:crypto.randomUUID()}));
+    ctx.send('santaana',ctx.add('Followup','Control posoperatorio con la Dra. Vega','programado',{
+      ...common,parent:'consulta-304',date:'2026-12-15',time:'09:30'
+    }));
+    course(ctx);
+  }),
+  preparar_salida: episode('enfermeria','alta médica autorizada','salida preparada','Completar preparación para la salida',ctx=>{
+    ctx.update(ctx.entity.key,{preparedAt:stamp(ctx)});
+    notify(ctx,'Enfermería confirmó la preparación para la salida');
+    echo(ctx);
+  }),
+  emitir_liquidacion: episode('finanzas',['alta médica autorizada','salida preparada'],null,'Consolidar y emitir liquidación',ctx=>{
+    check(!ctx.list('Invoice').some(item=>item.attributes.subject===ctx.entity.key),'Ya existe la liquidación del episodio');
+    const studies=ctx.list('DiagnosticResult').filter(item=>item.attributes.patient===ctx.entity.attributes.patient);
+    const lines=[['Estudios autorizados',studies.length*18],['Uso de quirófano',165],['Vigilancia y habitación',95]];
+    const amount=lines.reduce((total,[,price])=>total+price,0);
+    ctx.add('Invoice','Liquidación de estancia · simulada','pendiente de pago',{
+      ...details(ctx),amount,currency:'USD',evidence:lines,cost_center:'cirugia'
+    });
+    notify(ctx,'Liquidación de estancia disponible');
+  }),
+  pagar_liquidacion: step('paciente','Invoice','pendiente de pago','pagada','Pagar liquidación simulada',ctx=>{
+    const {patient,amount,currency,cost_center,subject}=ctx.entity.attributes;
+    ctx.update(ctx.entity.key,{paidAt:stamp(ctx)});
+    ctx.add('LedgerEntry','Ingreso · estancia simulada','registrado',{
+      patient,amount,currency,cost_center,subject,classification:'ingreso'
+    });
+  }),
+  autorizar_retiro_alta: step('paciente','Prescription','prescrita para alta','retiro autorizado',
+    'Autorizar retiro por un familiar',ctx=>{
+      ctx.update(ctx.entity.key,{authorizedAt:stamp(ctx)});
+    }),
+  preparar_alta: step('farmacia','Prescription','retiro autorizado','preparada para entrega','Validar QR y preparar entrega',ctx=>{
+    check(ctx.entity.state.code===ctx.option,'Comprueba el código QR de la receta');
+    check(ctx.read('stock').state.quantity>=ctx.entity.attributes.quantity,'No hay existencias suficientes');
+    ctx.update(ctx.entity.key,{preparedAt:stamp(ctx),preparedBy:ctx.actor.key});
+  }),
+  dispensar_alta: step('farmacia','Prescription','preparada para entrega','dispensada','Confirmar entrega al familiar',ctx=>{
+    const {patient,subject,quantity}=ctx.entity.attributes;
+    ctx.changeStock('stock',-quantity,ctx.entity.key,'Dispensación de alta simulada');
+    ctx.update(ctx.entity.key,{dispensedAt:stamp(ctx),dispensedBy:ctx.actor.key});
+    for (const day of [12,13]) ctx.add('Reminder','Horario de la receta simulada','programado',{
+      patient,subject,due:'2026-12-'+day+'T08:00:00-05:00',summary:'Consulta en tu receta el horario de demostración.'
+    });
+  }),
+  salida_hospitalaria: episode('admisiones','salida preparada','en recuperación domiciliaria','Registrar salida de la habitación',ctx=>{
+    const ward=ctx.read(ctx.entity.state.ward);
+    check(requireState(ward,'ocupada'),'Verifica la ocupación antes de registrar la salida');
+    check(ctx.list('Invoice').some(item=>item.attributes.subject===ctx.entity.key&&requireState(item,'pagada')),
+      'La liquidación simulada está pendiente');
+    ctx.update(ward.key,{status:'sucia',episode:null});
+    ctx.update(ctx.entity.key,{leftAt:stamp(ctx)},{parent:'entrada'});
+    ctx.add('CleaningTask','Acondicionar habitación tras el alta','asignada',{
+      subject:ward.key,parent:ward.attributes.parent,protocol:'pr-limpieza',priority:'normal'
+    });
+    notify(ctx,'Alta registrada. Ya puedes consultar tus documentos y seguimiento.');
+    echo(ctx);
+  }),
 };

@@ -72,7 +72,7 @@ try {
   await app('farmacia');
   await operate('Dispensar receta ficticia');
   await app('paciente');
-  await section('Mis recetas');
+  await section('Mis recetas y documentos');
   await page.getByText('dispensada',{exact:true}).waitFor();
 
   await app('quirofano');
