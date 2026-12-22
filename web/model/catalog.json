@@ -476,6 +476,7 @@
           "name": "Recepción y acceso",
           "parent": "p1-0",
           "unit": "recepcion",
+          "layout": "reception",
           "representative": true
         }
       },
@@ -487,6 +488,7 @@
           "name": "Consultorios",
           "parent": "p1-1",
           "unit": "medico",
+          "layout": "consulting",
           "representative": true
         }
       },
@@ -498,6 +500,7 @@
           "name": "Consultorio 102",
           "parent": "p1-1",
           "unit": "medico",
+          "layout": "consulting",
           "representative": true
         }
       },
@@ -509,6 +512,7 @@
           "name": "Consultorio 304 · Torre I",
           "parent": "p1-3",
           "unit": "medico",
+          "layout": "consulting",
           "representative": true
         }
       },
@@ -520,6 +524,7 @@
           "name": "Hospitalización y enfermería",
           "parent": "p2-1",
           "unit": "enfermeria",
+          "layout": "nursing",
           "representative": true
         }
       },
@@ -531,6 +536,7 @@
           "name": "Habitación 204",
           "parent": "p2-1",
           "unit": "enfermeria",
+          "layout": "ward",
           "representative": true
         }
       },
@@ -542,6 +548,7 @@
           "name": "Emergencias",
           "parent": "p2-0",
           "unit": "enfermeria",
+          "layout": "emergency",
           "representative": true
         }
       },
@@ -553,6 +560,7 @@
           "name": "Cuidados intensivos",
           "parent": "p2-2",
           "unit": "enfermeria",
+          "layout": "icu",
           "representative": true
         }
       },
@@ -564,6 +572,7 @@
           "name": "Consultorio 301 · referencia documental",
           "parent": "p2-3",
           "unit": "medico",
+          "layout": "consulting",
           "representative": true,
           "documentedAreaM2": 35
         }
@@ -576,6 +585,7 @@
           "name": "Consultorio 302 · referencia documental",
           "parent": "p2-3",
           "unit": "medico",
+          "layout": "consulting",
           "representative": true,
           "documentedAreaM2": 28
         }
@@ -588,6 +598,7 @@
           "name": "Sala de espera · referencia documental",
           "parent": "p2-3",
           "unit": "recepcion",
+          "layout": "reception",
           "representative": true,
           "documentedAreaM2": 57
         }
@@ -600,6 +611,7 @@
           "name": "Quirófanos y esterilización",
           "parent": "p3-1",
           "unit": "quirofano",
+          "layout": "theatre",
           "representative": true
         }
       },
@@ -611,6 +623,7 @@
           "name": "Laboratorio e imagenología",
           "parent": "p3-0",
           "unit": "laboratorio",
+          "layout": "imaging",
           "representative": true
         }
       },
@@ -622,6 +635,7 @@
           "name": "Farmacia y bodega",
           "parent": "p4-0",
           "unit": "farmacia",
+          "layout": "pharmacy",
           "representative": true
         }
       },
@@ -633,6 +647,7 @@
           "name": "Dirección y área técnica",
           "parent": "p4-1",
           "unit": "direccion",
+          "layout": "office",
           "representative": true
         }
       },
@@ -644,6 +659,7 @@
           "name": "Consultorios de ampliación",
           "parent": "p3-2",
           "unit": "medico",
+          "layout": "consulting",
           "representative": true
         }
       },
@@ -655,6 +671,7 @@
           "name": "Habitaciones de ampliación",
           "parent": "p3-4",
           "unit": "enfermeria",
+          "layout": "ward",
           "representative": true
         }
       },
@@ -666,6 +683,7 @@
           "name": "Cuidados intermedios",
           "parent": "p3-3",
           "unit": "enfermeria",
+          "layout": "icu",
           "representative": true
         }
       },
@@ -677,6 +695,7 @@
           "name": "Locales comerciales de la plaza",
           "parent": "p3-0",
           "unit": "direccion",
+          "layout": "reception",
           "representative": true
         }
       },
@@ -688,6 +707,7 @@
           "name": "Parqueadero automatizado · S1",
           "parent": "p3--1",
           "unit": "logistica",
+          "layout": "parking",
           "representative": true
         }
       },
@@ -699,6 +719,7 @@
           "name": "Parqueadero automatizado · S2",
           "parent": "p3--2",
           "unit": "logistica",
+          "layout": "parking",
           "representative": true
         }
       },
@@ -710,6 +731,7 @@
           "name": "Parqueadero automatizado · S3",
           "parent": "p3--3",
           "unit": "logistica",
+          "layout": "parking",
           "representative": true
         }
       },
@@ -721,6 +743,7 @@
           "name": "Estaciones de carga · S1",
           "parent": "p4--1",
           "unit": "logistica",
+          "layout": "parking",
           "representative": true
         }
       },
@@ -732,6 +755,7 @@
           "name": "Servicios de estacionamiento · S2",
           "parent": "p4--2",
           "unit": "logistica",
+          "layout": "parking",
           "representative": true
         }
       },
@@ -743,6 +767,7 @@
           "name": "Servicios de estacionamiento · S3",
           "parent": "p4--3",
           "unit": "logistica",
+          "layout": "parking",
           "representative": true
         }
       },
@@ -754,6 +779,7 @@
           "name": "Área técnica · S1",
           "parent": "p2--1",
           "unit": "mantenimiento",
+          "layout": "logistics",
           "representative": true
         }
       },
@@ -765,6 +791,7 @@
           "name": "Cafetería y terraza ajardinada",
           "parent": "p3-azotea",
           "unit": "direccion",
+          "layout": "cafe",
           "representative": true
         }
       },
@@ -776,6 +803,607 @@
           "name": "Auditorio y terraza ajardinada",
           "parent": "p4-azotea",
           "unit": "direccion",
+          "layout": "auditorium",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "admisiones-pb",
+        "type": "Room",
+        "attributes": {
+          "name": "Admisiones y registro",
+          "parent": "p1-0",
+          "unit": "admisiones",
+          "layout": "reception",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "emergencias-pb",
+        "type": "Room",
+        "attributes": {
+          "name": "Triaje y emergencias",
+          "parent": "p1-0",
+          "unit": "enfermeria",
+          "layout": "emergency",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "estacion-enfermeria-t1",
+        "type": "Room",
+        "attributes": {
+          "name": "Estación de enfermería · Torre I",
+          "parent": "p1-2",
+          "unit": "enfermeria",
+          "layout": "nursing",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "recuperacion-t1",
+        "type": "Room",
+        "attributes": {
+          "name": "Recuperación posoperatoria",
+          "parent": "p1-4",
+          "unit": "enfermeria",
+          "layout": "ward",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "vestibulo-t2",
+        "type": "Room",
+        "attributes": {
+          "name": "Vestíbulo de Torre II",
+          "parent": "p2-0",
+          "unit": "recepcion",
+          "layout": "reception",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "farmacia-t2",
+        "type": "Room",
+        "attributes": {
+          "name": "Farmacia · Torre II",
+          "parent": "p2-0",
+          "unit": "farmacia",
+          "layout": "pharmacy",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "laboratorio-t3",
+        "type": "Room",
+        "attributes": {
+          "name": "Laboratorio clínico",
+          "parent": "p3-0",
+          "unit": "laboratorio",
+          "layout": "lab",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "preanestesia-t3",
+        "type": "Room",
+        "attributes": {
+          "name": "Preanestesia y transferencia",
+          "parent": "p3-1",
+          "unit": "anestesia",
+          "layout": "icu",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "preparacion-t3",
+        "type": "Room",
+        "attributes": {
+          "name": "Preparación de instrumental",
+          "parent": "p3-1",
+          "unit": "esterilizacion",
+          "layout": "sterile",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "apoyo-qx-t3",
+        "type": "Room",
+        "attributes": {
+          "name": "Almacén quirúrgico y trabajo limpio",
+          "parent": "p3-1",
+          "unit": "logistica",
+          "layout": "logistics",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "esterilizacion-t3",
+        "type": "Room",
+        "attributes": {
+          "name": "Central de esterilización",
+          "parent": "p3-1",
+          "unit": "esterilizacion",
+          "layout": "sterile",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "vestibulo-ascensores-t3",
+        "type": "Room",
+        "attributes": {
+          "name": "Vestíbulo de ascensores · Torre III",
+          "parent": "p3-1",
+          "unit": "recepcion",
+          "layout": "lift",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "recepcion-t4",
+        "type": "Room",
+        "attributes": {
+          "name": "Recepción y cafetería",
+          "parent": "p4-0",
+          "unit": "recepcion",
+          "layout": "reception",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "almacen-t4",
+        "type": "Room",
+        "attributes": {
+          "name": "Almacenamiento y logística",
+          "parent": "p4-1",
+          "unit": "logistica",
+          "layout": "logistics",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "estacion-enfermeria-t4",
+        "type": "Room",
+        "attributes": {
+          "name": "Estación de enfermería · Torre IV",
+          "parent": "p4-3",
+          "unit": "enfermeria",
+          "layout": "nursing",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "bloque-quirurgico-t4",
+        "type": "Room",
+        "attributes": {
+          "name": "Bloque quirúrgico · Torre IV",
+          "parent": "p4-5",
+          "unit": "quirofano",
+          "layout": "theatre",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "intermedios-t4",
+        "type": "Room",
+        "attributes": {
+          "name": "Vigilancia intermedia · Torre IV",
+          "parent": "p4-6",
+          "unit": "enfermeria",
+          "layout": "icu",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cafeteria-panoramica",
+        "type": "Room",
+        "attributes": {
+          "name": "Cafetería panorámica",
+          "parent": "p4-azotea",
+          "unit": "direccion",
+          "layout": "cafe",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "seguridad-t2",
+        "type": "Room",
+        "attributes": {
+          "name": "Centro de monitoreo",
+          "parent": "p2--1",
+          "unit": "seguridad",
+          "layout": "office",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "habitacion-demo-1-3-1",
+        "type": "Room",
+        "attributes": {
+          "name": "Habitación 301 · Torre I",
+          "parent": "p1-3",
+          "unit": "enfermeria",
+          "layout": "ward",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "habitacion-demo-1-3-2",
+        "type": "Room",
+        "attributes": {
+          "name": "Habitación 302 · Torre I",
+          "parent": "p1-3",
+          "unit": "enfermeria",
+          "layout": "ward",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "habitacion-demo-1-3-3",
+        "type": "Room",
+        "attributes": {
+          "name": "Habitación 303 · Torre I",
+          "parent": "p1-3",
+          "unit": "enfermeria",
+          "layout": "ward",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "habitacion-demo-1-3-4",
+        "type": "Room",
+        "attributes": {
+          "name": "Habitación 304 · Torre I",
+          "parent": "p1-3",
+          "unit": "enfermeria",
+          "layout": "ward",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "habitacion-demo-1-4-1",
+        "type": "Room",
+        "attributes": {
+          "name": "Habitación 401 · Torre I",
+          "parent": "p1-4",
+          "unit": "enfermeria",
+          "layout": "ward",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "habitacion-demo-1-4-2",
+        "type": "Room",
+        "attributes": {
+          "name": "Habitación 402 · Torre I",
+          "parent": "p1-4",
+          "unit": "enfermeria",
+          "layout": "ward",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "habitacion-demo-1-4-3",
+        "type": "Room",
+        "attributes": {
+          "name": "Habitación 403 · Torre I",
+          "parent": "p1-4",
+          "unit": "enfermeria",
+          "layout": "ward",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "habitacion-demo-3-4-1",
+        "type": "Room",
+        "attributes": {
+          "name": "Habitación 401 · Torre III",
+          "parent": "p3-4",
+          "unit": "enfermeria",
+          "layout": "ward",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "habitacion-demo-3-4-2",
+        "type": "Room",
+        "attributes": {
+          "name": "Habitación 402 · Torre III",
+          "parent": "p3-4",
+          "unit": "enfermeria",
+          "layout": "ward",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "habitacion-demo-3-4-3",
+        "type": "Room",
+        "attributes": {
+          "name": "Habitación 403 · Torre III",
+          "parent": "p3-4",
+          "unit": "enfermeria",
+          "layout": "ward",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "habitacion-demo-3-4-4",
+        "type": "Room",
+        "attributes": {
+          "name": "Habitación 404 · Torre III",
+          "parent": "p3-4",
+          "unit": "enfermeria",
+          "layout": "ward",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "habitacion-demo-3-4-5",
+        "type": "Room",
+        "attributes": {
+          "name": "Habitación 405 · Torre III",
+          "parent": "p3-4",
+          "unit": "enfermeria",
+          "layout": "ward",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "habitacion-demo-4-3-1",
+        "type": "Room",
+        "attributes": {
+          "name": "Habitación 301 · Torre IV",
+          "parent": "p4-3",
+          "unit": "enfermeria",
+          "layout": "ward",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "habitacion-demo-4-3-2",
+        "type": "Room",
+        "attributes": {
+          "name": "Habitación 302 · Torre IV",
+          "parent": "p4-3",
+          "unit": "enfermeria",
+          "layout": "ward",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "habitacion-demo-4-3-3",
+        "type": "Room",
+        "attributes": {
+          "name": "Habitación 303 · Torre IV",
+          "parent": "p4-3",
+          "unit": "enfermeria",
+          "layout": "ward",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "habitacion-demo-4-3-4",
+        "type": "Room",
+        "attributes": {
+          "name": "Habitación 304 · Torre IV",
+          "parent": "p4-3",
+          "unit": "enfermeria",
+          "layout": "ward",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "habitacion-demo-4-3-5",
+        "type": "Room",
+        "attributes": {
+          "name": "Habitación 305 · Torre IV",
+          "parent": "p4-3",
+          "unit": "enfermeria",
+          "layout": "ward",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "habitacion-demo-4-3-6",
+        "type": "Room",
+        "attributes": {
+          "name": "Habitación 306 · Torre IV",
+          "parent": "p4-3",
+          "unit": "enfermeria",
+          "layout": "ward",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "habitacion-demo-4-3-7",
+        "type": "Room",
+        "attributes": {
+          "name": "Habitación 307 · Torre IV",
+          "parent": "p4-3",
+          "unit": "enfermeria",
+          "layout": "ward",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "habitacion-demo-4-4-1",
+        "type": "Room",
+        "attributes": {
+          "name": "Habitación 401 · Torre IV",
+          "parent": "p4-4",
+          "unit": "enfermeria",
+          "layout": "ward",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "habitacion-demo-4-4-2",
+        "type": "Room",
+        "attributes": {
+          "name": "Habitación 402 · Torre IV",
+          "parent": "p4-4",
+          "unit": "enfermeria",
+          "layout": "ward",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "habitacion-demo-4-4-3",
+        "type": "Room",
+        "attributes": {
+          "name": "Habitación 403 · Torre IV",
+          "parent": "p4-4",
+          "unit": "enfermeria",
+          "layout": "ward",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "habitacion-demo-4-4-4",
+        "type": "Room",
+        "attributes": {
+          "name": "Habitación 404 · Torre IV",
+          "parent": "p4-4",
+          "unit": "enfermeria",
+          "layout": "ward",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "habitacion-demo-4-4-5",
+        "type": "Room",
+        "attributes": {
+          "name": "Habitación 405 · Torre IV",
+          "parent": "p4-4",
+          "unit": "enfermeria",
+          "layout": "ward",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "habitacion-demo-4-4-6",
+        "type": "Room",
+        "attributes": {
+          "name": "Habitación 406 · Torre IV",
+          "parent": "p4-4",
+          "unit": "enfermeria",
+          "layout": "ward",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "habitacion-demo-4-6-1",
+        "type": "Room",
+        "attributes": {
+          "name": "Habitación 601 · Torre IV",
+          "parent": "p4-6",
+          "unit": "enfermeria",
+          "layout": "ward",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "habitacion-demo-4-6-2",
+        "type": "Room",
+        "attributes": {
+          "name": "Habitación 602 · Torre IV",
+          "parent": "p4-6",
+          "unit": "enfermeria",
+          "layout": "ward",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "habitacion-demo-4-6-3",
+        "type": "Room",
+        "attributes": {
+          "name": "Habitación 603 · Torre IV",
+          "parent": "p4-6",
+          "unit": "enfermeria",
+          "layout": "ward",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "habitacion-demo-4-6-4",
+        "type": "Room",
+        "attributes": {
+          "name": "Habitación 604 · Torre IV",
+          "parent": "p4-6",
+          "unit": "enfermeria",
+          "layout": "ward",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "habitacion-demo-4-6-5",
+        "type": "Room",
+        "attributes": {
+          "name": "Habitación 605 · Torre IV",
+          "parent": "p4-6",
+          "unit": "enfermeria",
+          "layout": "ward",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "habitacion-demo-4-6-6",
+        "type": "Room",
+        "attributes": {
+          "name": "Habitación 606 · Torre IV",
+          "parent": "p4-6",
+          "unit": "enfermeria",
+          "layout": "ward",
           "representative": true
         }
       },
@@ -1040,6 +1668,8 @@
         "attributes": {
           "name": "Cámara de sala de espera",
           "parent": "entrada",
+          "capture": "recepcion",
+          "baseline": 1,
           "pose": {
             "position": [
               2,
@@ -1063,7 +1693,8 @@
         "attributes": {
           "name": "Cámara de pasillo quirúrgico",
           "parent": "cirugia",
-          "baseline": 6,
+          "baseline": 1,
+          "capture": "pasillo",
           "pose": {
             "position": [
               2,
@@ -1125,6 +1756,4439 @@
         },
         "state": {
           "status": "activo"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-1",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 101 · Torre I",
+          "parent": "p1-1",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-2",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 102 · Torre I",
+          "parent": "p1-1",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-3",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 103 · Torre I",
+          "parent": "p1-1",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-4",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 104 · Torre I",
+          "parent": "p1-1",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-5",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 105 · Torre I",
+          "parent": "p1-1",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-6",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 106 · Torre I",
+          "parent": "p1-1",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-7",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 107 · Torre I",
+          "parent": "p1-1",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-8",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 108 · Torre I",
+          "parent": "p1-1",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-9",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 109 · Torre I",
+          "parent": "p1-1",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-10",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 110 · Torre I",
+          "parent": "p1-1",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-11",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 111 · Torre I",
+          "parent": "p1-1",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-12",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 112 · Torre I",
+          "parent": "p1-1",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-13",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 113 · Torre I",
+          "parent": "p1-1",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-14",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 114 · Torre I",
+          "parent": "p1-1",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-15",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 115 · Torre I",
+          "parent": "p1-1",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-16",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 116 · Torre I",
+          "parent": "p1-1",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-17",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 201 · Torre I",
+          "parent": "p1-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-18",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 202 · Torre I",
+          "parent": "p1-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-19",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 203 · Torre I",
+          "parent": "p1-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-20",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 204 · Torre I",
+          "parent": "p1-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-21",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 205 · Torre I",
+          "parent": "p1-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-22",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 206 · Torre I",
+          "parent": "p1-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-23",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 207 · Torre I",
+          "parent": "p1-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-24",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 208 · Torre I",
+          "parent": "p1-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-25",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 209 · Torre I",
+          "parent": "p1-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-26",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 210 · Torre I",
+          "parent": "p1-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-27",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 211 · Torre I",
+          "parent": "p1-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-28",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 212 · Torre I",
+          "parent": "p1-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-29",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 213 · Torre I",
+          "parent": "p1-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-30",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 214 · Torre I",
+          "parent": "p1-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-31",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 215 · Torre I",
+          "parent": "p1-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-32",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 216 · Torre I",
+          "parent": "p1-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-33",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 217 · Torre I",
+          "parent": "p1-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-34",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 301 · Torre I",
+          "parent": "p1-3",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-35",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 302 · Torre I",
+          "parent": "p1-3",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-36",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 303 · Torre I",
+          "parent": "p1-3",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-37",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 304 · Torre I",
+          "parent": "p1-3",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-38",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 305 · Torre I",
+          "parent": "p1-3",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-39",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 306 · Torre I",
+          "parent": "p1-3",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-40",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 307 · Torre I",
+          "parent": "p1-3",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-41",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 308 · Torre I",
+          "parent": "p1-3",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-42",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 309 · Torre I",
+          "parent": "p1-3",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-43",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 310 · Torre I",
+          "parent": "p1-3",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-44",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 311 · Torre I",
+          "parent": "p1-3",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-45",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 312 · Torre I",
+          "parent": "p1-3",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-46",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 313 · Torre I",
+          "parent": "p1-3",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-47",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 314 · Torre I",
+          "parent": "p1-3",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-48",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 315 · Torre I",
+          "parent": "p1-3",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-49",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 316 · Torre I",
+          "parent": "p1-3",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-50",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 401 · Torre I",
+          "parent": "p1-4",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-51",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 402 · Torre I",
+          "parent": "p1-4",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-52",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 403 · Torre I",
+          "parent": "p1-4",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-53",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 404 · Torre I",
+          "parent": "p1-4",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-54",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 405 · Torre I",
+          "parent": "p1-4",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-55",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 406 · Torre I",
+          "parent": "p1-4",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-56",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 407 · Torre I",
+          "parent": "p1-4",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-57",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 408 · Torre I",
+          "parent": "p1-4",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-58",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 409 · Torre I",
+          "parent": "p1-4",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-59",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 410 · Torre I",
+          "parent": "p1-4",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-60",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 411 · Torre I",
+          "parent": "p1-4",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-61",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 412 · Torre I",
+          "parent": "p1-4",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-62",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 413 · Torre I",
+          "parent": "p1-4",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-63",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 101 · Torre II",
+          "parent": "p2-1",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-64",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 201 · Torre II",
+          "parent": "p2-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-65",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 202 · Torre II",
+          "parent": "p2-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-66",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 203 · Torre II",
+          "parent": "p2-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-67",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 204 · Torre II",
+          "parent": "p2-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-68",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 205 · Torre II",
+          "parent": "p2-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-69",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 301 · Torre II",
+          "parent": "p2-3",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-70",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 302 · Torre II",
+          "parent": "p2-3",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-71",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 401 · Torre II",
+          "parent": "p2-4",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-72",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 402 · Torre II",
+          "parent": "p2-4",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-73",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 403 · Torre II",
+          "parent": "p2-4",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-74",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 404 · Torre II",
+          "parent": "p2-4",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-75",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 405 · Torre II",
+          "parent": "p2-4",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-76",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 501 · Torre II",
+          "parent": "p2-5",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-77",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 502 · Torre II",
+          "parent": "p2-5",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-78",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 503 · Torre II",
+          "parent": "p2-5",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-79",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 504 · Torre II",
+          "parent": "p2-5",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-80",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 505 · Torre II",
+          "parent": "p2-5",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-81",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 601 · Torre II",
+          "parent": "p2-6",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-82",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 602 · Torre II",
+          "parent": "p2-6",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-83",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 603 · Torre II",
+          "parent": "p2-6",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-84",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 604 · Torre II",
+          "parent": "p2-6",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-85",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 605 · Torre II",
+          "parent": "p2-6",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-86",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 606 · Torre II",
+          "parent": "p2-6",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-87",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 201 · Torre III",
+          "parent": "p3-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-88",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 202 · Torre III",
+          "parent": "p3-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-89",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 203 · Torre III",
+          "parent": "p3-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-90",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 204 · Torre III",
+          "parent": "p3-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-91",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 205 · Torre III",
+          "parent": "p3-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-92",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 206 · Torre III",
+          "parent": "p3-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-93",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 207 · Torre III",
+          "parent": "p3-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-94",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 208 · Torre III",
+          "parent": "p3-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-95",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 209 · Torre III",
+          "parent": "p3-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-96",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 210 · Torre III",
+          "parent": "p3-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-97",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 211 · Torre III",
+          "parent": "p3-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-98",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 212 · Torre III",
+          "parent": "p3-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-99",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 301 · Torre III",
+          "parent": "p3-3",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-100",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 302 · Torre III",
+          "parent": "p3-3",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-101",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 303 · Torre III",
+          "parent": "p3-3",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-102",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 304 · Torre III",
+          "parent": "p3-3",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-103",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 305 · Torre III",
+          "parent": "p3-3",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-104",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 306 · Torre III",
+          "parent": "p3-3",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-105",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 307 · Torre III",
+          "parent": "p3-3",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-106",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 308 · Torre III",
+          "parent": "p3-3",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-107",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 309 · Torre III",
+          "parent": "p3-3",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-108",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 401 · Torre III",
+          "parent": "p3-4",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-109",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 402 · Torre III",
+          "parent": "p3-4",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-110",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 403 · Torre III",
+          "parent": "p3-4",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-111",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 404 · Torre III",
+          "parent": "p3-4",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-112",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 405 · Torre III",
+          "parent": "p3-4",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-113",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 406 · Torre III",
+          "parent": "p3-4",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-114",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 407 · Torre III",
+          "parent": "p3-4",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-115",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 408 · Torre III",
+          "parent": "p3-4",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-116",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 409 · Torre III",
+          "parent": "p3-4",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-117",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 501 · Torre III",
+          "parent": "p3-5",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-118",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 502 · Torre III",
+          "parent": "p3-5",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-119",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 503 · Torre III",
+          "parent": "p3-5",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-120",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 504 · Torre III",
+          "parent": "p3-5",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-121",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 505 · Torre III",
+          "parent": "p3-5",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-122",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 506 · Torre III",
+          "parent": "p3-5",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-123",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 507 · Torre III",
+          "parent": "p3-5",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-124",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 508 · Torre III",
+          "parent": "p3-5",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-125",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 509 · Torre III",
+          "parent": "p3-5",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-126",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 601 · Torre III",
+          "parent": "p3-6",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-127",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 602 · Torre III",
+          "parent": "p3-6",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-128",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 603 · Torre III",
+          "parent": "p3-6",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-129",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 604 · Torre III",
+          "parent": "p3-6",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-130",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 605 · Torre III",
+          "parent": "p3-6",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-131",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 606 · Torre III",
+          "parent": "p3-6",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-132",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 607 · Torre III",
+          "parent": "p3-6",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-133",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 608 · Torre III",
+          "parent": "p3-6",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-134",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 609 · Torre III",
+          "parent": "p3-6",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-135",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 610 · Torre III",
+          "parent": "p3-6",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-136",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 201 · Torre IV",
+          "parent": "p4-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-137",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 202 · Torre IV",
+          "parent": "p4-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-138",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 203 · Torre IV",
+          "parent": "p4-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-139",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 204 · Torre IV",
+          "parent": "p4-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-140",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 205 · Torre IV",
+          "parent": "p4-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-141",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 206 · Torre IV",
+          "parent": "p4-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-142",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 207 · Torre IV",
+          "parent": "p4-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-143",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 208 · Torre IV",
+          "parent": "p4-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-144",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 209 · Torre IV",
+          "parent": "p4-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-145",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 210 · Torre IV",
+          "parent": "p4-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-146",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 211 · Torre IV",
+          "parent": "p4-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-147",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 212 · Torre IV",
+          "parent": "p4-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-148",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 213 · Torre IV",
+          "parent": "p4-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-149",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 214 · Torre IV",
+          "parent": "p4-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-150",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 215 · Torre IV",
+          "parent": "p4-2",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-151",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 301 · Torre IV",
+          "parent": "p4-3",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-152",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 302 · Torre IV",
+          "parent": "p4-3",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-153",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 303 · Torre IV",
+          "parent": "p4-3",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-154",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 304 · Torre IV",
+          "parent": "p4-3",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-155",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 305 · Torre IV",
+          "parent": "p4-3",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-156",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 306 · Torre IV",
+          "parent": "p4-3",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-157",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 307 · Torre IV",
+          "parent": "p4-3",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-158",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 308 · Torre IV",
+          "parent": "p4-3",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-159",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 309 · Torre IV",
+          "parent": "p4-3",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-demo-160",
+        "type": "ConsultingOffice",
+        "attributes": {
+          "name": "Consultorio 401 · Torre IV",
+          "parent": "p4-4",
+          "unit": "medico",
+          "layout": "consulting",
+          "representative": true,
+          "synthetic": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-6",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 6",
+          "parent": "habitacion-demo-1-3-1",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-7",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 7",
+          "parent": "habitacion-demo-1-3-1",
+          "representative": true
+        },
+        "state": {
+          "status": "ocupada"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-8",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 8",
+          "parent": "habitacion-demo-1-3-1",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-9",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 9",
+          "parent": "habitacion-demo-1-3-1",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-10",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 10",
+          "parent": "habitacion-demo-1-3-2",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-11",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 11",
+          "parent": "habitacion-demo-1-3-2",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-12",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 12",
+          "parent": "habitacion-demo-1-3-2",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-13",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 13",
+          "parent": "habitacion-demo-1-3-2",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-14",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 14",
+          "parent": "habitacion-demo-1-3-3",
+          "representative": true
+        },
+        "state": {
+          "status": "ocupada"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-15",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 15",
+          "parent": "habitacion-demo-1-3-3",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-16",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 16",
+          "parent": "habitacion-demo-1-3-3",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-17",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 17",
+          "parent": "habitacion-demo-1-3-3",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-18",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 18",
+          "parent": "habitacion-demo-1-3-4",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-19",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 19",
+          "parent": "habitacion-demo-1-3-4",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-20",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 20",
+          "parent": "habitacion-demo-1-3-4",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-21",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 21",
+          "parent": "habitacion-demo-1-3-4",
+          "representative": true
+        },
+        "state": {
+          "status": "ocupada"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-22",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 22",
+          "parent": "habitacion-demo-1-4-1",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-23",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 23",
+          "parent": "habitacion-demo-1-4-1",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-24",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 24",
+          "parent": "habitacion-demo-1-4-1",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-25",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 25",
+          "parent": "habitacion-demo-1-4-1",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-26",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 26",
+          "parent": "habitacion-demo-1-4-2",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-27",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 27",
+          "parent": "habitacion-demo-1-4-2",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-28",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 28",
+          "parent": "habitacion-demo-1-4-2",
+          "representative": true
+        },
+        "state": {
+          "status": "ocupada"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-29",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 29",
+          "parent": "habitacion-demo-1-4-2",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-30",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 30",
+          "parent": "habitacion-demo-1-4-3",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-31",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 31",
+          "parent": "habitacion-demo-1-4-3",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-32",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 32",
+          "parent": "habitacion-demo-1-4-3",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-33",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 33",
+          "parent": "habitacion-demo-1-4-3",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-34",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 34",
+          "parent": "habitacion-demo-3-4-1",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-35",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 35",
+          "parent": "habitacion-demo-3-4-1",
+          "representative": true
+        },
+        "state": {
+          "status": "ocupada"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-36",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 36",
+          "parent": "habitacion-demo-3-4-1",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-37",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 37",
+          "parent": "habitacion-demo-3-4-1",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-38",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 38",
+          "parent": "habitacion-demo-3-4-2",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-39",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 39",
+          "parent": "habitacion-demo-3-4-2",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-40",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 40",
+          "parent": "habitacion-demo-3-4-2",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-41",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 41",
+          "parent": "habitacion-demo-3-4-2",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-42",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 42",
+          "parent": "habitacion-demo-3-4-3",
+          "representative": true
+        },
+        "state": {
+          "status": "ocupada"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-43",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 43",
+          "parent": "habitacion-demo-3-4-3",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-44",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 44",
+          "parent": "habitacion-demo-3-4-3",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-45",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 45",
+          "parent": "habitacion-demo-3-4-3",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-46",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 46",
+          "parent": "habitacion-demo-3-4-4",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-47",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 47",
+          "parent": "habitacion-demo-3-4-4",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-48",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 48",
+          "parent": "habitacion-demo-3-4-4",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-49",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 49",
+          "parent": "habitacion-demo-3-4-4",
+          "representative": true
+        },
+        "state": {
+          "status": "ocupada"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-50",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 50",
+          "parent": "habitacion-demo-3-4-5",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-51",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 51",
+          "parent": "habitacion-demo-3-4-5",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-52",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 52",
+          "parent": "habitacion-demo-3-4-5",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-53",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 53",
+          "parent": "habitacion-demo-3-4-5",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-54",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 54",
+          "parent": "habitacion-demo-4-3-1",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-55",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 55",
+          "parent": "habitacion-demo-4-3-1",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-56",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 56",
+          "parent": "habitacion-demo-4-3-1",
+          "representative": true
+        },
+        "state": {
+          "status": "ocupada"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-57",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 57",
+          "parent": "habitacion-demo-4-3-1",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-58",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 58",
+          "parent": "habitacion-demo-4-3-2",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-59",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 59",
+          "parent": "habitacion-demo-4-3-2",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-60",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 60",
+          "parent": "habitacion-demo-4-3-2",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-61",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 61",
+          "parent": "habitacion-demo-4-3-2",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-62",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 62",
+          "parent": "habitacion-demo-4-3-3",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-63",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 63",
+          "parent": "habitacion-demo-4-3-3",
+          "representative": true
+        },
+        "state": {
+          "status": "ocupada"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-64",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 64",
+          "parent": "habitacion-demo-4-3-3",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-65",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 65",
+          "parent": "habitacion-demo-4-3-3",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-66",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 66",
+          "parent": "habitacion-demo-4-3-4",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-67",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 67",
+          "parent": "habitacion-demo-4-3-4",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-68",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 68",
+          "parent": "habitacion-demo-4-3-4",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-69",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 69",
+          "parent": "habitacion-demo-4-3-4",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-70",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 70",
+          "parent": "habitacion-demo-4-3-5",
+          "representative": true
+        },
+        "state": {
+          "status": "ocupada"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-71",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 71",
+          "parent": "habitacion-demo-4-3-5",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-72",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 72",
+          "parent": "habitacion-demo-4-3-5",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-73",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 73",
+          "parent": "habitacion-demo-4-3-5",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-74",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 74",
+          "parent": "habitacion-demo-4-3-6",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-75",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 75",
+          "parent": "habitacion-demo-4-3-6",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-76",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 76",
+          "parent": "habitacion-demo-4-3-6",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-77",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 77",
+          "parent": "habitacion-demo-4-3-6",
+          "representative": true
+        },
+        "state": {
+          "status": "ocupada"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-78",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 78",
+          "parent": "habitacion-demo-4-3-7",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-79",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 79",
+          "parent": "habitacion-demo-4-3-7",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-80",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 80",
+          "parent": "habitacion-demo-4-3-7",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-81",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 81",
+          "parent": "habitacion-demo-4-3-7",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-82",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 82",
+          "parent": "habitacion-demo-4-4-1",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-83",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 83",
+          "parent": "habitacion-demo-4-4-1",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-84",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 84",
+          "parent": "habitacion-demo-4-4-1",
+          "representative": true
+        },
+        "state": {
+          "status": "ocupada"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-85",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 85",
+          "parent": "habitacion-demo-4-4-1",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-86",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 86",
+          "parent": "habitacion-demo-4-4-2",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-87",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 87",
+          "parent": "habitacion-demo-4-4-2",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-88",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 88",
+          "parent": "habitacion-demo-4-4-2",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-89",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 89",
+          "parent": "habitacion-demo-4-4-2",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-90",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 90",
+          "parent": "habitacion-demo-4-4-3",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-91",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 91",
+          "parent": "habitacion-demo-4-4-3",
+          "representative": true
+        },
+        "state": {
+          "status": "ocupada"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-92",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 92",
+          "parent": "habitacion-demo-4-4-3",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-93",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 93",
+          "parent": "habitacion-demo-4-4-3",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-94",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 94",
+          "parent": "habitacion-demo-4-4-4",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-95",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 95",
+          "parent": "habitacion-demo-4-4-4",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-96",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 96",
+          "parent": "habitacion-demo-4-4-4",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-97",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 97",
+          "parent": "habitacion-demo-4-4-4",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-98",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 98",
+          "parent": "habitacion-demo-4-4-5",
+          "representative": true
+        },
+        "state": {
+          "status": "ocupada"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-99",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 99",
+          "parent": "habitacion-demo-4-4-5",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-100",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 100",
+          "parent": "habitacion-demo-4-4-5",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-101",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 101",
+          "parent": "habitacion-demo-4-4-5",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-102",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 102",
+          "parent": "habitacion-demo-4-4-6",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-103",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 103",
+          "parent": "habitacion-demo-4-4-6",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-104",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 104",
+          "parent": "habitacion-demo-4-4-6",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-105",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 105",
+          "parent": "habitacion-demo-4-4-6",
+          "representative": true
+        },
+        "state": {
+          "status": "ocupada"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-106",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 106",
+          "parent": "habitacion-demo-4-6-1",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-107",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 107",
+          "parent": "habitacion-demo-4-6-1",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-108",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 108",
+          "parent": "habitacion-demo-4-6-1",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-109",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 109",
+          "parent": "habitacion-demo-4-6-1",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-110",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 110",
+          "parent": "habitacion-demo-4-6-2",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-111",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 111",
+          "parent": "habitacion-demo-4-6-2",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-112",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 112",
+          "parent": "habitacion-demo-4-6-2",
+          "representative": true
+        },
+        "state": {
+          "status": "ocupada"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-113",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 113",
+          "parent": "habitacion-demo-4-6-2",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-114",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 114",
+          "parent": "habitacion-demo-4-6-3",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-115",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 115",
+          "parent": "habitacion-demo-4-6-3",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-116",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 116",
+          "parent": "habitacion-demo-4-6-3",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-117",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 117",
+          "parent": "habitacion-demo-4-6-3",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-118",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 118",
+          "parent": "habitacion-demo-4-6-4",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-119",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 119",
+          "parent": "habitacion-demo-4-6-4",
+          "representative": true
+        },
+        "state": {
+          "status": "ocupada"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-120",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 120",
+          "parent": "habitacion-demo-4-6-4",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-121",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 121",
+          "parent": "habitacion-demo-4-6-4",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-122",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 122",
+          "parent": "habitacion-demo-4-6-5",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-123",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 123",
+          "parent": "habitacion-demo-4-6-5",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-124",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 124",
+          "parent": "habitacion-demo-4-6-5",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-125",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 125",
+          "parent": "habitacion-demo-4-6-5",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-126",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 126",
+          "parent": "habitacion-demo-4-6-6",
+          "representative": true
+        },
+        "state": {
+          "status": "ocupada"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-127",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 127",
+          "parent": "habitacion-demo-4-6-6",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "cama-demo-128",
+        "type": "Bed",
+        "attributes": {
+          "name": "Cama de simulación 128",
+          "parent": "habitacion-demo-4-6-6",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "qx-demo-3",
+        "type": "OperatingRoom",
+        "attributes": {
+          "name": "Quirófano 03",
+          "parent": "bloque-quirurgico-t4",
+          "compatibility": "procedimiento menor",
+          "window": "12:00–13:30",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "qx-demo-4",
+        "type": "OperatingRoom",
+        "attributes": {
+          "name": "Quirófano 04",
+          "parent": "bloque-quirurgico-t4",
+          "compatibility": "procedimiento menor",
+          "window": "12:00–13:30",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "qx-demo-5",
+        "type": "OperatingRoom",
+        "attributes": {
+          "name": "Quirófano 05",
+          "parent": "bloque-quirurgico-t4",
+          "compatibility": "procedimiento menor",
+          "window": "12:00–13:30",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "qx-demo-6",
+        "type": "OperatingRoom",
+        "attributes": {
+          "name": "Quirófano 06",
+          "parent": "bloque-quirurgico-t4",
+          "compatibility": "procedimiento menor",
+          "window": "12:00–13:30",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "qx-demo-7",
+        "type": "OperatingRoom",
+        "attributes": {
+          "name": "Quirófano 07",
+          "parent": "bloque-quirurgico-t4",
+          "compatibility": "procedimiento menor",
+          "window": "12:00–13:30",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "qx-demo-8",
+        "type": "OperatingRoom",
+        "attributes": {
+          "name": "Quirófano 08",
+          "parent": "bloque-quirurgico-t4",
+          "compatibility": "procedimiento menor",
+          "window": "12:00–13:30",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "ascensor-t3-1",
+        "type": "Elevator",
+        "attributes": {
+          "name": "Ascensor 1 · Torre III",
+          "parent": "p3-0",
+          "unit": "mantenimiento",
+          "representative": true
+        },
+        "state": {
+          "status": "operativo"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "ascensor-t3-2",
+        "type": "Elevator",
+        "attributes": {
+          "name": "Ascensor 2 · Torre III",
+          "parent": "p3-0",
+          "unit": "mantenimiento",
+          "representative": true
+        },
+        "state": {
+          "status": "operativo"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "ascensor-t4-1",
+        "type": "Elevator",
+        "attributes": {
+          "name": "Ascensor 1 · Torre IV",
+          "parent": "p4-0",
+          "unit": "mantenimiento",
+          "representative": true
+        },
+        "state": {
+          "status": "operativo"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "ascensor-t4-2",
+        "type": "Elevator",
+        "attributes": {
+          "name": "Ascensor 2 · Torre IV",
+          "parent": "p4-0",
+          "unit": "mantenimiento",
+          "representative": true
+        },
+        "state": {
+          "status": "operativo"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "camara-ascensores",
+        "type": "Camera",
+        "attributes": {
+          "name": "Cámara de vestíbulo de ascensores",
+          "parent": "vestibulo-ascensores-t3",
+          "capture": "ascensores",
+          "baseline": 1,
+          "pose": {
+            "position": [
+              1,
+              2.55,
+              1.4
+            ],
+            "yaw": 52,
+            "pitch": -26,
+            "fov": 74,
+            "range": 9
+          }
+        },
+        "state": {
+          "status": "activa"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "camara-estacionamiento",
+        "type": "Camera",
+        "attributes": {
+          "name": "Cámara de estacionamiento S1",
+          "parent": "parqueo-b1",
+          "capture": "estacionamiento",
+          "baseline": 0,
+          "pose": {
+            "position": [
+              1.2,
+              2.4,
+              2
+            ],
+            "yaw": -20,
+            "pitch": -25,
+            "fov": 86,
+            "range": 13
+          }
+        },
+        "state": {
+          "status": "activa"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "camara-acceso",
+        "type": "Camera",
+        "attributes": {
+          "name": "Cámara de acceso público",
+          "parent": "admisiones-pb",
+          "capture": "acceso",
+          "baseline": 0,
+          "pose": {
+            "position": [
+              1.3,
+              2.52,
+              0.9
+            ],
+            "yaw": 25,
+            "pitch": -24,
+            "fov": 81,
+            "range": 11
+          }
+        },
+        "state": {
+          "status": "activa"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "camara-enfermeria",
+        "type": "Camera",
+        "attributes": {
+          "name": "Cámara de circulación de enfermería",
+          "parent": "estacion-enfermeria-t4",
+          "capture": "enfermeria",
+          "baseline": 0,
+          "pose": {
+            "position": [
+              1,
+              2.51,
+              1
+            ],
+            "yaw": 33,
+            "pitch": -26,
+            "fov": 72,
+            "range": 9
+          }
+        },
+        "state": {
+          "status": "activa"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "camilla-triaje",
+        "type": "Equipment",
+        "attributes": {
+          "name": "Camilla de triaje",
+          "parent": "emergencias-pb",
+          "department": "enfermeria",
+          "representative": true
+        },
+        "state": {
+          "status": "operativo"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "analizador-lab",
+        "type": "Equipment",
+        "attributes": {
+          "name": "Analizador de muestras",
+          "parent": "laboratorio-t3",
+          "department": "laboratorio",
+          "representative": true
+        },
+        "state": {
+          "status": "operativo"
         }
       },
       {
@@ -1705,7 +6769,357 @@
       "auditorio",
       "Auditorio y terraza ajardinada",
       "direccion"
+    ],
+    [
+      1,
+      0,
+      "admisiones-pb",
+      "Admisiones y registro",
+      "admisiones"
+    ],
+    [
+      1,
+      0,
+      "emergencias-pb",
+      "Triaje y emergencias",
+      "enfermeria"
+    ],
+    [
+      1,
+      2,
+      "estacion-enfermeria-t1",
+      "Estación de enfermería · Torre I",
+      "enfermeria"
+    ],
+    [
+      1,
+      4,
+      "recuperacion-t1",
+      "Recuperación posoperatoria",
+      "enfermeria"
+    ],
+    [
+      2,
+      0,
+      "vestibulo-t2",
+      "Vestíbulo de Torre II",
+      "recepcion"
+    ],
+    [
+      2,
+      0,
+      "farmacia-t2",
+      "Farmacia · Torre II",
+      "farmacia"
+    ],
+    [
+      3,
+      0,
+      "laboratorio-t3",
+      "Laboratorio clínico",
+      "laboratorio"
+    ],
+    [
+      3,
+      1,
+      "preanestesia-t3",
+      "Preanestesia y transferencia",
+      "anestesia"
+    ],
+    [
+      3,
+      1,
+      "preparacion-t3",
+      "Preparación de instrumental",
+      "esterilizacion"
+    ],
+    [
+      3,
+      1,
+      "apoyo-qx-t3",
+      "Almacén quirúrgico y trabajo limpio",
+      "logistica"
+    ],
+    [
+      3,
+      1,
+      "esterilizacion-t3",
+      "Central de esterilización",
+      "esterilizacion"
+    ],
+    [
+      3,
+      1,
+      "vestibulo-ascensores-t3",
+      "Vestíbulo de ascensores · Torre III",
+      "recepcion"
+    ],
+    [
+      4,
+      0,
+      "recepcion-t4",
+      "Recepción y cafetería",
+      "recepcion"
+    ],
+    [
+      4,
+      1,
+      "almacen-t4",
+      "Almacenamiento y logística",
+      "logistica"
+    ],
+    [
+      4,
+      3,
+      "estacion-enfermeria-t4",
+      "Estación de enfermería · Torre IV",
+      "enfermeria"
+    ],
+    [
+      4,
+      5,
+      "bloque-quirurgico-t4",
+      "Bloque quirúrgico · Torre IV",
+      "quirofano"
+    ],
+    [
+      4,
+      6,
+      "intermedios-t4",
+      "Vigilancia intermedia · Torre IV",
+      "enfermeria"
+    ],
+    [
+      4,
+      "azotea",
+      "cafeteria-panoramica",
+      "Cafetería panorámica",
+      "direccion"
+    ],
+    [
+      2,
+      -1,
+      "seguridad-t2",
+      "Centro de monitoreo",
+      "seguridad"
+    ],
+    [
+      1,
+      3,
+      "habitacion-demo-1-3-1",
+      "Habitación 301 · Torre I",
+      "enfermeria"
+    ],
+    [
+      1,
+      3,
+      "habitacion-demo-1-3-2",
+      "Habitación 302 · Torre I",
+      "enfermeria"
+    ],
+    [
+      1,
+      3,
+      "habitacion-demo-1-3-3",
+      "Habitación 303 · Torre I",
+      "enfermeria"
+    ],
+    [
+      1,
+      3,
+      "habitacion-demo-1-3-4",
+      "Habitación 304 · Torre I",
+      "enfermeria"
+    ],
+    [
+      1,
+      4,
+      "habitacion-demo-1-4-1",
+      "Habitación 401 · Torre I",
+      "enfermeria"
+    ],
+    [
+      1,
+      4,
+      "habitacion-demo-1-4-2",
+      "Habitación 402 · Torre I",
+      "enfermeria"
+    ],
+    [
+      1,
+      4,
+      "habitacion-demo-1-4-3",
+      "Habitación 403 · Torre I",
+      "enfermeria"
+    ],
+    [
+      3,
+      4,
+      "habitacion-demo-3-4-1",
+      "Habitación 401 · Torre III",
+      "enfermeria"
+    ],
+    [
+      3,
+      4,
+      "habitacion-demo-3-4-2",
+      "Habitación 402 · Torre III",
+      "enfermeria"
+    ],
+    [
+      3,
+      4,
+      "habitacion-demo-3-4-3",
+      "Habitación 403 · Torre III",
+      "enfermeria"
+    ],
+    [
+      3,
+      4,
+      "habitacion-demo-3-4-4",
+      "Habitación 404 · Torre III",
+      "enfermeria"
+    ],
+    [
+      3,
+      4,
+      "habitacion-demo-3-4-5",
+      "Habitación 405 · Torre III",
+      "enfermeria"
+    ],
+    [
+      4,
+      3,
+      "habitacion-demo-4-3-1",
+      "Habitación 301 · Torre IV",
+      "enfermeria"
+    ],
+    [
+      4,
+      3,
+      "habitacion-demo-4-3-2",
+      "Habitación 302 · Torre IV",
+      "enfermeria"
+    ],
+    [
+      4,
+      3,
+      "habitacion-demo-4-3-3",
+      "Habitación 303 · Torre IV",
+      "enfermeria"
+    ],
+    [
+      4,
+      3,
+      "habitacion-demo-4-3-4",
+      "Habitación 304 · Torre IV",
+      "enfermeria"
+    ],
+    [
+      4,
+      3,
+      "habitacion-demo-4-3-5",
+      "Habitación 305 · Torre IV",
+      "enfermeria"
+    ],
+    [
+      4,
+      3,
+      "habitacion-demo-4-3-6",
+      "Habitación 306 · Torre IV",
+      "enfermeria"
+    ],
+    [
+      4,
+      3,
+      "habitacion-demo-4-3-7",
+      "Habitación 307 · Torre IV",
+      "enfermeria"
+    ],
+    [
+      4,
+      4,
+      "habitacion-demo-4-4-1",
+      "Habitación 401 · Torre IV",
+      "enfermeria"
+    ],
+    [
+      4,
+      4,
+      "habitacion-demo-4-4-2",
+      "Habitación 402 · Torre IV",
+      "enfermeria"
+    ],
+    [
+      4,
+      4,
+      "habitacion-demo-4-4-3",
+      "Habitación 403 · Torre IV",
+      "enfermeria"
+    ],
+    [
+      4,
+      4,
+      "habitacion-demo-4-4-4",
+      "Habitación 404 · Torre IV",
+      "enfermeria"
+    ],
+    [
+      4,
+      4,
+      "habitacion-demo-4-4-5",
+      "Habitación 405 · Torre IV",
+      "enfermeria"
+    ],
+    [
+      4,
+      4,
+      "habitacion-demo-4-4-6",
+      "Habitación 406 · Torre IV",
+      "enfermeria"
+    ],
+    [
+      4,
+      6,
+      "habitacion-demo-4-6-1",
+      "Habitación 601 · Torre IV",
+      "enfermeria"
+    ],
+    [
+      4,
+      6,
+      "habitacion-demo-4-6-2",
+      "Habitación 602 · Torre IV",
+      "enfermeria"
+    ],
+    [
+      4,
+      6,
+      "habitacion-demo-4-6-3",
+      "Habitación 603 · Torre IV",
+      "enfermeria"
+    ],
+    [
+      4,
+      6,
+      "habitacion-demo-4-6-4",
+      "Habitación 604 · Torre IV",
+      "enfermeria"
+    ],
+    [
+      4,
+      6,
+      "habitacion-demo-4-6-5",
+      "Habitación 605 · Torre IV",
+      "enfermeria"
+    ],
+    [
+      4,
+      6,
+      "habitacion-demo-4-6-6",
+      "Habitación 606 · Torre IV",
+      "enfermeria"
     ]
   ],
-  "topologyRevision": 5
+  "topologyRevision": 6
 }

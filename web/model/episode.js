@@ -1,3 +1,5 @@
+import { detectionFor } from './spatial-observations.js';
+
 // Transitions for Ana's continuous episode. The institutional copy coordinates resources.
 const step = (role, kind, before, after, label, run, options) => ({role, kind, before, after, label, run, options});
 const episode = (role, before, after, label, run, options) => step(role,'Episode',before,after,label,run,options);
@@ -47,6 +49,8 @@ export const episodeRules = {
     item.attributes.compatibility===entity.attributes.compatibility && item.attributes.window===entity.attributes.window))),
   reservar_recursos_episodio: episode('quirofano','sala reservada','programado','Coordinar personal, instrumental y cama UCI',ctx=>{
     const {room}=ctx.entity.state;
+    const discharge=new Date(ctx.entity.attributes.date+'T12:00:00Z');
+    discharge.setUTCDate(discharge.getUTCDate()+3);
     const equipment=ctx.list('Equipment').find(item=>item.attributes.parent===room && requireState(item,'operativo'));
     const team=ctx.list('SurgicalTeam').find(item=>requireState(item,'disponible') &&
       item.attributes.window===ctx.entity.attributes.window);
@@ -60,7 +64,8 @@ export const episodeRules = {
     ctx.update(bed.key,{status:'reservada',episode:ctx.entity.key});
     ctx.update(ward.key,{status:'reservada',episode:ctx.entity.key});
     ctx.update(ctx.entity.key,{bed:bed.key,ward:ward.key,team:team.key,kit:kit.key,equipment:equipment.key,
-      code:crypto.randomUUID()}, {arrival:'06:30',documents:'Identificación y confirmación de ingreso'});
+      code:crypto.randomUUID()}, {arrival:'06:30',documents:'Identificación y confirmación de ingreso',
+        expectedDischarge:discharge.toISOString().slice(0,10),nursing:'enf-santos'});
     ctx.add('Reminder','Indicaciones preoperatorias','programado',{
       ...details(ctx),due:'2026-12-07T18:00:00-05:00',department:'paciente',trigger:'preoperatorio'
     });
@@ -311,7 +316,7 @@ export const episodeRules = {
         'Ya existe una intervención activa para esta cámara');
       const parent=ctx.entity.attributes.parent;
       const observation=ctx.add('Observation','Permanencia anónima en accesos restringidos','confirmada',{
-        source:ctx.entity.key,parent,count:1,flow:0,samples:[1,1,1],threshold:10,dwellMinutes:12,observedAt:stamp(ctx)
+        source:ctx.entity.key,parent,count:1,flow:0,samples:[1,1,1],threshold:10,dwellMinutes:12,observedAt:stamp(ctx),tracks:detectionFor(ctx.entity,true)
       });
       ctx.add('AccessIncident','Verificación presencial de acceso','abierto',{
         source:ctx.entity.key,parent,subject:observation.key,protocol:'Acceso a corredor asistencial'

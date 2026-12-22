@@ -4,16 +4,17 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-import { spatialAnchor, spatialStatus } from './ui/locations.js';
+import { spatialAnchor, spatialPath, spatialStatus } from './ui/locations.js';
 import { layers } from './layers.js';
 
-export function Twin({ world, selected, select, tower, floor, layer, overlays, separate, aerial }) {
+export function Twin({ world, selected, select, tower, floor, layer, overlays, separate, aerial, isometric, observation, observations=[] }) {
   const host = useRef(null);
   const runtime = useRef(null);
   const selection = useRef(select);
   selection.current = select;
   const [loaded, setLoaded] = useState(false);
   const [fault, setFault] = useState('');
+  const [interior,setInterior]=useState({key:'',status:''});
 
   useEffect(() => {
     let renderer;
@@ -31,11 +32,29 @@ export function Twin({ world, selected, select, tower, floor, layer, overlays, s
     container.appendChild(renderer.domElement);
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(42, 1, .1, 620);
-    camera.position.set(48, 66, 119);
+    camera.position.set(48,66,119);
+    const orthographic=new THREE.OrthographicCamera(-28,28,28,-28,.1,620);
+    orthographic.position.copy(camera.position);
+    let aspect=1;
+    let orthoHeight=28;
+    function updateOrthographic() {
+      const halfWidth=orthoHeight*Math.max(aspect,1);
+      const halfHeight=orthoHeight*Math.max(1,1/aspect);
+      orthographic.left=-halfWidth;
+      orthographic.right=halfWidth;
+      orthographic.top=halfHeight;
+      orthographic.bottom=-halfHeight;
+      orthographic.updateProjectionMatrix();
+    }
     scene.add(new THREE.HemisphereLight(0xe8f5ff, 0x7a846f, 2.15));
     const sun = new THREE.DirectionalLight(0xfff0d9, 2.7);
     sun.position.set(35, 55, 24);
     scene.add(sun);
+    sun.castShadow=true;
+    sun.shadow.mapSize.set(1024,1024);
+    Object.assign(sun.shadow.camera,{left:-28,right:28,top:28,bottom:-28,near:1,far:115});
+    sun.shadow.normalBias=.04;
+    renderer.shadowMap.type=THREE.PCFSoftShadowMap;
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.target.set(0, 5, 0);
     controls.maxPolarAngle = Math.PI / 2.08;
@@ -47,14 +66,16 @@ export function Twin({ world, selected, select, tower, floor, layer, overlays, s
       if (frame!==undefined) return;
       frame=requestAnimationFrame(()=>{
         frame=undefined;
-        renderer.render(scene,camera);
+        renderer.render(scene,controls.object);
       });
     };
     controls.addEventListener('change',render);
     const size = new ResizeObserver(() => {
       const { clientWidth: width, clientHeight: height } = container;
       renderer.setSize(width, height);
-      camera.aspect = width / Math.max(1, height);
+      aspect = width / Math.max(1, height);
+      camera.aspect=aspect;
+      updateOrthographic();
       camera.updateProjectionMatrix();
       render();
     });
@@ -80,7 +101,7 @@ export function Twin({ world, selected, select, tower, floor, layer, overlays, s
     function click(event) {
       if (!start || Math.hypot(event.clientX - start[0], event.clientY - start[1]) > 6) return;
       const box = container.getBoundingClientRect();
-      ray.setFromCamera({ x: (event.clientX-box.left)/box.width*2-1, y: 1-(event.clientY-box.top)/box.height*2 }, camera);
+      ray.setFromCamera({ x: (event.clientX-box.left)/box.width*2-1, y: 1-(event.clientY-box.top)/box.height*2 }, controls.object);
       for (const hit of ray.intersectObjects([markers, ...(asset ? [asset] : [])], true)) {
         let object = hit.object;
         let key;
@@ -103,7 +124,24 @@ export function Twin({ world, selected, select, tower, floor, layer, overlays, s
       asset = gltf.scene;
       scene.add(asset);
       asset.traverse(node => { if (node.userData.spatialId) { node.userData.originalHeight = node.position.y; ids.set(node.userData.spatialId, node); } });
-      runtime.current = { ids, markers, controls, camera, dispose, asset, render };
+      runtime.current = {ids,markers,controls,camera,asset,dispose,render,aspect:()=>aspect,
+        shadows(enabled,level){
+          if (renderer.shadowMap.enabled!==enabled) renderer.shadowMap.enabled=enabled;
+          if (!enabled||!level) return;
+          level.getWorldPosition(sun.target.position);
+          sun.position.copy(sun.target.position).add(new THREE.Vector3(-26,45,18));
+          scene.add(sun.target);
+        },
+        project(isOrtho,height){
+          orthoHeight=height;
+          updateOrthographic();
+          const projected=isOrtho?orthographic:camera;
+          projected.position.copy(controls.object.position);
+          projected.zoom=1;
+          projected.updateProjectionMatrix();
+          controls.object=projected;
+          return projected;
+        }};
       setLoaded(true);
       render();
     }, undefined, () => { if (!dead) setFault('El modelo 3D no se pudo cargar.'); });
@@ -124,47 +162,101 @@ export function Twin({ world, selected, select, tower, floor, layer, overlays, s
     };
   }, []);
 
-  useEffect(() => {
-    if (!loaded || !runtime.current) return;
-    const { ids, controls, camera, asset, render } = runtime.current;
-    const target = ids.get(floor || tower);
-    const underground = Boolean(target?.userData.underground);
-    asset.traverse(node => {
-      if (node.userData.terrain) node.visible = !underground && !separate;
-      if (node.userData.exterior) node.visible = !floor;
+  useEffect(()=>{
+    if (!loaded||!floor||!runtime.current) return;
+    const {ids,dispose,render}=runtime.current;
+    let cancelled=false;
+    let attached=[];
+    setInterior({key:floor,status:'loading'});
+    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+      .loadAsync(import.meta.env.BASE_URL+'media/interiores/'+encodeURIComponent(floor)+'.glb')
+      .then(({scene})=>{
+        if (cancelled) { dispose(scene);return; }
+        scene.traverse(node=>{
+          if (node.isMesh&&node.userData.interiorFloor===floor&&ids.has(node.parent.userData.spatialId)) {
+            attached.push([node,ids.get(node.parent.userData.spatialId)]);
+          }
+        });
+        for (const [node,anchor] of attached) {node.castShadow=true;node.receiveShadow=true;anchor.add(node);}
+        setInterior({key:floor,status:'ready'});
+        render();
+      }).catch(()=>{
+        if (!cancelled) setInterior({key:floor,status:'missing'});
+      });
+    return ()=>{
+      cancelled=true;
+      for (const [node] of attached) {
+        node.removeFromParent();
+        dispose(node);
+      }
+      attached=[];
+      render();
+    };
+  },[loaded,floor]);
+
+  useEffect(()=>{
+    if (!loaded||!runtime.current) return;
+    const {ids,controls,asset,render,project,aspect}=runtime.current;
+    const level=ids.get(floor||tower);
+    const index=new Map(world.entities.map(item=>[item.key,item]));
+    const anchor=spatialAnchor(index,selected);
+    const leaf=anchor&&!['Campus','Tower','Floor','SiteFeature'].includes(anchor.type);
+    const target=floor&&leaf?ids.get(anchor.key)||level:level;
+    const underground=Boolean(level?.userData.underground);
+    const renderContext=runtime.current;
+    renderContext.shadows(Boolean(floor),level);
+    asset.traverse(node=>{
+      if (node.isMesh && !node.userData.exterior) node.receiveShadow=Boolean(floor);
+      if (node.userData.terrain) node.visible=!floor&&!underground&&!separate;
+      if (node.userData.exterior) node.visible=!floor&&!separate;
     });
-    for (const [key, object] of ids) {
-      const data = object.userData;
-      if (data.kind === 'SiteFeature') object.visible = !floor && !separate;
-      if (data.kind === 'Tower') object.visible = !tower || key === tower;
-      if (data.kind === 'Floor') {
-        object.visible = floor ? key === floor : !data.underground || separate;
-        object.position.y = data.originalHeight + (separate ? data.levelIndex * 2.6 : 0);
+    for (const [key,object] of ids) {
+      const data=object.userData;
+      if (data.kind==='SiteFeature') object.visible=!floor&&!separate;
+      if (data.kind==='Tower') object.visible=!tower||key===tower;
+      if (data.kind==='Floor') {
+        object.visible=floor&&!separate?key===floor:!data.underground||separate;
+        object.position.y=data.originalHeight+(separate?data.levelIndex*2.6:0);
       }
     }
-    controls.target.set(0,3,14);
-    const overviewDistance = Math.max(168, 150 / Math.max(camera.aspect, .65));
+    const overviewDistance=Math.max(168,150/Math.max(aspect(),.65));
+    const center=new THREE.Vector3(0,3,14);
+    const destination=new THREE.Vector3(-overviewDistance*.35,overviewDistance*.49,-overviewDistance*.89);
+    let spread=separate?61:floor?(leaf?11:21):46;
+    if (!target) spread=85;
+    const camera=project(Boolean(isometric||aerial),spread*.67);
     if (target) {
-      target.getWorldPosition(controls.target);
-      const spread = separate ? 61 : target.userData.kind === 'Tower' ? 42 : 25;
-      camera.position.copy(controls.target).add(aerial
-        ? new THREE.Vector3(0,spread*1.52,.5)
-        : new THREE.Vector3(-spread*.66,spread*.94,tower === 'torre2' ? spread : -spread));
+      target.getWorldPosition(center);
+      destination.copy(center).add(aerial?new THREE.Vector3(0,spread*1.55,.55):
+        new THREE.Vector3(-spread*.66,spread*1.04,tower==='torre2'?spread:-spread));
     } else if (aerial) {
-      controls.target.set(0,0,8);
-      camera.position.set(0,Math.max(268,overviewDistance+65),8.5);
-    } else {
-      camera.position.set(-overviewDistance*.35,overviewDistance*.49,-overviewDistance*.89);
+      center.set(0,0,8);
+      destination.set(0,Math.max(268,overviewDistance+65),8.5);
     }
-    controls.update();
-    render();
-  }, [loaded, tower, floor, separate, aerial]);
+    const startPosition=camera.position.clone();
+    const startTarget=controls.target.clone();
+    const motion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const start=performance.now();
+    let frame;
+    const move=now=>{
+      const fraction=motion?1:Math.min(1,(now-start)/285);
+      const ease=1-(1-fraction)**3;
+      camera.position.lerpVectors(startPosition,destination,ease);
+      controls.target.lerpVectors(startTarget,center,ease);
+      controls.update();
+      render();
+      if (fraction<1) frame=requestAnimationFrame(move);
+    };
+    frame=requestAnimationFrame(move);
+    return ()=>cancelAnimationFrame(frame);
+  },[loaded,tower,floor,selected,separate,aerial,isometric]);
 
   useEffect(() => {
     if (!loaded || !runtime.current) return;
     const { ids, markers, dispose, render } = runtime.current;
     for (const marker of [...markers.children]) { markers.remove(marker); dispose(marker); }
-    if (aerial && !floor) {
+    const byId=new Map(world.entities.map(item=>[item.key,item]));
+    if (!floor&&!tower) {
       for (const entity of world.entities.filter(item => item.type === 'Tower')) {
         const node = ids.get(entity.key);
         if (!node?.visible) continue;
@@ -181,18 +273,22 @@ export function Twin({ world, selected, select, tower, floor, layer, overlays, s
         context.font = '700 26px system-ui';
         context.textAlign = 'center';
         context.textBaseline = 'middle';
-        context.fillText(entity.attributes.name, 90, 27);
+        const beds=['direccion','admisiones'].includes(world.role)?world.entities.filter(item=>item.type==='Bed' &&
+          spatialPath(byId,item.key).some(location=>location.key===entity.key)):[];
+        const name=entity.attributes.name;
+        const occupied=beds.filter(item=>['ocupada','atendida'].includes(item.state.status)).length;
+        context.fillText(beds.length?name+' · '+Math.round(occupied/beds.length*100)+'%':name,90,27);
+
         const badge = new THREE.Sprite(new THREE.SpriteMaterial({
           map: new THREE.CanvasTexture(canvas), transparent: true, depthTest: false, toneMapped: false
         }));
         node.getWorldPosition(badge.position);
-        badge.position.y += separate ? 41 : 31;
+        badge.position.y += separate ? 41 : (entity.attributes.levels??5)*3.55+3;
         badge.scale.set(12.6, 3.78, 1);
         badge.userData.spatialId = entity.key;
         markers.add(badge);
       }
     }
-    const byId=new Map(world.entities.map(item=>[item.key,item]));
     const represented=new Set();
     const activeLayers=new Set([layer,...overlays]);
     const markedTypes=new Set([...activeLayers].flatMap(name=>layers[name]??[]));
@@ -209,10 +305,15 @@ export function Twin({ world, selected, select, tower, floor, layer, overlays, s
       const signature=anchor.key+tone;
       if (entity.key!==selected && represented.has(signature)) continue;
       represented.add(signature);
-      const marker = new THREE.Mesh(new THREE.SphereGeometry(selected === entity.key ? .5 : .25, 10, 8),
-        new THREE.MeshBasicMaterial({ color: ({attention:'#dc6547',occupied:'#396ce0',reserved:'#bb7c12',active:'#00a688'})[tone], depthTest: false }));
+      const highlight=selected===entity.key;
+      const onFloor=Boolean(floor)&&!['Camera','Sensor'].includes(entity.type);
+      const marker=new THREE.Mesh(onFloor?new THREE.RingGeometry(highlight?.32:.13,highlight?.44:.22,18):
+        new THREE.SphereGeometry(highlight?.36:.18,10,8),
+        new THREE.MeshBasicMaterial({color:({attention:'#d34739',occupied:'#2b61cf',reserved:'#b17616',active:'#008d78'})[tone],
+          side:THREE.DoubleSide,depthTest:onFloor}));
       obj.getWorldPosition(marker.position);
-      marker.position.y += 1.12;
+      marker.position.y += onFloor?(entity.type==='Bed'?.9:.2):.2;
+      if (onFloor) marker.rotation.x=-Math.PI/2;
       marker.userData.spatialId = entity.key;
       markers.add(marker);
       if (['Camera','Sensor'].includes(entity.type) && activeLayers.has('Cámaras y sensores')) {
@@ -230,7 +331,7 @@ export function Twin({ world, selected, select, tower, floor, layer, overlays, s
         coverage.userData.spatialId = entity.key;
         markers.add(coverage);
       }
-      if (entity.type === 'Observation' && activeLayers.has('Seguridad')) {
+      if (entity.type === 'Observation' && (activeLayers.has('Seguridad')||activeLayers.has('Presencia y circulación'))) {
         const risk = entity.attributes.count > entity.attributes.threshold;
         const heat = new THREE.Mesh(new THREE.CircleGeometry(2.3,24),new THREE.MeshBasicMaterial({
           color:risk ? 0xff643a : 0x0fb6a0,transparent:true,opacity:.24,depthWrite:false,side:THREE.DoubleSide
@@ -242,9 +343,23 @@ export function Twin({ world, selected, select, tower, floor, layer, overlays, s
         markers.add(heat);
       }
     }
+    for (const item of observations) {
+      const room=ids.get(item.location);
+      if (!room) continue;
+      let node=room;
+      let visible=true;
+      while(node) { visible&&=node.visible;node=node.parent; }
+      if (!visible) continue;
+      const [x,z]=item.position;
+      const marker=new THREE.Mesh(new THREE.CylinderGeometry(.27,.27,.16,16),
+        new THREE.MeshBasicMaterial({color:item.key===observation?'#edaa2f':'#544abc',depthTest:false}));
+      marker.position.copy(room.localToWorld(new THREE.Vector3(x,.26,z)));
+      marker.userData.spatialId=item.key;
+      markers.add(marker);
+    }
     render();
-  }, [loaded, selected, world, layer, overlays, tower, floor, separate, aerial]);
+  }, [loaded, selected, world, layer, overlays, tower, floor, separate, aerial, observation, observations]);
 
-  return <div className="canvas-wrap"><div className="canvas" ref={host} aria-label="Gemelo digital de las cuatro torres" />
+  return <div className="canvas-wrap"><div className="canvas" ref={host} aria-label="Gemelo digital de las cuatro torres" data-floor-detail={interior.key===floor?interior.status:undefined}/>
     {fault && <p className="canvas-message">{fault}</p>}{!fault && !loaded && <p className="canvas-message">Cargando gemelo digital…</p>}</div>;
 }

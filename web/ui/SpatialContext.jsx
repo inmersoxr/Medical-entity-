@@ -1,0 +1,64 @@
+import React from 'react';
+import {ChevronRight,ClipboardList,MapPin} from 'lucide-react';
+
+const spaces={
+  ward:['Camas y estancias',['Bed','Admission','Episode','Patient'],'Acondicionamiento',['CleaningTask','Inspection']],
+  nursing:['Pacientes y camas',['Admission','Episode','Patient','Bed'],'Tareas e indicaciones',['CareTask','NursingTask','CareRecord','CareOrder']],
+  icu:['Cuidados y camas',['Bed','Episode','Patient'],'Controles',['CareTask','CareRecord','CareOrder']],
+  consulting:['Profesionales y horarios',['ProfessionalReference','Slot','Appointment'],'Actividad de consulta',['ConsultingOffice']],
+  theatre:['Agenda y preparación',['OperatingRoom','SurgerySchedule','SurgeryRequest','Episode','SurgicalTeam','CareTask','SterileKit'],'Recursos y acondicionamiento',['Equipment','CleaningTask','Inspection']],
+  imaging:['Equipos y estudios',['Equipment','DiagnosticOrder','DiagnosticResult'],'Disponibilidad y mantenimiento',['WorkOrder','Inspection']],
+  equipment:['Equipo y mantenimiento',['Equipment','WorkOrder','Inspection'],'Estudios asociados',['DiagnosticOrder','DiagnosticResult']],
+  general:['Espacios y recursos',['Room','Bed','OperatingRoom','ConsultingOffice','Elevator','Equipment','Camera','Sensor'],
+    'Actividad y tareas',['Episode','Admission','Appointment','SurgerySchedule','CleaningTask','CareTask','WorkOrder','AccessIncident']]
+};
+
+const labels={
+  'ocupada':'Ocupada','por limpiar':'Pendiente de limpieza','sucia':'Pendiente de limpieza',
+  'en limpieza':'En limpieza','por inspeccionar':'Pendiente de inspección','inspección':'Pendiente de inspección',
+  'fuera de servicio':'Fuera de servicio','reservada':'Reservada','disponible':'Disponible'
+};
+const dateTime=value=>value&&value.slice(0,16).replace('T',' ');
+
+export function SpatialContext({item,related,path,world,open}) {
+  const variant=item.type==='OperatingRoom'?'theatre':item.type==='Equipment'?'equipment':
+    item.type==='ConsultingOffice'?'consulting':item.type==='Bed'?'ward':item.attributes.layout;
+  const [first,firstTypes,second,secondTypes]=spaces[variant]||spaces.general;
+  const clinicians=['medico','enfermeria','intensivos','anestesia','admisiones'].includes(world.role);
+  const caseRecord=clinicians ? related.find(record=>['Episode','Admission'].includes(record.type) &&
+    ['activa','ingresado','vigilancia UCI','hospitalizada','habitación confirmada'].includes(record.state.status)) : undefined;
+  const patient=caseRecord&&world.entities.find(record=>record.type==='Patient'&&record.key===caseRecord.attributes.patient);
+  const byType=(types)=>related.filter(record=>types.includes(record.type))
+    .sort((a,b)=>Number(Boolean(b.actions?.length))-Number(Boolean(a.actions?.length)));
+  const current=item.state;
+  return <div className="space-dashboard">
+    {path.length>0&&<p className="location-path"><MapPin size={15}/>{path.map(record=>record.attributes.name).join(' · ')}</p>}
+    {current.capacity!==undefined&&<dl className="space-metrics">
+      <div><dt>Disponibles</dt><dd>{current.availableBeds}</dd></div>
+      <div><dt>Ocupadas</dt><dd>{current.occupiedBeds}</dd></div>
+      <div><dt>Reservadas</dt><dd>{current.reservedBeds}</dd></div>
+    </dl>}
+    {caseRecord&&<div className="space-case">
+      <button className="record-link" onClick={()=>open(patient?.key||caseRecord.key)}>{patient?.attributes.name||
+        caseRecord.attributes.patientName||caseRecord.attributes.name}<ChevronRight size={16}/></button>
+      {caseRecord.state.arrivedAt&&<p>Ingreso el {dateTime(caseRecord.state.arrivedAt)}</p>}
+      {caseRecord.attributes.doctor&&<p>Profesional tratante · {caseRecord.attributes.doctor==='vega'?'Dra. Elena Vega':caseRecord.attributes.doctor}</p>}
+      {caseRecord.attributes.nursing&&<p>Enfermería · {world.entities.find(record=>record.key===caseRecord.attributes.nursing)?.attributes.name??'Estación de enfermería'}</p>}
+      {caseRecord.attributes.expectedDischarge&&<p>Alta estimada · {caseRecord.attributes.expectedDischarge}</p>}
+      {caseRecord.attributes.instructions&&<p>{caseRecord.attributes.instructions}</p>}
+    </div>}
+    {[[first,byType(firstTypes)],[second,byType(secondTypes)]].filter(([,entries])=>entries.length).map(([title,entries])=>
+      <details open className="related-space" key={title}>
+        <summary>{title} <small>{entries.length}</small></summary>
+        {entries.slice(0,7).map(record=><button key={record.key} className="relation" onClick={()=>open(record.key)}>
+          <span>{record.attributes.name}{record.attributes.time&&<small>{record.attributes.time}</small>}</span>
+          {(record.state.status||record.actions?.length>0)&&<small>{labels[record.state.status]||record.state.status||'Acción disponible'}</small>}
+          <ChevronRight size={14}/>
+        </button>)}
+        {entries.length>7&&<details><summary>Ver otros {entries.length-7}</summary>{entries.slice(7).map(record=>
+          <button className="relation" key={record.key} onClick={()=>open(record.key)}>{record.attributes.name}<ChevronRight size={14}/></button>)}
+        </details>}
+      </details>)}
+    {!related.length&&<p className="empty"><ClipboardList size={16}/> Sin actividad relacionada para este perfil.</p>}
+  </div>;
+}

@@ -4,7 +4,7 @@ import { profiles,views } from '../web/model/profiles.js';
 import { moment } from '../web/model/scenes.js';
 
 const url=process.env.SANTA_ANA_URL || 'http://127.0.0.1:4173/';
-const browser=await chromium.launch({executablePath:process.env.CHROMIUM || '/usr/bin/chromium',args:['--no-sandbox']});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM || '/usr/bin/chromium',args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const sharedEndpoint=process.env.DEMO_API;
 const testViewport={width:1400,height:950};
 const context=await browser.newContext({viewport:testViewport});
@@ -57,6 +57,13 @@ async function connectActor(actor) {
 const button=(name,root=page)=>root.getByRole('button',{name,exact:true});
 const status=name=>page.getByRole('status').filter({hasText:'Operación confirmada · '+name});
 const detail=()=>page.getByRole('dialog',{name:'Detalle'});
+async function spatialDetail(name,location,buttonName='Ubicar en el gemelo') {
+  await button(name).first().click();
+  await detail().getByRole('button',{name:buttonName,exact:true}).click();
+  await page.locator('.canvas[data-floor-detail="ready"]').waitFor({timeout:30000});
+  assert.match(await detail().locator('.location-path').innerText(),new RegExp(location));
+  await button('Cerrar ficha').click();
+}
 async function app(actor,section) {
   if (sharedEndpoint) page=await connectActor(actor);
   else {
@@ -108,6 +115,7 @@ try {
   await button('Mis citas',page.getByRole('navigation')).click();
   await run('Simular pago');
   const appointmentCode=await code(visit);
+  await spatialDetail(visit,'Torre I.*Piso 3','Ver consultorio digital');
 
   await chapter(1);
   await app('recepcion');
@@ -164,6 +172,7 @@ try {
   await run('Trasladar a Ana al quirófano');
   await app('quirofano');
   await run('Confirmar equipo presente e iniciar intervención');
+  await spatialDetail(episode,'Torre III.*Piso 1');
   await app('anestesia');
   await run('Registrar observación intraoperatoria simulada');
   await app('vega');
@@ -179,6 +188,7 @@ try {
   await app('intensivos');
   await run('Recibir a Ana en UCI');
   await run('Registrar control de signos simulados · Control inicial');
+  await spatialDetail(episode,'Cuidados intensivos');
   await app('vega');
   await run('Firmar orden de cuidado y farmacia');
   await app('farmacia');
@@ -201,6 +211,12 @@ try {
   await app('seguridad','Centro espacial');
   await page.getByLabel('Fuente espacial',{exact:true}).selectOption('camaraqx');
   await run('Simular permanencia en acceso restringido',{root:page.locator('.spatial-panel')});
+  const detection=page.getByRole('button',{name:'P-01 · 12 min de permanencia',exact:true});
+  await detection.click();
+  assert.equal(await detection.getAttribute('aria-pressed'),'true');
+  await page.locator('.canvas[data-floor-detail="ready"]').waitFor({timeout:30000});
+  await page.getByRole('button',{name:/P-01.*Cámara de pasillo quirúrgico/}).click();
+  assert.equal(await detection.getAttribute('aria-pressed'),'true');
   await button('Incidencias e intervenciones',page.getByRole('navigation')).click();
   await run('Asignar agente de seguridad · Lucía Silva · agente demo');
   await run('Verificar visita presencialmente',{label:'Código de visita',value:familyVisit});

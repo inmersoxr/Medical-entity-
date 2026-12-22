@@ -2,7 +2,7 @@ import catalog from './catalog.json' with { type: 'json' };
 import { profiles, spatialTypes, views } from './profiles.js';
 import { rules, createActions, changeStock } from './commands.js';
 import { census, physicianProfiles, seedUniverse } from './universe.js';
-import { moment, scenes } from './scenes.js';
+import { locationsForScenes,moment,scenes } from './scenes.js';
 
 export const clinic = 'santaana';
 export const schemaVersion = 1;
@@ -31,13 +31,27 @@ function store(world, key, entity) {
     if (target) world.relations.push({ source: key, target, type });
   }
 }
-function roomState(world, roomKey) {
-  const beds = Object.values(world.entities).filter(entity => entity.type === 'Bed' && entity.attributes.parent === roomKey);
-  const availableBeds = beds.filter(bed => bed.state.status === 'disponible').length;
-  const reservedBeds = beds.filter(bed => bed.state.status==='reservada').length;
-  const occupiedBeds = beds.filter(bed => ['ocupada','atendida'].includes(bed.state.status)).length;
-  return { status:availableBeds ? 'disponible' : occupiedBeds ? 'ocupada' : reservedBeds ? 'reservada' : 'en preparación',
-    capacity:beds.length, availableBeds, occupiedBeds, reservedBeds };
+function roomState(world,roomKey) {
+  const entities=Object.values(world.entities);
+  const beds=entities.filter(entity=>entity.type==='Bed'&&entity.attributes.parent===roomKey);
+  const availableBeds=beds.filter(bed=>bed.state.status==='disponible').length;
+  const reservedBeds=beds.filter(bed=>bed.state.status==='reservada').length;
+  const occupiedBeds=beds.filter(bed=>['ocupada','atendida'].includes(bed.state.status)).length;
+  const bedIds=new Set(beds.map(bed=>bed.key));
+  const cleaning=entities.some(item=>item.type==='CleaningTask'&&bedIds.has(item.attributes.subject)&&item.state.status==='en limpieza');
+  const phases=[
+    [occupiedBeds>0,'ocupada'],[reservedBeds>0,'reservada'],[cleaning,'en limpieza'],
+    [beds.some(bed=>bed.state.status==='sucia'),'por limpiar'],[beds.some(bed=>bed.state.status==='inspección'),'por inspeccionar'],
+    [availableBeds>0,'disponible']
+  ];
+  return {status:phases.find(([present])=>present)?.[1]??'fuera de servicio',capacity:beds.length,availableBeds,occupiedBeds,reservedBeds};
+}
+function updateRoomCapacity(world) {
+  for (const key of new Set(Object.values(world.entities)
+    .filter(entity=>entity.type==='Bed').map(entity=>entity.attributes.parent))) {
+    const room=world.entities[key];
+    store(world,key,{...room,state:roomState(world,key)});
+  }
 }
 function seedSecurityAgent(world) {
   if (world.entities['seg-silva']) return;
@@ -88,11 +102,7 @@ export function fresh() {
     const item=worlds[clinic].entities[key];
     store(worlds[clinic],key,{...item,attributes:{...item.attributes,parent:'consulta-304',...(key==='prof-vega'?{specialty:'Cirugía general'}:{})}});
   }
-  for (const key of new Set(Object.values(worlds[clinic].entities)
-    .filter(entity => entity.type === 'Bed').map(entity => entity.attributes.parent))) {
-    const room = worlds[clinic].entities[key];
-    store(worlds[clinic],key,{ ...room,state:roomState(worlds[clinic],key) });
-  }
+  updateRoomCapacity(worlds[clinic]);
   for (const doctor of ['vega', 'mora']) {
     store(worlds[doctor], 'grant-centro', record('grant-centro','WorldGrant','Centro Médico del Austro · ficticio','activo',
       { peer: 'centro', scope: 'Disponibilidad profesional' }));
@@ -120,7 +130,7 @@ export function upgradeTopology(snapshot) {
     if (!spatialTypes.includes(item.type)) continue;
     const existing = world.entities[item.key];
     store(world, item.key, {
-      ...item, attributes: { ...existing?.attributes, ...item.attributes },
+      ...item, attributes: { ...existing?.attributes, ...item.attributes, ...(existing?.attributes.virtual ? {virtual:false} : {}) },
       state: { ...item.state, ...existing?.state }
     });
   }
@@ -134,6 +144,7 @@ export function upgradeTopology(snapshot) {
     world.entities.paciente.attributes.name='Ana Martínez';
     world.entities['prof-vega'].attributes.specialty='Cirugía general';
   }
+  updateRoomCapacity(world);
   seedSecurityAgent(world);
   next.universeRevision=2;
   next.revision++;
@@ -181,6 +192,7 @@ function visible(entity, actor) {
   const attr = entity.attributes;
   const type = entity.type;
   if (attr.historical) return false;
+  if (['Camera','Sensor'].includes(type)&&!['direccion','seguridad','mantenimiento'].includes(actor.role)) return false;
   if (!views[actor.role].some(([, types]) => types.includes(type)) && !spatialTypes.includes(type)) return false;
   if (['CareTask','CareRecord'].includes(type) && actor.role!=='medico' && actor.role!=='direccion' && attr.department!==actor.role) return false;
   if (actor.role === 'paciente' && attr.patient && attr.patient !== actor.key) return false;
@@ -210,6 +222,9 @@ export function readWorld(snapshot, key) {
     ...project(item,actor), actions: createActions(snapshot, actor, item)
   }));
   if (actor.role === 'medico') {
+    const identity=entities.find(item=>item.type==='Professional');
+    const office=snapshot.worlds[clinic].entities['prof-'+actor.key]?.attributes.parent;
+    if (identity&&office) identity.attributes={...identity.attributes,office};
     const availability = snapshot.worlds.centro.entities['availability-' + actor.key];
     if (availability) entities.push({ ...availability, type: 'WorldExchange', actions: [] });
   }
@@ -218,6 +233,7 @@ export function readWorld(snapshot, key) {
     entities, spatial:catalog.rooms, activity:local.events.filter(e => visibleKeys.has(e.subject)).slice(-8).reverse().map(projectEvent) };
   if (actor.role==='presentador') {
     const operations=new Set(Object.values(snapshot.worlds).flatMap(world=>world.events.map(entry=>entry.type)));
+    output.sceneLocations=locationsForScenes(local.entities);
     output.sceneProgress=scenes.map(([, , , , actions])=>actions.filter(action=>operations.has('healthcare.'+action)));
   }
   if (actor.role==='direccion') {
@@ -328,8 +344,9 @@ export function applyCommand(snapshot, actorKey, command) {
     const before = items[key];
     store(world, key, { ...before, state: { ...before.state, ...changes }, attributes: { ...before.attributes, ...attrs } });
     if (key !== entity.key) event(next, actor.space, actor.key, 'entidad.actualizada', key, changes);
-    if (before.type === 'Bed' && changes.status) {
-      const room = items[before.attributes.parent];
+    const bed=before.type==='Bed'?before:before.type==='CleaningTask'?items[before.attributes.subject]:null;
+    if (bed?.type==='Bed'&&changes.status) {
+      const room=items[bed.attributes.parent];
       update(room.key,roomState(world,room.key));
     }
     return items[key];

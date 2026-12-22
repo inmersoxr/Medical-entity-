@@ -1,5 +1,6 @@
 """Santa Ana synthetic topology and seed. Space keys are stable across rehearsals."""
 
+from .interiors import fit_out, room_specs
 from .site import EXPANSION, SITE_FEATURES, TOWERS
 
 CLINIC = "santaana"
@@ -8,7 +9,7 @@ ROLES = ("direccion", "recepcion", "enfermeria", "quirofano", "laboratorio", "im
          "farmacia", "esterilizacion", "limpieza", "mantenimiento", "seguridad",
          "abastecimiento", "finanzas", "personal", "calidad", "paciente", "medico")
 
-ROOMS = [
+LEGACY_ROOMS = [
     (1, 0, "entrada", "Recepción y acceso", "recepcion"),
     (1, 1, "consulta", "Consultorios", "medico"),
     (1, 1, "consulta2", "Consultorio 102", "medico"),
@@ -38,6 +39,9 @@ ROOMS = [
     (3, "azotea", "cafeteria", "Cafetería y terraza ajardinada", "direccion"),
     (4, "azotea", "auditorio", "Auditorio y terraza ajardinada", "direccion"),
 ]
+
+ROOM_SPECS = room_specs(LEGACY_ROOMS)
+ROOMS = [record[:5] for record in ROOM_SPECS]
 
 def entry(key, kind, name, status=None, **attrs):
     item = {"namespace": "healthcare", "key": key, "type": kind, "attributes": {"name": name, **attrs}}
@@ -74,9 +78,9 @@ def topology():
             elevation -= height
             items.append(entry(f"p{tower}--{basement}", "Floor", f"Sótano {basement}", parent=f"torre{tower}",
                                elevation=round(elevation, 2), levelIndex=-basement, underground=True))
-    items.extend(entry(key, "Room", name, parent=f"p{tower}-{floor}", unit=unit, representative=True,
+    items.extend(entry(key, "Room", name, parent=f"p{tower}-{floor}", unit=unit, layout=layout, representative=True,
                        **({"documentedAreaM2": DOCUMENTED_ROOM_AREAS[key]} if key in DOCUMENTED_ROOM_AREAS else {}))
-                 for tower, floor, key, name, unit in ROOMS)
+                 for tower, floor, key, name, unit, layout in ROOM_SPECS)
     items.extend(entry(key, "SiteFeature", name, parent="campus", summary=summary, connects=list(connects))
                  for key, name, _, summary, connects in SITE_FEATURES)
     items.extend([
@@ -90,15 +94,16 @@ def topology():
         entry("monitor", "Equipment", "Monitor biomédico", "operativo", parent="qx2"),
         entry("imagen", "Equipment", "Equipo de estudios de imagen", "operativo", parent="diagnostico", department="imagenologia"),
         entry("infusion", "Equipment", "Bomba de infusión B-04", "operativo", parent="habitacion2"),
-        entry("camara", "Camera", "Cámara de sala de espera", "activa", parent="entrada",
+        entry("camara", "Camera", "Cámara de sala de espera", "activa", parent="entrada", capture="recepcion", baseline=1,
               pose={"position": [2, 3, 1], "yaw": 40, "pitch": -17, "fov": 65, "range": 10}),
-        entry("camaraqx", "Camera", "Cámara de pasillo quirúrgico", "activa", parent="cirugia", baseline=6,
+        entry("camaraqx", "Camera", "Cámara de pasillo quirúrgico", "activa", parent="cirugia", baseline=1, capture="pasillo",
               pose={"position": [2, 3, 1], "yaw": 65, "pitch": -18, "fov": 55, "range": 9}),
         entry("sensor", "Sensor", "Contador de paso", "activo", parent="entrada",
               pose={"position": [2, 2, 1], "yaw": 0, "pitch": 0, "fov": 90, "range": 6}),
         entry("sensorfarm", "Sensor", "Aforo de farmacia", "activo", parent="farmacia", baseline=9,
               pose={"position": [2, 2, 1], "yaw": -20, "pitch": 0, "fov": 95, "range": 6}),
     ])
+    items.extend(fit_out(entry))
     return items
 
 def clinic_seed():

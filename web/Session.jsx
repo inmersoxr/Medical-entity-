@@ -91,6 +91,7 @@ export function Presentation({clock,world,control,shared,canReset,openApp}) {
   const [day,time,title,actor,operations,narration]=scenes[index];
   const complete=new Set(world.sceneProgress?.[index]??[]);
   const participants=appsForScene(actor,operations);
+  const destinations=world.sceneLocations?.[index]??[];
   function openParticipant(key) {
     const role=profiles[key].role;
     const operation=operations.find(item=>rules[item]?.role===role ||
@@ -154,6 +155,10 @@ export function Presentation({clock,world,control,shared,canReset,openApp}) {
           <div>{participants.map(key=><button className={key===actor?'primary':'outline'} key={key} onClick={()=>openParticipant(key)}>{profiles[key]?.label}<ArrowRight size={15}/></button>)}</div>
           {shared&&!canReset&&<p className="empty">El anfitrión comparte las invitaciones de acceso.</p>}
         </section>
+        {destinations.length>0&&<section className="panel studio-apps"><header><h2>Espacios del capítulo</h2></header>
+          <div>{destinations.map(({actor,key,name})=><button className="outline" key={actor+'-'+key}
+            onClick={()=>openApp(actor,actor==='seguridad'?'espacial':'gemelo',key)}>{name}<ArrowRight size={15}/></button>)}</div>
+        </section>}
         <section className="panel studio-points"><header><h2>Puntos de control</h2></header>
           <div className="filters">
             <input aria-label="Nombre del punto de control" placeholder="Nombrar punto de control" maxLength={100} value={label} onChange={event=>setLabel(event.target.value)}/>

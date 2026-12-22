@@ -15,3 +15,27 @@ export const moment = scene => {
   const [day,time] = scenes[scene];
   return `2026-12-${String(day).padStart(2,'0')}T${time}:00-05:00`;
 };
+
+const destinations=[
+  [['vega','consulta-304'],['paciente','acceso-paucarbamba']],
+  [['recepcion','entrada'],['vega','consulta-304']],
+  [['laboratorio','laboratorio-t3'],['imagenologia','imagen']],
+  [['quirofano','surgery'],['esterilizacion','esterilizacion-t3']],
+  [['anestesia','surgery'],['enfermeria','ward']],
+  [['admisiones','ward'],['recepcion','entrada']],
+  [['quirofano','surgery'],['limpieza','surgery']],
+  [['intensivos','intensive'],['enfermeria','ward']],
+  [['admisiones','ward'],['seguridad','camaraqx']],
+  [['limpieza','ward'],['calidad','ward'],['farmacia','farmacia']],
+  [['farmacia','farmacia'],['vega','consulta-304']]
+];
+
+export function locationsForScenes(entities) {
+  const episode=Object.values(entities).find(item=>item.type==='Episode'&&item.attributes.patient==='paciente');
+  const locations={surgery:episode?.state.room??'cirugia',ward:episode?.state.ward??'sala',
+    intensive:episode?.state.bed??'uci'};
+  return destinations.map(chapter=>chapter.flatMap(([actor,location])=>{
+    const item=entities[locations[location]||location];
+    return item?[{actor,key:item.key,name:item.attributes.name}]:[];
+  }));
+}

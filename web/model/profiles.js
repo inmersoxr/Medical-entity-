@@ -29,7 +29,7 @@ export const profiles = {
   calidad: { role: 'calidad', label: 'Calidad', group: 'Operaciones' },
 };
 
-export const spatialTypes = ['Campus', 'Tower', 'Floor', 'Room', 'SiteFeature', 'Bed', 'OperatingRoom', 'Equipment', 'Camera', 'Sensor'];
+export const spatialTypes = ['Campus', 'Tower', 'Floor', 'Room', 'ConsultingOffice', 'Elevator', 'SiteFeature', 'Bed', 'OperatingRoom', 'Equipment', 'Camera', 'Sensor'];
 
 export const views = {
   presentador: [['Capítulos', []]],
@@ -66,7 +66,7 @@ export const views = {
   calidad: [['Inspecciones habilitantes', ['Bed', 'OperatingRoom', 'CleaningTask']], ['Protocolos y verificaciones', ['Protocol', 'Inspection', 'WorkOrder']]],
   direccion: [
     ['Centro de operaciones', ['Appointment', 'Bed', 'OperatingRoom', 'SurgeryRequest', 'Inventory','Episode', 'Incident', 'Scenario']],
-    ['Actividad institucional', ['Admission', 'NursingTask', 'CleaningTask', 'SurgicalTeam', 'Shift', 'OrganizationUnit', 'Staff', 'ServiceRequest', 'WorkOrder', 'Inspection', 'SurgerySchedule','CareTask']],
+    ['Actividad institucional', ['Admission', 'ProfessionalReference', 'Slot', 'NursingTask', 'CleaningTask', 'SurgicalTeam', 'Shift', 'OrganizationUnit', 'Staff', 'ServiceRequest', 'WorkOrder', 'Inspection', 'SurgerySchedule','CareTask']],
     ['Recursos y finanzas', ['Equipment', 'SterileKit', 'Inventory', 'Purchase', 'LedgerEntry', 'Invoice', 'StockMovement', 'Supplier']],
     ['Seguridad y cobertura', ['Camera', 'Sensor', 'Observation', 'Incident','AccessIncident', 'Intervention']]
   ]

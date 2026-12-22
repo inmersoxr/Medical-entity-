@@ -72,3 +72,11 @@ node tests/shared.mjs
 ```
 
 Para una instancia duradera, usa una cuenta de Cloudflare con acceso a Workers y D1. El identificador de D1 de `wrangler.toml` debe corresponder a la base remota. Aplica las migraciones remotas, publica el Worker y guarda `SESSION_CREATE_KEY` como secreto del Worker. Configura el origen de Pages en `ALLOWED_ORIGINS` y la URL del Worker en la variable `VITE_DEMO_API` de GitHub Actions. El secreto de creación se introduce en el panel de anfitrión y queda fuera de la compilación del sitio.
+
+## Gemelo operativo y referencias
+
+La envolvente y las anclas se sirven en `media/santa-ana.glb`. Los interiores se cargan por planta desde `media/interiores/`. El archivo editable `spatial/Santa-Ana.blend` conserva los montajes de cada nivel y `spatial/Components.blend` incluye la silla de ruedas y el escritorio de Poly Haven adaptados a escala, geometría y materiales de la demostración. Ambos recursos de origen tienen licencia CC0 1.0. [Silla de ruedas](https://polyhaven.com/a/wheelchair_01) · [Escritorio](https://polyhaven.com/a/metal_office_desk) · [Licencia](https://polyhaven.com/license)
+
+La Torre II conserva farmacia y recepción en planta baja y consultorios en sus plantas altas. El tercer piso incorpora los espacios documentados 301, 302 y sala de espera. Las distribuciones restantes y la asignación de recursos representan el hospital demostrativo, manteniendo la implantación exterior y las ubicaciones del circuito de Ana. [Resolución municipal](https://www.cuenca.gob.ec/node/6729) · [Levantamiento de la tercera planta](https://dspace.uazuay.edu.ec/bitstream/datos/15640/1/21156.pdf#page=26)
+
+En Seguridad, selecciona una torre, un piso y su cámara. La captura, las observaciones normalizadas y sus posiciones locales son sintéticas. Los recuadros, marcadores e incidencias se construyen sobre registros de Entity. Para verificar el sitio compilado ejecuta `node tests/twin-browser.mjs` y `node tests/ana-browser.mjs`. `tests/design-browser.mjs` guarda capturas en `.runtime/design`.

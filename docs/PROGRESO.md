@@ -89,3 +89,11 @@ Las aplicaciones tienen entradas por perfil y vista. La portada del paciente pri
 El gemelo conserva el Blender y el GLB del campus. El mapa admite búsqueda de espacios, capas combinables y operaciones desde el detalle según las capacidades del perfil. Presentation Studio abre desde Dirección y conserva los once capítulos con reloj, narración, aplicaciones protagonistas, seguimiento de acciones, puntos de control y reinicio. El ensayo local usa IndexedDB y el compartido conserva Worker y D1.
 
 Se compararon capturas reales con las tres referencias de interfaz. La verificación de navegador recorrió las aplicaciones a 1440, 834 y 390 píxeles y comprobó QR móvil, navegación de camas y restauración desde Studio. Pasaron las 19 pruebas del modelo, la regresión institucional y la verificación de sincronización con D1 local. El despliegue de un Worker público requiere acceso autorizado a Cloudflare.
+
+## Gemelo digital operativo
+
+Se conservan las cuatro envolventes y niveles del campus. El fit-out demostrativo incorpora consultorios, hospitalización, quirófanos, UCI, imagenología, laboratorio, triaje, farmacia, enfermería, administración, esterilización, logística, subsuelos y terrazas. La planta baja de la Torre II conserva farmacia y recepción conforme a la resolución municipal. Los consultorios 301 y 302 y la sala de espera de su tercer piso proceden de un levantamiento académico. Se conservaron las ubicaciones del recorrido de Ana y los usos sin plano confirmado son representativos.
+
+El archivo Blender editable contiene anclas estables para 160 consultorios, 128 camas, ocho quirófanos, equipos y dispositivos espaciales. El visor carga la envolvente y un GLB de detalle por planta, con proyección isométrica, navegación de la torre al espacio y capacidades autorizadas en contexto. Se adaptaron el escritorio metálico y la silla de ruedas de Poly Haven con licencia CC0 y se incorporó una biblioteca editable de componentes.
+
+Seguridad muestra seis capturas sintéticas asociadas a sus cámaras. Los recuadros y marcadores se dibujan desde observaciones de Entity; la permanencia en el pasillo activa una incidencia que se asigna, verifica y resuelve en las aplicaciones existentes. El estudio de Ana enlaza los espacios a sus capítulos y las pruebas verifican ubicaciones de consulta, quirófano, UCI y seguridad dentro del mismo recorrido.

@@ -1,3 +1,4 @@
+import { detectionFor } from './spatial-observations.js';
 import { episodeRules } from './episode.js';
 
 function check(condition, message) {
@@ -230,7 +231,7 @@ export const rules = {
   ingreso: step('admisiones','Bed','disponible','ocupada','Asignar cama', ctx => {
     const patient = ctx.read(ctx.option);
     const admission = ctx.add('Admission',patient.attributes.name + ' · estancia','activa',
-      { patient:patient.key, parent:ctx.entity.attributes.parent },{ bed:ctx.entity.key });
+      { patient:patient.key, parent:ctx.entity.attributes.parent },{ bed:ctx.entity.key,arrivedAt:ctx.next.clock.at });
     nursingAssignment(ctx,ctx.entity,patient.key,admission.key);
   }, availablePatients),
   traslado: step('admisiones','Admission','activa',null,'Trasladar estancia', ctx => {
@@ -263,6 +264,7 @@ export const rules = {
     const bed = ctx.read(ctx.entity.state.bed);
     check(status(bed,'atendida'), 'Enfermería debe cerrar la ronda antes del alta');
     ctx.update(bed.key,{ status:'sucia' });
+    ctx.update(ctx.entity.key,{leftAt:ctx.next.clock.at});
     ctx.add('CleaningTask','Limpieza de ' + bed.attributes.name,'asignada',
       { subject:bed.key, parent:bed.attributes.parent });
   }),
@@ -352,9 +354,10 @@ export const rules = {
   validar: step('calidad','WorkOrder','en validación','cerrada','Validar equipo', ctx =>
     ctx.update(ctx.entity.attributes.equipment,{ status:'operativo' })),
   conteo: step('seguridad','Camera','activa',null,'Capturar conteo anónimo', ctx => {
-    const baseline = ctx.entity.attributes.baseline || 11;
+    const baseline = ctx.entity.attributes.baseline ?? 11;
     ctx.add('Observation','Conteo de cámara · aforo normal','confirmada',
-      { source:ctx.entity.key, parent:ctx.entity.attributes.parent, count:baseline, flow:4, samples:[4,7,baseline], threshold:18 });
+      { source:ctx.entity.key, parent:ctx.entity.attributes.parent, count:baseline, flow:baseline ? 4 : 0, samples:[Math.min(4,baseline),Math.min(7,baseline),baseline], threshold:18,
+        observedAt:ctx.next.clock.at,tracks:detectionFor(ctx.entity) });
   }),
   lectura_sensor: step('seguridad','Sensor','activo',null,'Registrar lectura del sensor', ctx => {
     const baseline = ctx.entity.attributes.baseline || 9;
@@ -365,7 +368,8 @@ export const rules = {
     check(!ctx.list('Incident').some(e => e.attributes.source === ctx.entity.key && !status(e,'resuelto')), 'Esta cámara ya tiene una incidencia activa');
     const { parent } = ctx.entity.attributes;
     const observation = ctx.add('Observation','Conteo de cámara · aforo alto','confirmada',
-      { source:ctx.entity.key, parent, count:27, flow:11, samples:[8,17,24,27], threshold:18 });
+      { source:ctx.entity.key, parent, count:27, flow:11, samples:[8,17,24,27], threshold:18,
+        observedAt:ctx.next.clock.at,tracks:detectionFor(ctx.entity) });
     ctx.add('Incident','Congestión en sala de espera','abierto',{ source:ctx.entity.key, subject:observation.key, parent });
   }),
   asignar: step('seguridad','Incident','abierto','asignado','Asignar intervención'),

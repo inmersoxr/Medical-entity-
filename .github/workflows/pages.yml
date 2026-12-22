@@ -73,4 +73,5 @@ jobs:
           JS
           export CHROMIUM="$(node --input-type=module -e 'import {chromium} from "playwright-core"; console.log(chromium.executablePath())')"
           node tests/browser.mjs
+          node tests/twin-browser.mjs
           node tests/ana-browser.mjs

@@ -2,9 +2,6 @@ export const census = { offices:160, doctors:180, beds:128, theaters:8, staff:45
 const specialties = ['Cirugía general','Medicina interna','Traumatología','Cardiología','Pediatría','Neurología','Ginecología','Urología'];
 const names = ['Alba','Mateo','Elena','Julio','Carla','Daniel','Lina','Miguel','Teresa','Luis','Nora','Alonso','Sara','Álvaro','Eva'];
 const surnames = ['Arias','Campos','Dávila','Paredes','Mora','León','Reyes','Vera','Ochoa','Ríos','Torres','Santos','Paz','Cruz'];
-const hospitals = ['sala','habitacion2','habitaciones-ampliacion','intermedios'];
-const offices = ['consulta','consulta2','consultorios-ampliacion'];
-
 function syntheticName(index) {
   return `${names[index % names.length]} ${surnames[Math.floor(index / names.length) % surnames.length]} ${surnames[Math.floor(index/(names.length*surnames.length)) % surnames.length]}`;
 }
@@ -15,8 +12,6 @@ export const physicianProfiles = Object.fromEntries(Array.from({length:census.do
 
 export function seedUniverse(world, store, record) {
   const add = (key,type,name,status,attrs,state) => store(world,key,record(key,type,name,status,attrs,state));
-  for (let i=1; i<=census.offices; i++)
-    add('consultorio-demo-'+i,'ConsultingOffice',`Consultorio sintético ${i}`,'disponible',{parent:offices[(i-1)%offices.length],synthetic:true});
   for (const [index,[key,profile]] of Object.entries(physicianProfiles).entries()) {
     const office = 'consultorio-demo-' + (1+index%census.offices);
     const specialty = specialties[index%specialties.length];
@@ -24,12 +19,6 @@ export function seedUniverse(world, store, record) {
     add('grant-'+key,'WorldGrant',`Intercambio con ${profile.label}`,'activo',{peer:key});
     add('franja-'+key,'Slot','15:00 · Consultorios','disponible',{doctor:key,time:'15:00',parent:office});
   }
-  for (let i=6; i<=census.beds; i++) {
-    const parent = hospitals[i%hospitals.length];
-    add('cama-demo-'+i,'Bed',`Cama de simulación ${i}`, i%7===0 ? 'ocupada' : 'disponible',{parent,virtual:true});
-  }
-  for (let i=3; i<=census.theaters; i++)
-    add('qx-demo-'+i,'OperatingRoom',`Quirófano sintético ${i}`,'disponible',{parent:'cirugia',compatibility:'procedimiento menor',window:'12:00–13:30',virtual:true});
   for (let i=4; i<=census.staff; i++)
     add('personal-demo-'+i,'Staff',syntheticName(i+320),'disponible',{department:i%2?'Enfermería':'Quirófano',
       unit:i%2?'enfermeria':'quirofano',parent:i%2?'sala':'cirugia',synthetic:true});
