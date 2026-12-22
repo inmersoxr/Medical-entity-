@@ -74,7 +74,7 @@ function nursingAssignment(ctx, bed, patient, admission) {
   ctx.add('NursingTask', 'Ronda · ' + bed.attributes.name, 'pendiente',
     { bed:bed.key, admission, patient, parent:bed.attributes.parent });
 }
-function changeStock(ctx, key, delta, source, description) {
+export function changeStock(ctx, key, delta, source, description) {
   const item = ctx.read(key);
   const quantity = item.state.quantity + delta;
   check(quantity >= 0, 'El inventario disponible es insuficiente');

@@ -1,6 +1,6 @@
 import catalog from './catalog.json' with { type: 'json' };
 import { profiles, spatialTypes, views } from './profiles.js';
-import { rules, createActions } from './commands.js';
+import { rules, createActions, changeStock } from './commands.js';
 import { census, physicianProfiles, seedUniverse } from './universe.js';
 import { moment, scenes } from './scenes.js';
 
@@ -131,8 +131,8 @@ export function upgradeTopology(snapshot) {
   return next;
 }
 const exchanges = {
-  [clinic]: ['CareRecord', 'Episode', 'Appointment', 'DiagnosticResult', 'SurgeryRequest'],
-  professional: ['Episode', 'Appointment', 'Notification', 'DiagnosticOrder', 'Prescription', 'SurgeryRequest', 'Followup'],
+  [clinic]: ['CareOrder', 'CareRecord', 'Episode', 'Appointment', 'DiagnosticResult', 'SurgeryRequest'],
+  professional: ['CareOrder', 'Episode', 'Appointment', 'Notification', 'DiagnosticOrder', 'Prescription', 'SurgeryRequest', 'Followup'],
   centro: ['Availability']
 };
 function professionalWorld(snapshot,key) {
@@ -173,7 +173,7 @@ function visible(entity, actor) {
   const type = entity.type;
   if (attr.historical) return false;
   if (!views[actor.role].some(([, types]) => types.includes(type)) && !spatialTypes.includes(type)) return false;
-  if (type==='CareTask' && actor.role!=='direccion' && attr.department!==actor.role) return false;
+  if (['CareTask','CareRecord'].includes(type) && actor.role!=='medico' && actor.role!=='direccion' && attr.department!==actor.role) return false;
   if (actor.role === 'paciente' && attr.patient && attr.patient !== actor.key) return false;
   if (['laboratorio','imagenologia'].includes(actor.role) && ['Equipment','DiagnosticOrder','DiagnosticResult'].includes(type))
     return attr.department === actor.role;
@@ -286,11 +286,12 @@ export function applyCommand(snapshot, actorKey, command) {
     return item;
   };
   if (rule.after) update(key, { status: rule.after });
-  rule.run?.({
+  const context={
     next, world, entity, actor, option, read, update, add,
     list: type => Object.values(items).filter(item => item.type === type),
     send: (target, item) => publish(next, actor.space, target, item, actor.key)
-  });
+  };
+  rule.run?.({...context,changeStock:(...args)=>changeStock(context,...args)});
   event(next, actor.space, actor.key, 'healthcare.' + action, key, { commandId: id, option: option ?? null });
   world.memory.lastCommand = { id, key, action, actor: actor.key, at: at() };
   next.receipts[id] = fingerprint;

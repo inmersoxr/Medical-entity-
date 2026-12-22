@@ -43,7 +43,7 @@ export const views = {
   medico: [
     ['Agenda clínica', ['Appointment', 'SurgeryRequest', 'Notification', 'Episode']],
     ['Práctica privada', ['Professional', 'PrivateAgenda']],
-    ['Resultados y recetas', ['DiagnosticOrder', 'DiagnosticResult', 'Prescription', 'Followup', 'ClinicalNote', 'CareRecord']],
+    ['Resultados y recetas', ['DiagnosticOrder', 'DiagnosticResult', 'Prescription', 'Followup', 'ClinicalNote', 'CareRecord','CareOrder']],
     ['Instituciones', ['WorldGrant', 'WorldExchange']]
   ],
   recepcion: [['Llegadas y turnos', ['Appointment', 'ReceptionTurn']], ['Confirmaciones y caja', ['Reminder', 'LedgerEntry']]],
@@ -53,7 +53,7 @@ export const views = {
   esterilizacion: [['Preparación de sala', ['SurgeryRequest', 'OperatingRoom','CareTask']], ['Instrumental', ['SterileKit']]],
   laboratorio: [['Órdenes y agenda', ['DiagnosticOrder']], ['Resultados autorizados', ['DiagnosticResult']]],
   imagenologia: [['Órdenes y agenda', ['DiagnosticOrder']], ['Equipos de imagen', ['Equipment']], ['Resultados autorizados', ['DiagnosticResult']]],
-  farmacia: [['Dispensación', ['Prescription']], ['Existencias y movimientos', ['Inventory', 'StockMovement']]],
+  farmacia: [['Dispensación', ['Prescription','CareOrder']], ['Existencias y movimientos', ['Inventory', 'StockMovement']]],
   limpieza: [['Tareas de limpieza', ['CleaningTask']], ['Habitaciones y salas', ['Bed', 'OperatingRoom']]],
   mantenimiento: [['Equipos biomédicos', ['Equipment']], ['Preventivos y órdenes', ['WorkOrder']]],
   abastecimiento: [['Existencias y consumo', ['Inventory', 'StockMovement']], ['Reposición departamental', ['Purchase', 'ServiceRequest']]],

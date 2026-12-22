@@ -179,4 +179,50 @@ export const episodeRules = {
     }
     echo(ctx);
   }),
+  recibir_uci: step('intensivos','CareTask','recepción UCI','completada','Recibir a Ana en UCI',ctx=>{
+    const target=ctx.read(ctx.entity.attributes.subject);
+    const bed=ctx.read(target.state.bed);
+    check(requireState(target,'traslado UCI autorizado')&&requireState(bed,'reservada'),'Confirma traslado y cama reservada');
+    ctx.update(bed.key,{status:'ocupada'});
+    ctx.update(target.key,{status:'vigilancia UCI',admittedUciAt:stamp(ctx)},{parent:bed.attributes.parent});
+    ctx.send(target.attributes.doctor,ctx.read(target.key));
+  }),
+  control_vital: episode('intensivos','vigilancia UCI',null,'Registrar control de signos simulados',ctx=>{
+    const observation=ctx.option;
+    const values=observation==='estable' ?
+      {temperatura:36.7,presion:'117/75',pulso:74,saturacion:98} :
+      {temperatura:36.8,presion:'121/78',pulso:81,saturacion:97};
+    const record=ctx.add('CareRecord','Control vital en UCI · simulado','registrado',{
+      ...details(ctx),department:'intensivos',staff:ctx.actor.key,recordedAt:stamp(ctx),
+      summary:observation==='estable'?'Control simulado estable.':'Control simulado inicial.',
+      evidence:Object.entries(values)
+    });
+    ctx.update(ctx.entity.key,{vitals:(ctx.entity.state.vitals??0)+1});
+    ctx.send(ctx.entity.attributes.doctor,record);
+    echo(ctx);
+  },()=>[
+    {key:'inicial',name:'Control inicial',available:true},
+    {key:'estable',name:'Control estable',available:true}
+  ]),
+  indicar_cuidado: episode('medico','vigilancia UCI',null,'Firmar orden de cuidado y farmacia',ctx=>{
+    check(!ctx.list('CareOrder').some(item=>item.attributes.subject===ctx.entity.key && item.state.status!=='ejecutada'),
+      'Ya hay una orden pendiente para este episodio');
+    const item=ctx.add('CareOrder','Suministro posoperatorio · simulado','ordenada',{
+      ...details(ctx),recordedAt:stamp(ctx),quantity:1,summary:'Insumo ficticio para registrar entrega y administración.'
+    });
+    ctx.send('santaana',item);
+  }),
+  preparar_cuidado: step('farmacia','CareOrder','ordenada','entregada','Entregar suministro a UCI',ctx=>{
+    ctx.changeStock('stock',-ctx.entity.attributes.quantity,ctx.entity.key,'Salida a UCI');
+    ctx.update(ctx.entity.key,{deliveredAt:stamp(ctx),deliveredBy:ctx.actor.key});
+    echo(ctx);
+  }),
+  administrar_cuidado: step('intensivos','CareOrder','entregada','ejecutada','Confirmar administración simulada',ctx=>{
+    ctx.update(ctx.entity.key,{executedAt:stamp(ctx),executedBy:ctx.actor.key});
+    const record=ctx.add('CareRecord','Administración posoperatoria · simulada','registrado',{
+      ...details(ctx),department:'intensivos',staff:ctx.actor.key,recordedAt:stamp(ctx),subject:ctx.entity.attributes.subject
+    });
+    ctx.send(ctx.entity.attributes.doctor,record);
+    echo(ctx);
+  }),
 };

@@ -11,7 +11,8 @@ Referencias [Historia](HISTORIA-ANA-MARTINEZ.md) · [Plan](PLAN-DE-IMPLEMENTACIO
 | 4 — Planificación quirúrgica | Verificada en el modelo |
 | 5 — Preparación y admisión quirúrgica | Verificada en el modelo |
 | 6 — Intervención y liberación de sala | Verificada en el modelo |
-| 7–10 — Circuito integral | En ejecución progresiva |
+| 7 — Cuidados intensivos | Verificada en el modelo |
+| 8–10 — Circuito integral | En ejecución progresiva |
 | 11 — Entity Core real | Fuera del alcance actual |
 
 ## Fase 0
@@ -48,3 +49,8 @@ Anestesiología valida indicaciones, Esterilización confirma lote y sala, y Enf
 ## Etapa 6 — Intervención y liberación de sala
 
 Enfermería traslada a Ana, Coordinación confirma presencia y ocupa QX-02, y la médica firma el registro simulado. El cierre registra duración, autoriza el traslado UCI, devuelve personal e instrumental y genera limpieza. Se verificó que Calidad no puede liberar la sala antes de confirmar la limpieza. Pasó la prueba de etapa 6.
+
+
+## Etapa 7 — Cuidados intensivos
+
+UCI recibe a Ana y ocupa la cama. Los controles sintéticos quedan fechados y la médica puede consultarlos. La orden firmada se entrega desde Farmacia, registra una salida de inventario y requiere confirmación de administración por UCI. Pasó la prueba de etapa 7 con verificación de permisos y del estado final de la orden.

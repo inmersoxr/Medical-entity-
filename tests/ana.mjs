@@ -173,3 +173,29 @@ test('etapa 6: transferencia, procedimiento documentado, duración, limpieza e i
   assert.equal(h.read('quirofano','qx2').state.status,'disponible');
   assert.equal(h.list('intensivos','CareTask').length,1);
 });
+
+function intensiveCare(h) {
+  const episode=operate(h);
+  const task=h.list('intensivos','CareTask').at(-1).key;
+  h.act('intensivos','recibir_uci',task);
+  h.act('intensivos','control_vital',episode,'inicial');
+  h.act('vega','indicar_cuidado',episode);
+  const order=h.list('farmacia','CareOrder').at(-1).key;
+  assert.throws(()=>h.act('intensivos','administrar_cuidado',order));
+  h.act('farmacia','preparar_cuidado',order);
+  h.act('intensivos','administrar_cuidado',order);
+  h.act('intensivos','control_vital',episode,'estable');
+  return {episode,order};
+}
+test('etapa 7: UCI, controles autorizados y ejecución cerrada de una orden',()=>{
+  const h=circuit(), {episode,order}=intensiveCare(h);
+  assert.equal(h.read('direccion','cama03').state.status,'ocupada');
+  assert.equal(h.read('vega',episode).state.vitals,2);
+  assert.equal(h.read('vega',order).state.status,'ejecutada');
+  assert.ok(h.read('vega',order).state.executedAt);
+  const readings=h.list('vega','CareRecord').filter(item=>item.attributes.department==='intensivos'&&item.attributes.evidence);
+  assert.equal(readings.length,2);
+  assert.throws(()=>h.read('mora',readings[0].key));
+  assert.throws(()=>h.read('direccion',readings[0].key));
+  assert.equal(h.list('farmacia','StockMovement').length,1);
+});

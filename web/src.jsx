@@ -442,8 +442,17 @@ function App() {
         {selected.attributes.summary && <p>{selected.attributes.summary}</p>}
         {selected.type==='Episode' && selected.attributes.arrival && <p>Ingreso el {selected.attributes.date} a las {selected.attributes.arrival}. {selected.attributes.documents}.</p>}
         {selected.attributes.instructions && <p>{selected.attributes.instructions}</p>}
+        {selected.type==='Episode' && role==='medico' && <section>
+          <h3>Evolución en cuidados intensivos</h3>
+          {world.entities.filter(item=>item.type==='CareRecord' && item.attributes.subject===selected.key && item.attributes.department==='intensivos').map(item=>{
+            const pulse=item.attributes.evidence?.find(([metric])=>metric==='pulso')?.[1];
+            return <div key={item.key}><button className="record-link" onClick={()=>choose(item.key)}>{item.attributes.name}</button>
+              {pulse && <><span>{pulse} lpm · </span><meter min="40" max="130" value={pulse} aria-label="Pulso simulado"/></>}
+            </div>;
+          })}
+        </section>}
         {selected.attributes.evidence && <section className="panel">
-          <h3>Informe sintético</h3>
+          <h3>{selected.type==='CareRecord'?'Registro sintético':'Informe sintético'}</h3>
           <dl>{selected.attributes.evidence.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
           <small>Documento de demostración sin uso clínico.</small>
         </section>}
