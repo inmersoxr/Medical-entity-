@@ -1,3 +1,4 @@
+import QRCode from 'qrcode';
 import React, { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Activity, ArrowLeft, ArrowUpRight, BedDouble, Building2, CalendarDays, ChevronRight, CircleDot,
   ClipboardCheck, Cross, Grid2X2, Layers, MapPin, Menu, Package, Radio, Search, Shield, Stethoscope, Users } from 'lucide-react';
@@ -46,6 +47,17 @@ const statusColors = {
   'por limpiar':'alert', abierto:'alert', inspección:'warm', 'por inspeccionar':'warm', activa:'good', activo:'good'
 };
 
+function QrCode({ code }) {
+  const [image,setImage]=useState('');
+  useEffect(()=>{
+    if (!code) return;
+    let active=true;
+    QRCode.toDataURL(code,{width:184,margin:3}).then(value=>{if(active)setImage(value);}).catch(()=>{});
+    return ()=>{active=false;};
+  },[code]);
+  return <div><h3>Código de llegada</h3>{image&&<img src={image} alt="Código QR de llegada"/>}<p><code>{code}</code></p></div>;
+}
+
 function Status({ value }) {
   return value && <span className={'chip ' + (statusColors[value] || '')}>{value}</span>;
 }
@@ -72,11 +84,46 @@ function Tile({ item, world, open, act, busy }) {
     <Actions item={item} act={act} busy={busy}/>
   </article>;
 }
+function ActionInput({item, action, act, busy}) {
+  const [value,setValue]=useState('');
+  const [scanning,setScanning]=useState(false);
+  const [mediaError,setMediaError]=useState('');
+  useEffect(()=>{
+    if (!scanning) return;
+    let stream, stopped=false, timer;
+    const video=document.createElement('video');
+    video.setAttribute('playsinline','');
+    async function begin() {
+      if (!globalThis.BarcodeDetector) throw Error('Usa el código escrito en este dispositivo.');
+      const detector=new BarcodeDetector({formats:['qr_code']});
+      stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});
+      if (stopped) return stream.getTracks().forEach(track=>track.stop());
+      video.srcObject=stream;
+      await video.play();
+      timer=setInterval(async()=>{
+        try {
+          const [found]=await detector.detect(video);
+          if (found&&!stopped) { setValue(found.rawValue);setScanning(false); }
+        } catch {}
+      },400);
+    }
+    begin().catch(error=>{if(!stopped){setMediaError(error.message);setScanning(false);}});
+    return ()=>{stopped=true;clearInterval(timer);stream?.getTracks().forEach(track=>track.stop());};
+  },[scanning]);
+  return <form onSubmit={event=>{event.preventDefault();act(item,action,value.trim());}}>
+    <label>{action.input.label} <input required maxLength={500} value={value} onChange={event=>setValue(event.target.value)}/></label>
+    {action.input.camera&&globalThis.BarcodeDetector&&<button type="button" className="outline" onClick={()=>setScanning(!scanning)}>{scanning?'Detener cámara':'Escanear QR'}</button>}
+    <button className="action" disabled={busy}>{action.label}</button>
+    {mediaError&&<p role="alert">{mediaError}</p>}
+  </form>;
+}
+
 function Actions({ item, act, busy }) {
   if (!item.actions?.length) return null;
   return <div className="action-list">{item.actions.flatMap(action => action.alternatives ? action.alternatives.map(alt =>
     <button key={action.command + alt.key} className={alt.available ? 'action' : 'action unavailable'} disabled={busy || !alt.available}
       onClick={() => act(item,action,alt.key)}>{alt.available ? action.label + ' · ' : ''}{alt.name}{!alt.available && ' · ' + alt.status}</button>)
+    : action.input ? <ActionInput key={action.command} {...{item,action,act,busy}}/>
     : <button className="action" key={action.command} disabled={busy} onClick={() => act(item,action)}>{action.label}</button>)}</div>;
 }
 function Table({ items, world, open, act, busy }) {
@@ -373,8 +420,10 @@ function App() {
         <span className="eyebrow">{selected.type === 'ProfessionalReference' || selected.type === 'Professional' ? 'Perfil de demostración' : types[selected.type] || selected.type}</span><h2>{selected.attributes.name}</h2><Status value={selected.state.status}/>
         <p>{recordMeta(selected,world) || selected.attributes.summary}</p>
         <Actions item={selected} act={act} busy={busy}/>
+        {role==='paciente'&&selected.state.code&&<QrCode code={selected.state.code}/>}
+        {selected.state.payment==='rechazado'&&<p>El intento simulado fue rechazado. Puedes volver a pagar.</p>}
         {role === 'paciente' && ['Appointment','ProfessionalReference'].includes(selected.type) && <>
-          <h3>Orientación al consultorio</h3><ol><li>Entra por Paucarbamba, junto al redondel José Peralta, y pasa por recepción.</li><li>Sube al piso 1 de la Torre I.</li><li>Sigue el pasillo de consultorios.</li></ol>
+          <h3>Orientación al consultorio</h3><ol><li>Entra por Paucarbamba, junto al redondel José Peralta, y pasa por recepción.</li><li>Consulta la torre y el piso asignados en el gemelo.</li><li>Sigue el pasillo de consultorios.</li></ol>
           <button className="outline" onClick={() => locate(selected.attributes.parent || 'consulta')}><MapPin size={16}/> Ver consultorio digital</button>
         </>}
         {selectedLocation && role !== 'medico' && <button className="outline" onClick={() => locate(selected.key)}>

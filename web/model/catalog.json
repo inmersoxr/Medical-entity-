@@ -503,6 +503,17 @@
       },
       {
         "namespace": "healthcare",
+        "key": "consulta-304",
+        "type": "Room",
+        "attributes": {
+          "name": "Consultorio 304 · Torre I",
+          "parent": "p1-3",
+          "unit": "medico",
+          "representative": true
+        }
+      },
+      {
+        "namespace": "healthcare",
         "key": "sala",
         "type": "Room",
         "attributes": {
@@ -1521,6 +1532,13 @@
       "medico"
     ],
     [
+      1,
+      3,
+      "consulta-304",
+      "Consultorio 304 · Torre I",
+      "medico"
+    ],
+    [
       2,
       1,
       "sala",
@@ -1689,5 +1707,5 @@
       "direccion"
     ]
   ],
-  "topologyRevision": 4
+  "topologyRevision": 5
 }

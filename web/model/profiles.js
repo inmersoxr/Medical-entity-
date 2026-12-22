@@ -36,14 +36,14 @@ export const views = {
   intensivos: [['Vigilancia posoperatoria', ['Admission','CareTask','CareRecord','CareOrder','Bed']]],
   paciente: [
     ['Especialistas', ['ProfessionalReference', 'Slot', 'ConsultingOffice']],
-    ['Mis citas', ['Appointment', 'Reminder', 'LedgerEntry', 'Invoice', 'Followup']],
+    ['Mis citas', ['Appointment', 'Reminder', 'LedgerEntry', 'Invoice', 'Followup', 'Notification', 'PaymentAttempt']],
     ['Mis estudios', ['DiagnosticOrder', 'DiagnosticResult']],
     ['Mis recetas', ['Prescription']]
   ],
   medico: [
-    ['Agenda clínica', ['Appointment', 'SurgeryRequest']],
+    ['Agenda clínica', ['Appointment', 'SurgeryRequest', 'Notification']],
     ['Práctica privada', ['Professional', 'PrivateAgenda']],
-    ['Resultados y recetas', ['DiagnosticOrder', 'DiagnosticResult', 'Prescription', 'Followup']],
+    ['Resultados y recetas', ['DiagnosticOrder', 'DiagnosticResult', 'Prescription', 'Followup', 'ClinicalNote']],
     ['Instituciones', ['WorldGrant', 'WorldExchange']]
   ],
   recepcion: [['Llegadas y turnos', ['Appointment', 'ReceptionTurn']], ['Confirmaciones y caja', ['Reminder', 'LedgerEntry']]],

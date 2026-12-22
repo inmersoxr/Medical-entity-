@@ -49,10 +49,16 @@ try {
   await patientPage.locator('[data-entity="franja-vega"]').getByRole('button',{name:'Reservar cita'}).click();
   await doctorPage.getByText('Consulta · Dra. Elena Vega',{exact:true}).waitFor();
   await receptionPage.getByText('Consulta · Dra. Elena Vega',{exact:true}).waitFor();
+  await patientPage.getByRole('button',{name:'Mis citas',exact:true}).click();
+  await patientPage.getByRole('button',{name:'Simular pago',exact:true}).click();
+  await receptionPage.getByText('pagada',{exact:true}).last().waitFor();
+  await doctorPage.getByText('pagada',{exact:true}).waitFor();
+  await patientPage.getByRole('button',{name:'Consulta · Dra. Elena Vega',exact:true}).click();
+  await patientPage.getByRole('img',{name:'Código QR de llegada'}).waitFor();
   assert.equal((await request('world',{credential:separate.token})).entities.filter(e=>e.type==='Appointment').length,1);
 
   const current=await request('world',{credential:patient.token});
-  const body={id:'phase0-competing-slot',generation:current.generation,action:'reservar',key:'franja-mora'};
+  const body={id:'phase0-competing-slot',generation:current.generation,action:'reservar',key:'franja-mora-2'};
   const same=await Promise.all([request('command',{credential:patient.token,body}),request('command',{credential:patient.token,body})]);
   assert.ok(same.every(world=>world.entities.filter(e=>e.type==='Appointment').length===2));
   await request('command',{credential:patient.token,body:{...body,key:'franja-vega'},expected:409});
@@ -61,7 +67,7 @@ try {
   const clock=await request('control/chapter',{credential:presenter.token,body:{scene:4}});
   assert.equal(clock.clock.scene,4);
   assert.equal((await request('world',{credential:patient.token})).clock.scene,4);
-  assert.equal((await request('world',{credential:doctor.token})).entities.find(e=>e.type==='Appointment').state.status,'reservada');
+  assert.equal((await request('world',{credential:doctor.token})).entities.find(e=>e.type==='Appointment').state.status,'pagada');
   const checkpoint=await request('control/checkpoint',{credential:presenter.token,body:{label:'Antes de reset'}});
   await request('command',{credential:host.token,body:{id:'reset-test',generation:current.generation,key:'demo',action:'reset'}});
   assert.equal((await request('world',{credential:patient.token})).entities.filter(e=>e.type==='Appointment').length,0);

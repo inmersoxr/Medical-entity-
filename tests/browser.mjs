@@ -50,9 +50,15 @@ try {
   await page.reload();
   await section('Mis citas');
   await page.getByText('pagada',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Consulta · Dra. Elena Vega',exact:true}).click();
+  const code=await page.getByRole('dialog',{name:'Ficha del World Model'}).locator('code').textContent();
+  await button('Cerrar ficha').click();
   await app('recepcion');
-  await operate('Confirmar llegada',page.locator('tr').filter({hasText:'Consulta · Dra. Elena Vega'}));
+  const consultation=page.locator('tr').filter({hasText:'Consulta · Dra. Elena Vega'});
+  await consultation.getByLabel('Código de llegada').fill(code);
+  await operate('Confirmar llegada',consultation);
   await app('vega');
+  await operate('Llamar a Ana');
   await operate('Abrir consulta');
   await operate('Firmar orden de laboratorio');
   await operate('Solicitar cirugía programada');

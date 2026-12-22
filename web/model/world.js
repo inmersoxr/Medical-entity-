@@ -76,7 +76,10 @@ export function fresh() {
   seedExtra(worlds[clinic]);
   seedUniverse(worlds[clinic],store,record);
   worlds[clinic].entities.paciente.attributes.name = 'Ana Martínez';
-  worlds[clinic].entities['prof-vega'].attributes.specialty = 'Cirugía general';
+  for (const key of ['prof-vega','franja-vega','franja-vega-2','franja-vega-3']) {
+    const item=worlds[clinic].entities[key];
+    store(worlds[clinic],key,{...item,attributes:{...item.attributes,parent:'consulta-304',...(key==='prof-vega'?{specialty:'Cirugía general'}:{})}});
+  }
   for (const key of new Set(Object.values(worlds[clinic].entities)
     .filter(entity => entity.type === 'Bed').map(entity => entity.attributes.parent))) {
     const room = worlds[clinic].entities[key];
@@ -114,6 +117,10 @@ export function upgradeTopology(snapshot) {
     });
   }
   next.topologyRevision = catalog.topologyRevision;
+  for (const key of ['prof-vega','franja-vega','franja-vega-2','franja-vega-3']) {
+    const item=world.entities[key];
+    if (item) store(world,key,{...item,attributes:{...item.attributes,parent:'consulta-304',...(key==='prof-vega'?{specialty:'Cirugía general'}:{})}});
+  }
   if (!next.universeRevision) {
     seedUniverse(world,store,record);
     world.entities.paciente.attributes.name='Ana Martínez';
@@ -125,7 +132,7 @@ export function upgradeTopology(snapshot) {
 }
 const exchanges = {
   [clinic]: ['Appointment', 'DiagnosticResult', 'SurgeryRequest'],
-  professional: ['DiagnosticOrder', 'Prescription', 'SurgeryRequest', 'Followup'],
+  professional: ['Appointment', 'Notification', 'DiagnosticOrder', 'Prescription', 'SurgeryRequest', 'Followup'],
   centro: ['Availability']
 };
 function professionalWorld(snapshot,key) {
@@ -146,7 +153,8 @@ export function publish(snapshot, source, target, entity, actor) {
   if (!allowed.includes(entity.type) || local?.entities['grant-' + target]?.state.status !== 'activo' ||
       remote?.entities['grant-' + source]?.state.status !== 'activo') throw Error('Intercambio no autorizado');
   const copy = structuredClone(entity);
-  delete copy.attributes.parent;
+  if (target!==clinic) delete copy.attributes.parent;
+  else if (remote.entities[copy.key]?.attributes.parent) copy.attributes.parent=remote.entities[copy.key].attributes.parent;
   copy.attributes.institution = source === clinic ? 'Clínica Santa Ana' : copy.attributes.institution ?? 'Clínica Santa Ana';
   copy.attributes.sourceWorld = source;
   store(remote, copy.key, copy);

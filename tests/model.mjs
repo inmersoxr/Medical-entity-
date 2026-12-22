@@ -20,7 +20,8 @@ function harness() {
     act('paciente','pagar',appointment);
     act('recepcion','llamar_turno',list('recepcion','ReceptionTurn').at(-1).key);
     act('recepcion','confirmar_cita',appointment);
-    act('recepcion','llegada',appointment);
+    act('recepcion','llegada',appointment,read('paciente',appointment).state.code);
+    act('vega','llamar_paciente',appointment);
     act('vega','abrir_consulta',appointment);
     return appointment;
   }

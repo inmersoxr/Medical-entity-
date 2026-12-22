@@ -12,6 +12,7 @@ ROOMS = [
     (1, 0, "entrada", "Recepción y acceso", "recepcion"),
     (1, 1, "consulta", "Consultorios", "medico"),
     (1, 1, "consulta2", "Consultorio 102", "medico"),
+    (1, 3, "consulta-304", "Consultorio 304 · Torre I", "medico"),
     (2, 1, "sala", "Hospitalización y enfermería", "enfermeria"),
     (2, 1, "habitacion2", "Habitación 204", "enfermeria"),
     (2, 0, "urgencias", "Emergencias", "enfermeria"),

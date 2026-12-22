@@ -13,7 +13,7 @@ const freeBeds = ({ entities, entity }) => candidates(entities, 'Bed')
   .filter(bed => bed.key !== entity.state.bed).map(bed => option(bed, status(bed, 'disponible')));
 const availablePatients = ({ entities }) => {
   const admitted = candidates(entities, 'Admission').filter(e => status(e,'activa')).map(e => e.attributes.patient);
-  return candidates(entities, 'Patient').map(e => option(e, !admitted.includes(e.key)));
+  return candidates(entities, 'Patient').filter(e=>!e.attributes.historical).map(e => option(e, !admitted.includes(e.key)));
 };
 function roomOptions({ entities, entity }) {
   return candidates(entities, 'OperatingRoom').filter(room =>
@@ -43,6 +43,8 @@ function pay(ctx) {
     { amount:45, currency:'USD', classification:'ingreso', parent:'entrada', patient, appointment:entity.key });
   add('Invoice', 'Comprobante simulado de consulta', 'emitido', { patient, appointment:entity.key, subject:receipt.key, amount:45, currency:'USD' });
   add('Reminder', 'Recordatorio · consulta a las ' + time, 'programado', { patient, appointment:entity.key, parent:entity.attributes.parent });
+  ctx.update(entity.key,{ code:crypto.randomUUID(), payment:'aprobado' });
+  add('Notification','Cita confirmada','nueva',{ patient,appointment:entity.key });
   add('ReceptionTurn', 'Turno de consulta · ' + time, 'pendiente', { patient, appointment:entity.key, parent:'entrada' });
   send(doctor, read(entity.key));
 }
@@ -100,15 +102,46 @@ function requirePrepared(ctx) {
 export const rules = {
   reset: step('direccion','Scenario',undefined,undefined,'Restablecer ensayo'),
   reservar: step('paciente','Slot','disponible','reservada','Reservar cita', ctx => {
-    const { doctor, parent, time = '09:30' } = ctx.entity.attributes;
+    const { doctor, parent, time = '09:30', date = '2026-12-02' } = ctx.entity.attributes;
+    check(!ctx.list('Appointment').some(item=>item.attributes.patient===ctx.actor.key && item.attributes.date===date && item.attributes.time===time && item.state.status!=='cancelada'),'Ana tiene otra cita en esa hora');
     const professional = ctx.read('prof-' + doctor);
     const appointment = ctx.add('Appointment', 'Consulta · ' + professional.attributes.name, 'reservada',
-      { patient:ctx.actor.key, doctor, slot:ctx.entity.key, parent:professional.attributes.parent ?? parent, time });
+      { patient:ctx.actor.key, doctor, slot:ctx.entity.key, parent:professional.attributes.parent ?? parent, time, date });
     ctx.send(doctor, appointment);
   }),
   pagar: step('paciente','Appointment','reservada','pagada','Simular pago', pay),
+  rechazar_pago: step('paciente','Appointment','reservada',null,'Probar pago rechazado',ctx=>{
+    ctx.update(ctx.entity.key,{payment:'rechazado'});
+    ctx.add('PaymentAttempt','Intento simulado rechazado','rechazado',{patient:ctx.entity.attributes.patient,appointment:ctx.entity.key});
+  }),
+  cancelar_cita: step('paciente','Appointment',['reservada','pagada'],'cancelada','Cancelar cita',ctx=>{
+    const {slot,patient}=ctx.entity.attributes;
+    ctx.update(slot,{status:'disponible'});
+    ctx.update(ctx.entity.key,{code:null});
+    for (const e of [...ctx.list('Reminder'),...ctx.list('ReceptionTurn')]) {
+      if (e.attributes.appointment===ctx.entity.key) ctx.update(e.key,{status:'cancelado'});
+    }
+    if (ctx.entity.state.status==='pagada')
+      ctx.add('LedgerEntry','Reembolso simulado','registrado',{amount:45,currency:'USD',classification:'egreso',patient,appointment:ctx.entity.key});
+    publicClinicCase(ctx,ctx.entity.key);
+  }),
+  reprogramar_cita: step('paciente','Appointment',['reservada','pagada'],null,'Reprogramar cita',ctx=>{
+    const next=ctx.read(ctx.option);
+    const time=next.attributes.time||'09:30';
+    const date=next.attributes.date||'2026-12-02';
+    check(!ctx.list('Appointment').some(e=>e.key!==ctx.entity.key&&e.attributes.patient===ctx.actor.key&&e.attributes.date===date&&e.attributes.time===time&&e.state.status!=='cancelada'),
+      'Ya existe otra cita en ese horario');
+    ctx.update(ctx.entity.attributes.slot,{status:'disponible'});
+    ctx.update(next.key,{status:'reservada'});
+    ctx.update(ctx.entity.key,ctx.entity.state.code?{code:crypto.randomUUID()}:{},{slot:next.key,time,date});
+    for (const reminder of ctx.list('Reminder')) if (reminder.attributes.appointment===ctx.entity.key)
+      ctx.update(reminder.key,{}, {name:'Recordatorio · consulta a las '+time});
+    publicClinicCase(ctx,ctx.entity.key);
+  },({entities,entity})=>candidates(entities,'Slot').filter(slot=>slot.attributes.doctor===entity.attributes.doctor&&slot.key!==entity.attributes.slot)
+    .map(slot=>option(slot,status(slot,'disponible')))),
   cobrar: step('recepcion','Appointment','reservada','pagada','Confirmar pago simulado', pay),
-  llegada: step('recepcion','Appointment','pagada','en consulta','Confirmar llegada', ctx => {
+  llegada: step('recepcion','Appointment','pagada','en espera','Confirmar llegada', ctx => {
+    check(!ctx.entity.state.code || ctx.option === ctx.entity.state.code,'El código no corresponde a la cita');
     for (const item of [...ctx.list('Reminder'), ...ctx.list('ReceptionTurn')])
       if (item.attributes.appointment === ctx.entity.key) ctx.update(item.key, { status:'completado' });
     publicClinicCase(ctx, ctx.entity.key);
@@ -119,7 +152,18 @@ export const rules = {
     ctx.update(ctx.entity.key, { confirmed:true });
     publicClinicCase(ctx, ctx.entity.key);
   }),
+  llamar_paciente: step('medico','Appointment','en espera','en consulta','Llamar a Ana',ctx=>{
+    ctx.send('santaana',ctx.read(ctx.entity.key));
+    ctx.send('santaana',appointmentCase(ctx,'Notification','Puedes pasar a consulta','nueva',{appointment:ctx.entity.key}));
+  }),
   abrir_consulta: step('medico','Appointment','en consulta','consulta abierta','Abrir consulta'),
+  registrar_clinica: step('medico','Appointment','consulta abierta',null,'Registrar antecedentes y síntomas',ctx=>{
+    const text=String(ctx.option??'').trim();
+    check(text.length>=12&&text.length<=500,'Registra entre 12 y 500 caracteres de información sintética');
+    ctx.add('ClinicalNote','Anotación clínica de la consulta','registrada',{
+      doctor:ctx.actor.key,patient:ctx.entity.attributes.patient,encounter:ctx.entity.key,summary:text
+    });
+  }),
   orden_lab: step('medico','Appointment',['en consulta','consulta abierta'],null,'Firmar orden de laboratorio', diagnostic('laboratorio')),
   orden_imagen: step('medico','Appointment',['en consulta','consulta abierta'],null,'Firmar orden de imagenología', diagnostic('imagenologia')),
   programar_estudio: step('diagnostico','DiagnosticOrder','solicitada','programada','Programar examen', ctx => {
@@ -311,6 +355,8 @@ export function createActions(snapshot, actor, entity) {
     if (role !== actor.role || rule.kind !== entity.type || !states.includes(entity.state.status)) return [];
     if (command === 'confirmar_cita' && entity.state.confirmed) return [];
     const alternatives = rule.options?.({ entities, entity });
-    return [{ command, label:rule.label, ...(alternatives ? { alternatives } : {}) }];
+    const input = command==='llegada' && entity.state.code ? {label:'Código de llegada',camera:true} :
+      command==='registrar_clinica' ? {label:'Antecedentes, síntomas y observaciones'} : undefined;
+    return [{ command, label:rule.label, ...(alternatives ? { alternatives } : {}), ...(input ? {input} : {}) }];
   });
 }
