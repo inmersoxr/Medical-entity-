@@ -177,8 +177,16 @@ export function Twin({ world, selected, select, tower, floor, layer, overlays, s
             attached.push([node,ids.get(node.parent.userData.spatialId)]);
           }
         });
-        for (const [node,anchor] of attached) {node.castShadow=true;node.receiveShadow=true;anchor.add(node);}
-        setInterior({key:floor,status:'ready'});
+        const bounds=new THREE.Box3();
+        for (const [node,anchor] of attached) {
+          node.castShadow=true;
+          node.receiveShadow=true;
+          anchor.add(node);
+          bounds.expandByObject(node);
+        }
+        const center=bounds.isEmpty()?null:bounds.getCenter(new THREE.Vector3()).toArray();
+        const extent=bounds.getSize(new THREE.Vector3());
+        setInterior({key:floor,status:'ready',center,span:Math.max(extent.x,extent.z)});
         render();
       }).catch(()=>{
         if (!cancelled) setInterior({key:floor,status:'missing'});
@@ -222,11 +230,13 @@ export function Twin({ world, selected, select, tower, floor, layer, overlays, s
     const overviewDistance=Math.max(168,150/Math.max(aspect(),.65));
     const center=new THREE.Vector3(0,3,14);
     const destination=new THREE.Vector3(-overviewDistance*.35,overviewDistance*.49,-overviewDistance*.89);
-    let spread=separate?61:floor?(leaf?11:21):46;
+    const fit=floor===interior.key&&interior.status==='ready'&&!leaf&&!separate&&interior.center;
+    let spread=separate?61:floor?(leaf?11:fit?Math.max(21,interior.span*1.06):26):46;
     if (!target) spread=85;
     const camera=project(Boolean(isometric||aerial),spread*.67);
     if (target) {
-      target.getWorldPosition(center);
+      if (fit) center.fromArray(interior.center);
+      else target.getWorldPosition(center);
       destination.copy(center).add(aerial?new THREE.Vector3(0,spread*1.55,.55):
         new THREE.Vector3(-spread*.66,spread*1.04,tower==='torre2'?spread:-spread));
     } else if (aerial) {
@@ -249,7 +259,7 @@ export function Twin({ world, selected, select, tower, floor, layer, overlays, s
     };
     frame=requestAnimationFrame(move);
     return ()=>cancelAnimationFrame(frame);
-  },[loaded,tower,floor,selected,separate,aerial,isometric]);
+  },[loaded,tower,floor,selected,separate,aerial,isometric,interior]);
 
   useEffect(() => {
     if (!loaded || !runtime.current) return;

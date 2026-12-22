@@ -56,7 +56,14 @@ function closeTasks(ctx, reference) {
     if (task.attributes.subject === reference && ['asignada','en limpieza'].includes(task.state.status)) ctx.update(task.key, { status:'completada' });
   }
 }
+function assignCleaningWorker(ctx,task) {
+  if (!task.state.staffId) {
+    const worker=ctx.list('Staff').find(item=>item.attributes.unit==='limpieza'&&item.state.status!=='ausente');
+    if (worker) ctx.update(task.key,{staffId:worker.key});
+  }
+}
 function cleanResource(ctx) {
+  if (ctx.entity.type==='CleaningTask') assignCleaningWorker(ctx,ctx.entity);
   const resource = ctx.entity.attributes.subject ? ctx.read(ctx.entity.attributes.subject) : ctx.entity;
   if (resource.type === 'Bed') {
     check(status(resource, 'sucia'), 'La cama no está pendiente de limpieza');
@@ -73,7 +80,7 @@ function inspect(ctx) {
 }
 function nursingAssignment(ctx, bed, patient, admission) {
   ctx.add('NursingTask', 'Ronda · ' + bed.attributes.name, 'pendiente',
-    { bed:bed.key, admission, patient, parent:bed.attributes.parent });
+    { bed:bed.key, admission, patient, parent:bed.attributes.parent,staffId:'enf-santos' });
 }
 export function changeStock(ctx, key, delta, source, description) {
   const item = ctx.read(key);
@@ -231,7 +238,7 @@ export const rules = {
   ingreso: step('admisiones','Bed','disponible','ocupada','Asignar cama', ctx => {
     const patient = ctx.read(ctx.option);
     const admission = ctx.add('Admission',patient.attributes.name + ' · estancia','activa',
-      { patient:patient.key, parent:ctx.entity.attributes.parent },{ bed:ctx.entity.key,arrivedAt:ctx.next.clock.at });
+      { patient:patient.key, parent:ctx.entity.attributes.parent,responsible:'enf-santos' },{ bed:ctx.entity.key,arrivedAt:ctx.next.clock.at });
     nursingAssignment(ctx,ctx.entity,patient.key,admission.key);
   }, availablePatients),
   traslado: step('admisiones','Admission','activa',null,'Trasladar estancia', ctx => {
@@ -269,6 +276,7 @@ export const rules = {
       { subject:bed.key, parent:bed.attributes.parent });
   }),
   comenzar_limpieza: step('limpieza','CleaningTask','asignada','en limpieza','Iniciar acondicionamiento',ctx=>{
+    assignCleaningWorker(ctx,ctx.entity);
     ctx.update(ctx.entity.key,{startedAt:ctx.next.clock.at});
   }),
   limpiar: step('limpieza','CleaningTask',['asignada','en limpieza'],null,'Confirmar limpieza',cleanResource),

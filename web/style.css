@@ -554,3 +554,26 @@ td small { display: block; }
 .monitor-mosaic small {display:block;}
 .map-observations > button {margin:0 8px 8px;}
 @media(max-width:920px) {.monitor-layout {grid-template-columns:1fr;}}
+
+.personnel-home {display:grid;gap:12px;}
+.personnel-directory header input {width:min(230px,52vw);}
+.staff-family-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(218px,1fr));gap:8px;padding:0 12px 12px;}
+.staff-family-grid button,.personnel-rows button {display:grid;align-items:center;gap:9px;text-align:left;background:white;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;min-height:52px;}
+.staff-family-grid button {grid-template-columns:35px 1fr 16px;}
+.staff-family-grid button:hover,.personnel-rows button:hover {background:#eaf6f0;}
+.staff-family-grid small,.personnel-rows small,.staff-profile-id small {display:block;color:var(--muted);}
+.personnel-filters {display:flex;flex-wrap:wrap;gap:7px 11px;padding:0 12px 10px;}
+.personnel-filters label {display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);}
+.personnel-filters select {max-width:215px;}
+.personnel-rows {display:grid;gap:6px;padding:0 12px 10px;}
+.personnel-rows button {grid-template-columns:42px minmax(0,1fr) auto 16px;}
+.person-avatar {display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#e0f2e9;color:#136a55;font-weight:750;flex:0 0 auto;object-fit:cover;}
+.staff-profile-id {display:flex;align-items:center;gap:9px;padding:8px 0;}
+.staff-profile {margin-top:9px;}
+.staff-profile .period-tabs {display:flex;flex-wrap:wrap;gap:2px;}
+.staff-profile .period-tabs button {font-size:11px;padding:4px 7px;}
+.staff-profile > .outline {margin:7px 0;}
+.staffing-overview > div {display:grid;grid-template-columns:repeat(auto-fit,minmax(87px,1fr));gap:5px;padding:0 12px 10px;}
+.staffing-overview h2 {display:flex;align-items:center;gap:7px;}
+.staffing-overview > div > button {display:grid;justify-items:start;text-align:left;padding:5px 7px;background:#f5faf8;border:1px solid #d6e9df;border-radius:7px;color:var(--ink);}
+.staffing-overview > div > button strong {font-size:19px;}

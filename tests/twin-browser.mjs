@@ -25,6 +25,7 @@ async function open(actor,view) {
 }
 async function floorReady() {
   await page.locator('.canvas[data-floor-detail="ready"]').waitFor({timeout:30000});
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
 }
 try {
   await open('direccion','gemelo');
@@ -37,6 +38,7 @@ try {
   await page.screenshot({path:dest+'/gemelo-planta-quirurgica.png',animations:'disabled'});
   await page.getByLabel('Localizar entidad').selectOption('qx2');
   await detail().getByRole('heading',{name:'Quirófano 02',exact:true}).waitFor();
+  await floorReady();
   await page.screenshot({path:dest+'/gemelo-quirofano-02.png',animations:'disabled'});
   await tree().getByRole('button',{name:'Campus',exact:true}).click();
   await page.getByLabel('Torre',{exact:true}).selectOption('torre4');

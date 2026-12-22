@@ -22,9 +22,10 @@ export function CameraStill({camera,tracks,active,onTrack}) {
       {tracks.map(track=>{
         const [x,y,width,height]=track.frame;
         return <button key={track.key} className="vision-box" aria-pressed={track.key===active}
-          aria-label={track.anonymousId+(track.dwell>0?' · '+track.dwell+' min de permanencia':' · presencia detectada')}
+          aria-label={track.displayName||
+            track.anonymousId+(track.dwell>0?' · '+track.dwell+' min de permanencia':' · presencia detectada')}
           style={{left:x*100+'%',top:y*100+'%',width:width*100+'%',height:height*100+'%'}}
-          onClick={()=>onTrack(track)}><span>{track.anonymousId}{track.dwell>0&&' · '+track.dwell+' min'}</span></button>;
+          onClick={()=>onTrack(track)}><span>{track.displayName||track.anonymousId}{track.dwell>0&&' · '+track.dwell+' min'}</span></button>;
       })}
     </div>
     <figcaption><span><Camera size={15}/>{camera.attributes.name}</span>
@@ -49,11 +50,13 @@ export function SecurityMonitor({world,renderMap,actions,open,initialKey}) {
   const detections=useMemo(()=>{
     const byCamera=new Map();
     for (const item of world.entities) if (item.type==='Observation'&&item.attributes.tracks) byCamera.set(item.attributes.source,item);
-    return [...byCamera.values()].flatMap(item=>item.attributes.tracks.map(track=>({
-      ...track,key:item.key+'/'+track.anonymousId,camera:item.attributes.source,location:item.attributes.parent,
-      dwell:item.attributes.dwellMinutes,time:item.attributes.observedAt
-    })));
-  },[world.entities]);
+    return [...byCamera.values()].flatMap(item=>item.attributes.tracks.map(track=>{
+      const person=index.get(track.association?.person);
+      return {...track,key:item.key+'/'+track.anonymousId,camera:item.attributes.source,location:item.attributes.parent,
+        dwell:item.attributes.dwellMinutes,time:item.attributes.observedAt,person:person?.key,
+        displayName:person?[person.attributes.name,person.attributes.responsibility].filter(Boolean).join(' · '):''};
+    }));
+  },[world.entities,index]);
   const activeTracks=detections.filter(item=>item.camera===cameraKey);
   const mapTracks=floor ? detections.filter(item=>sourcePath(index,item.camera).floor===floor) : [];
   const mosaic=cameras.filter(item=>item.type==='Camera'&&(!floor||sourcePath(index,item.key).floor===floor));
@@ -73,6 +76,7 @@ export function SecurityMonitor({world,renderMap,actions,open,initialKey}) {
   function chooseTrack(track) {
     chooseCamera(track.camera);
     setActive(track.key);
+    if (track.person) open(track.person);
   }
   function chooseFloor(key) {
     setFloor(key);
@@ -100,7 +104,7 @@ export function SecurityMonitor({world,renderMap,actions,open,initialKey}) {
         }})}
       {mapTracks.length>0&&<section className="panel map-observations"><header><h2>Observaciones en el piso</h2></header>
         {mapTracks.map(track=><button key={track.key} className="outline" aria-pressed={active===track.key} onClick={()=>chooseTrack(track)}>
-          <MapPin size={15}/> {track.anonymousId} · {index.get(track.camera)?.attributes.name}
+          <MapPin size={15}/> {track.displayName||track.anonymousId} · {index.get(track.camera)?.attributes.name}
         </button>)}
       </section>}
     </div>

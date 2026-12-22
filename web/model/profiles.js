@@ -22,7 +22,7 @@ export const profiles = {
   mantenimiento: { role: 'mantenimiento', label: 'Mantenimiento biomédico', group: 'Operaciones' },
   abastecimiento: { role: 'abastecimiento', label: 'Abastecimiento e inventarios', group: 'Operaciones' },
   compras: { role: 'compras', label: 'Compras', group: 'Gestión' },
-  personal: { role: 'personal', label: 'Recursos humanos', group: 'Gestión' },
+  personal: { role: 'personal', label: 'Personal', group: 'Gestión' },
   finanzas: { role: 'finanzas', label: 'Finanzas y administración', group: 'Gestión' },
   seguridad: { role: 'seguridad', label: 'Seguridad y Spatial Intelligence', group: 'Operaciones' },
   logistica: { role: 'logistica', label: 'Servicios generales y logística', group: 'Operaciones' },
@@ -59,14 +59,14 @@ export const views = {
   mantenimiento: [['Equipos biomédicos', ['Equipment']], ['Preventivos y órdenes', ['WorkOrder']]],
   abastecimiento: [['Existencias y consumo', ['Inventory', 'StockMovement']], ['Reposición departamental', ['Purchase', 'ServiceRequest']]],
   compras: [['Solicitudes y órdenes', ['Purchase']], ['Proveedores', ['Supplier']]],
-  personal: [['Personal y servicios', ['Staff', 'OrganizationUnit']], ['Turnos y asignaciones', ['Shift', 'SurgicalTeam']]],
+  personal: [['Personal y servicios', ['Staff', 'OrganizationUnit','StaffTeam','StaffDocument']], ['Turnos y asignaciones', ['Shift', 'SurgicalTeam']]],
   finanzas: [['Ingresos y facturación', ['LedgerEntry', 'Invoice','Episode']], ['Compras y egresos', ['Purchase', 'Supplier']]],
   seguridad: [['Centro espacial', ['Camera', 'Sensor', 'Observation']], ['Incidencias e intervenciones', ['Incident', 'AccessIncident','Intervention']]],
   logistica: [['Rutas y distribución', ['Purchase', 'StockMovement']], ['Lavandería y alimentación', ['ServiceRequest']]],
   calidad: [['Inspecciones habilitantes', ['Bed', 'OperatingRoom', 'CleaningTask']], ['Protocolos y verificaciones', ['Protocol', 'Inspection', 'WorkOrder']]],
   direccion: [
     ['Centro de operaciones', ['Appointment', 'Bed', 'OperatingRoom', 'SurgeryRequest', 'Inventory','Episode', 'Incident', 'Scenario']],
-    ['Actividad institucional', ['Admission', 'ProfessionalReference', 'Slot', 'NursingTask', 'CleaningTask', 'SurgicalTeam', 'Shift', 'OrganizationUnit', 'Staff', 'ServiceRequest', 'WorkOrder', 'Inspection', 'SurgerySchedule','CareTask']],
+    ['Actividad institucional', ['Admission', 'ProfessionalReference', 'Slot', 'NursingTask', 'CleaningTask', 'SurgicalTeam', 'Shift', 'OrganizationUnit', 'Staff','StaffTeam','StaffDocument', 'ServiceRequest', 'WorkOrder', 'Inspection', 'SurgerySchedule','CareTask']],
     ['Recursos y finanzas', ['Equipment', 'SterileKit', 'Inventory', 'Purchase', 'LedgerEntry', 'Invoice', 'StockMovement', 'Supplier']],
     ['Seguridad y cobertura', ['Camera', 'Sensor', 'Observation', 'Incident','AccessIncident', 'Intervention']]
   ]

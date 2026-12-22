@@ -1,6 +1,8 @@
 import catalog from './catalog.json' with { type: 'json' };
 import { profiles, spatialTypes, views } from './profiles.js';
 import { rules, createActions, changeStock } from './commands.js';
+import { personnelRevision,seedPersonnel } from './personnel.js';
+import { detectionFor } from './spatial-observations.js';
 import { census, physicianProfiles, seedUniverse } from './universe.js';
 import { locationsForScenes,moment,scenes } from './scenes.js';
 
@@ -10,6 +12,8 @@ const at = () => new Date().toISOString();
 const relationshipFields = {
   parent: 'ubicadoEn', patient: 'concierneA', doctor: 'atiende', order: 'derivaDe', result: 'usaResultado',
   encounter: 'duranteConsulta', appointment: 'recuerda', bed: 'asignadoA', equipment: 'usaEquipo',
+  professional:'representa', personnel:'identidadInstitucional', supervisor:'reportaA',
+  team:'integraEquipo', departmentId:'perteneceA', responsible:'responsable', admission:'duranteEstancia',
   room: 'asignadoA', supplier: 'provee', subject: 'actúaSobre', unit: 'perteneceA', source: 'observadoPor', shift: 'asignadoAlTurno', staffId: 'operadoPor'
 };
 export function record(key, type, name, status, attrs = {}, state = {}) {
@@ -71,8 +75,8 @@ function seedExtra(world) {
     record('alimentacion', 'ServiceRequest', 'Entrega de bandejas de hospitalización', 'solicitada', { parent: 'sala', service: 'Alimentación', quantity: 8 }),
     record('pr-limpieza', 'Protocol', 'Liberación de habitación', 'vigente', { summary: 'Limpieza registrada, superficies verificadas y recursos repuestos.' }),
     record('pr-qx', 'Protocol', 'Liberación de quirófano', 'vigente', { summary: 'Verificar limpieza, instrumental y estado operativo de sala.' }),
-    record('estancia-activa', 'Admission', 'Ana Torres · estancia de demostración', 'activa', { patient: 'ana', parent: 'sala' }, { bed: 'cama02' }),
-    record('ronda-activa', 'NursingTask', 'Ronda de cama H-02 · 10:00', 'pendiente', { bed: 'cama02', admission: 'estancia-activa', parent: 'sala' }),
+    record('estancia-activa', 'Admission', 'Ana Torres · estancia de demostración', 'activa', { patient: 'ana', parent: 'sala',responsible:'enf-santos' }, { bed: 'cama02' }),
+    record('ronda-activa', 'NursingTask', 'Ronda de cama H-02 · 10:00', 'pendiente', { bed: 'cama02', admission: 'estancia-activa', parent: 'sala',staffId:'enf-santos' }),
     record('stock-ropa', 'Inventory', 'Ropa hospitalaria limpia', 'abierto', { parent: 'gestion', minimum: 8, sku: 'LIN-01' }, { quantity: 18, warehouse: 0 }),
     record('cita-dia', 'Appointment', 'Consulta de seguimiento · Ana Torres', 'pagada', { patient: 'ana', doctor: 'mora', parent: 'consulta2', time: '11:20' }),
     record('turno-dia', 'ReceptionTurn', 'Turno A-015 · 11:20', 'pendiente', { appointment: 'cita-dia', parent: 'entrada' })
@@ -88,6 +92,18 @@ function seedExtra(world) {
     }
   }
 }
+function ensurePersonnel(world) {
+  seedPersonnel(world,store,record,['vega','mora',...Object.keys(physicianProfiles)]);
+  const camera=world.entities['camara-ascensores'];
+  if (camera&&!world.entities['observacion-demo-ascensores']) {
+    store(world,'observacion-demo-ascensores',record('observacion-demo-ascensores','Observation',
+      'Cruce por vestíbulo de ascensores · simulado','confirmada',{
+        source:camera.key,parent:camera.attributes.parent,count:1,flow:1,threshold:18,samples:[0,1],
+        observedAt:moment(0),tracks:detectionFor(camera)
+      }));
+  }
+}
+
 export function fresh() {
   const worlds = Object.fromEntries(Object.entries(catalog.worlds).map(([key, source]) => {
     const world = { key, entities: {}, relations: [], events: [], memory: {}, capabilities: {} };
@@ -103,6 +119,7 @@ export function fresh() {
     store(worlds[clinic],key,{...item,attributes:{...item.attributes,parent:'consulta-304',...(key==='prof-vega'?{specialty:'Cirugía general'}:{})}});
   }
   updateRoomCapacity(worlds[clinic]);
+  ensurePersonnel(worlds[clinic]);
   for (const doctor of ['vega', 'mora']) {
     store(worlds[doctor], 'grant-centro', record('grant-centro','WorldGrant','Centro Médico del Austro · ficticio','activo',
       { peer: 'centro', scope: 'Disponibilidad profesional' }));
@@ -123,7 +140,7 @@ export function fresh() {
 }
 // Add or update architectural records without resetting the rehearsal or its receipts.
 export function upgradeTopology(snapshot) {
-  if ((snapshot.topologyRevision ?? 0) >= catalog.topologyRevision && snapshot.universeRevision>=2) return snapshot;
+  if ((snapshot.topologyRevision ?? 0) >= catalog.topologyRevision && snapshot.universeRevision>=2 && snapshot.personnelRevision>=personnelRevision) return snapshot;
   const next = structuredClone(snapshot);
   const world = next.worlds[clinic];
   for (const item of catalog.worlds[clinic]) {
@@ -147,6 +164,10 @@ export function upgradeTopology(snapshot) {
   updateRoomCapacity(world);
   seedSecurityAgent(world);
   next.universeRevision=2;
+  if ((next.personnelRevision??0)<personnelRevision) {
+    ensurePersonnel(world);
+    next.personnelRevision=personnelRevision;
+  }
   next.revision++;
   return next;
 }
@@ -188,10 +209,18 @@ function actorFor(key) {
   if (!Object.hasOwn(profiles, key)) throw Error('Aplicación no reconocida');
   return { ...profiles[key], key, space: profiles[key].space ?? clinic };
 }
+function canSeeStaff(role,entity) {
+  if (['direccion','personal'].includes(role)) return true;
+  if (role==='seguridad') return entity.attributes.unit==='seguridad'||entity.attributes.monitoringEligible;
+  return ['enfermeria','intensivos','quirofano','anestesia','limpieza','mantenimiento','logistica','recepcion','admisiones',
+    'laboratorio','imagenologia','farmacia'].includes(role)&&entity.attributes.unit===role;
+}
 function visible(entity, actor) {
   const attr = entity.attributes;
   const type = entity.type;
   if (attr.historical) return false;
+  if (type==='Staff') return canSeeStaff(actor.role,entity);
+  if (type==='StaffDocument') return ['direccion','personal'].includes(actor.role);
   if (['Camera','Sensor'].includes(type)&&!['direccion','seguridad','mantenimiento'].includes(actor.role)) return false;
   if (!views[actor.role].some(([, types]) => types.includes(type)) && !spatialTypes.includes(type)) return false;
   if (['CareTask','CareRecord'].includes(type) && actor.role!=='medico' && actor.role!=='direccion' && attr.department!==actor.role) return false;
@@ -203,6 +232,17 @@ function visible(entity, actor) {
 function project(entity, actor) {
   const {code, ...state}=entity.state;
   if (code && actor.role!=='paciente') entity={...entity,state};
+  if (entity.type==='Staff'&&!['direccion','personal'].includes(actor.role)) {
+    const {name,institutionalId,unit,department,departmentId,family,responsibility,parent,portrait}=entity.attributes;
+    const allowed=actor.role==='seguridad'&&unit!=='seguridad'
+      ? {name,institutionalId,department,responsibility,portrait}
+      : {name,institutionalId,unit,department,departmentId,family,responsibility,parent,portrait};
+    return {...entity,attributes:allowed,state:{status:'activo'}};
+  }
+  if (entity.type==='CleaningTask'&&actor.role==='limpieza') {
+    const {patient,doctor,...attributes}=entity.attributes;
+    return {...entity,attributes};
+  }
   if (!['laboratorio','imagenologia'].includes(actor.role) && entity.type==='DiagnosticOrder') {
     const { draft, reference, ...state }=entity.state;
     return {...entity,state};
@@ -288,8 +328,8 @@ export function readEntity(snapshot, key, id) {
   const entity = local.entities[id];
   if (!entity || !visible(entity, actor)) throw Error('Entidad no disponible para esta aplicación');
   const outgoing=local.relations.filter(edge=>edge.source===id&&local.entities[edge.target]&&visible(local.entities[edge.target],actor));
-  const incoming=spatialTypes.includes(entity.type) ? local.relations.filter(edge=>edge.target===id&&
-    ['ubicadoEn','asignadoA','usaEquipo'].includes(edge.type)&&visible(local.entities[edge.source],actor))
+  const incoming=(spatialTypes.includes(entity.type)||entity.type==='Staff') ? local.relations.filter(edge=>edge.target===id&&
+    ['ubicadoEn','asignadoA','usaEquipo','actúaSobre','operadoPor','responsable','duranteEstancia','identidadInstitucional'].includes(edge.type)&&visible(local.entities[edge.source],actor))
     .map(edge=>({source:id,target:edge.source,type:edge.type==='ubicadoEn'?'contiene':'vinculadoCon'})).slice(0,35) : [];
   return { entity:project(entity,actor), events: local.events.filter(e => e.subject === id && (['laboratorio','imagenologia'].includes(actor.role) || e.type !== 'entidad.actualizada' || entity.type !== 'DiagnosticOrder')).slice(-18).reverse().map(projectEvent),
     relations:[...outgoing,...incoming] };

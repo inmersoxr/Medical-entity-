@@ -10,5 +10,6 @@ export function detectionFor(camera,restricted=false) {
   const capture=captures[camera.attributes.capture];
   if (!capture) return [];
   return [{anonymousId:'P-01',frame:capture.frame,position:capture.position,
-    state:restricted?'permanencia':'detectada'}];
+    state:restricted?'permanencia':'detectada',
+    ...(camera.attributes.capture==='ascensores'?{association:{person:'enf-santos',source:'Identidad ficticia vinculada en el ensayo'}}:{})}];
 }

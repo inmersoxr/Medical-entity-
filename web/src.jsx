@@ -8,6 +8,7 @@ import { activeMembership, startingApp, SessionPanel, Presentation } from './Ses
 import { profiles, spatialTypes, views } from './model/profiles.js';
 import { layers } from './layers.js';
 import { BedCapacity, RecordCollection, SurgeryAgenda, SurgeryCalendar, WorkspaceHome, sectionIcon } from './ui/workspaces.jsx';
+import { PersonnelHome,StaffProfile } from './ui/Personnel.jsx';
 import { SecurityMonitor } from './ui/SpatialFeeds.jsx';
 import { SpatialContext } from './ui/SpatialContext.jsx';
 import { relatedAt, spatialAnchor, spatialPath, spatialWorld } from './ui/locations.js';
@@ -25,7 +26,7 @@ const types = {
   Intervention:'Intervención', Admission:'Estancia', NursingTask:'Tarea de enfermería', StockMovement:'Movimiento de stock',
   OrganizationUnit:'Unidad', Campus:'Campus', Institution:'Institución', Followup:'Seguimiento', ReceptionTurn:'Turno de recepción',
   Episode:'Episodio asistencial', CareTask:'Tarea asistencial', CareOrder:'Orden de cuidado', CareRecord:'Registro asistencial',
-  ClinicalDocument:'Informe clínico', VisitGrant:'Autorización de visita', Staff:'Personal', Supplier:'Proveedor', ServiceRequest:'Servicio interno', Protocol:'Protocolo', Inspection:'Inspección', Patient:'Paciente'
+  ClinicalDocument:'Informe clínico', StaffDocument:'Documento de personal', StaffTeam:'Equipo profesional', VisitGrant:'Autorización de visita', Staff:'Personal', Supplier:'Proveedor', ServiceRequest:'Servicio interno', Protocol:'Protocolo', Inspection:'Inspección', Patient:'Paciente'
 };
 const roleCopy = {
   direccion:'Operación, recursos y servicios del campus', paciente:'Tu salud, siempre contigo',
@@ -208,6 +209,10 @@ function Dashboard({world,chooseApp,navigate,open,locate}) {
     ['Bed','CareTask','NursingTask','CleaningTask','Equipment','OperatingRoom','SurgerySchedule'].includes(item.type));
   const openIssues=[...data('Incident'),...data('AccessIncident'),...data('CleaningTask'),...data('WorkOrder')]
     .filter(item=>!['resuelto','completada','cerrada','realizada'].includes(item.state.status)).slice(-4).reverse();
+  const staff=data('Staff');
+  const staffByTower=Map.groupBy(staff,item=>spatialPath(spatialIndex,item.key).find(location=>location.type==='Tower')?.key??'');
+  const shifts=data('Shift');
+  const activeStaff=new Set(shifts.filter(item=>item.state.status==='activo'&&item.state.staffId).map(item=>item.state.staffId));
   const surgeries=data('SurgerySchedule').filter(item=>item.state.status==='programada').sort((a,b)=>
     ((a.attributes.date??'')+(a.attributes.time??'')).localeCompare((b.attributes.date??'')+(b.attributes.time??''))).slice(0,4);
 
@@ -259,6 +264,14 @@ function Dashboard({world,chooseApp,navigate,open,locate}) {
         </div>
       </section>
     </div>
+    <section className="panel staffing-overview">
+      <header><div><h2><Users size={18}/> Personal y cobertura</h2><small>{activeStaff.size} en servicio · {staff.length} personas registradas</small></div>
+        <button className="outline" onClick={()=>navigate('personal')}>Explorar personal<ArrowRight size={16}/></button></header>
+      <div>{[...staffByTower].map(([key,entries])=><button key={key}
+        onClick={()=>key?locate(key,'Personal'):navigate('personal')}>
+        <strong>{entries.length}</strong><small>{spatialIndex.get(key)?.attributes.name||'Sin torre asignada'}</small>
+      </button>)}</div>
+    </section>
     <div className="hoc-lower">
       {period&&<section className="panel hoc-list"><header><h2><Activity size={18}/> Actividad del período</h2></header>
         {[
@@ -378,7 +391,7 @@ function App() {
   const [world,setWorld] = useState(null);
   const [view,setView] = useState(()=>{
     const value=new URLSearchParams(location.search).get('vista');
-    if (value==='gemelo'||value==='espacial') return value;
+    if (['gemelo','espacial','personal'].includes(value)) return value;
     return /^\d+$/.test(value??'') ? Number(value) : 'inicio';
   });
   const [kind,setKind]=useState('');
@@ -574,8 +587,9 @@ function App() {
           <dl>{selected.attributes.evidence.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
           <small>Documento de demostración sin uso clínico.</small>
         </section>}
-        {view==='gemelo' && <SpatialContext item={selected} {...{world,related}} path={locationPath} open={choose}/>}
-        {details?.entity.key === selected.key && <><h3>Información relacionada</h3>
+        {selected.type==='Staff'&&<StaffProfile key={selected.key} staff={selected} {...{world,details,locate}} open={choose}/>}
+        {view==='gemelo' && selected.type!=='Staff' && <SpatialContext item={selected} {...{world,related}} path={locationPath} open={choose}/>}
+        {selected.type!=='Staff'&&details?.entity.key === selected.key && <><h3>Información relacionada</h3>
           {details.relations.length ? details.relations.map(edge => <button className="relation" key={edge.type+edge.target} onClick={() => choose(edge.target)}>
             {spatialIndex.get(edge.target)?.attributes.name || edge.target}<ChevronRight size={14}/></button>)
             : <p className="empty">Sin relaciones visibles para este perfil.</p>}
@@ -596,6 +610,7 @@ function App() {
           const NavIcon=sectionIcon(label);
           return <button className={view===index?'nav-active':''} aria-current={view===index?'page':undefined} key={label} onClick={()=>navigate(index)}><NavIcon size={16}/>{label}</button>;
         })}
+        {role==='direccion' && <button className={view==='personal'?'nav-active':''} onClick={()=>navigate('personal')}><Users size={16}/> Personal hospitalario</button>}
         {role!=='presentador' && <button className={view==='gemelo'?'nav-active':''} aria-current={view==='gemelo'?'page':undefined} onClick={()=>navigate('gemelo')}><Building2 size={16}/> Gemelo digital</button>}
         {['direccion','seguridad'].includes(role) && <button className={view === 'espacial' ? 'nav-active' : ''} onClick={() => navigate('espacial')}><Radio size={16}/> Spatial Intelligence</button>}
       </nav>
@@ -608,7 +623,7 @@ function App() {
     </aside>
     <main className={'main main-'+role}>
       <div className="topbar"><button className="mobile-menu" aria-label="Abrir menú" onClick={() => setSidebar(!sidebar)}><Menu size={21}/></button>
-        <span className="desktop-context">Clínica Santa Ana</span><ChevronRight className="desktop-context" size={14}/><span className="mobile-identity"><Mark/><strong>Clínica<br/>Santa Ana</strong></span><span className="desktop-context">{sectionName || (view === 'gemelo' ? 'Gemelo digital' : view==='espacial'?'Spatial Intelligence':'Inicio')}</span>
+        <span className="desktop-context">Clínica Santa Ana</span><ChevronRight className="desktop-context" size={14}/><span className="mobile-identity"><Mark/><strong>Clínica<br/>Santa Ana</strong></span><span className="desktop-context">{sectionName || (view === 'gemelo' ? 'Gemelo digital' : view==='espacial'?'Spatial Intelligence':view==='personal'?'Personal':'Inicio')}</span>
         <button className="mobile-switch" aria-label={membership?'Sesión compartida':'Cambiar aplicación'} onClick={() => membership ? showSession(true) : showApps(true)}><Grid2X2 size={20}/></button>
         <span className="demo-label">Datos simulados</span></div>
       <div className="heading"><div><span className="eyebrow"><i/>{role === 'medico' ? 'PRÁCTICA PROFESIONAL' : profiles[actor].group.toUpperCase()}</span>
@@ -619,7 +634,8 @@ function App() {
         </div>}</div>
       {notice && <div className={'notice ' + (notice.error ? 'error' : 'success')} role={notice.error ? 'alert' : 'status'}>{notice.text}</div>}
       {dashboard && <Dashboard world={world} chooseApp={chooseApp} navigate={navigate} open={choose} locate={locate}/>}
-      {view==='inicio' && !['direccion','presentador','seguridad'].includes(role) && <WorkspaceHome {...{world,navigate,locate}} open={choose}/>}
+      {(role==='direccion'&&view==='personal'||role==='personal'&&['inicio',0].includes(view)) && <PersonnelHome world={world} open={choose}/>}
+      {view==='inicio' && !['direccion','presentador','seguridad','personal'].includes(role) && <WorkspaceHome {...{world,navigate,locate}} open={choose}/>}
       {role === 'finanzas' && view === 0 && <FinanceSummary world={world}/>}
       {view === 'gemelo' && <div className={'spatial-layout'+(recordDetail?' with-context':'')}>
         <Campus world={campus} locate={locate} selection={selection} choose={choose} {...{tower,setTower,floor,setFloor,layer,setLayer}}/>
@@ -635,7 +651,7 @@ function App() {
       }}/>}
       {world.clock&&role==='presentador'&&<p className="demo-label">Reloj del ensayo · {world.clock.at.slice(0,16).replace('T',' ')}</p>}
       {role==='quirofano'&&view===0&&<SurgeryCalendar world={world} open={choose}/>}
-      {activeSection && role!=='presentador' && !(role==='seguridad'&&view===0) && <section className="panel records">
+      {activeSection && role!=='presentador' && !(view===0&&['seguridad','personal'].includes(role)) && <section className="panel records">
         <header><div><h2>{dashboard ? 'Control de operaciones' : sectionName}</h2><small>{rows.length} {rows.length === 1 ? 'registro' : 'registros'}{role==='paciente'&&view===0 ? ' · busca por nombre o especialidad para acotar' : ''}</small></div>
           <label className="search"><Search size={16}/><input value={query} onChange={e => setQuery(e.target.value)}
             aria-label={role==='paciente' && view===0 ? 'Buscar especialista' : 'Buscar registros'} placeholder={role==='paciente' && view===0 ? 'Especialidad o nombre' : 'Buscar registros'}/></label></header>

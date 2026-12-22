@@ -73,7 +73,7 @@ export const episodeRules = {
     for (const [department,name,parent] of [
       ['anestesia','Evaluación preanestésica',room],['esterilizacion','Preparación de instrumental',room],
       ['enfermeria','Verificación de cama posoperatoria',bed.attributes.parent]
-    ]) ctx.add('CareTask',name,'pendiente',{...details(ctx),department,parent});
+    ]) ctx.add('CareTask',name,'pendiente',{...details(ctx),department,parent,...(department==='enfermeria'?{staffId:'enf-santos'}:{})});
     ctx.add('SurgerySchedule','Cirugía programada · 09:30','programada',{
       ...details(ctx),parent:room,date:current.attributes.date,time:'09:30',room,bed:bed.key,equipment:equipment.key
     });
@@ -125,7 +125,7 @@ export const episodeRules = {
     ctx.update(ward.key,{status:'ocupada'});
     ctx.update(ctx.entity.key,{arrivedAt:stamp(ctx)},{parent:ward.attributes.parent});
     ctx.add('CareTask','Acompañamiento y preparación preoperatoria','asignada',{
-      ...details(ctx),department:'enfermeria',parent:ward.attributes.parent
+      ...details(ctx),department:'enfermeria',staffId:'enf-santos',parent:ward.attributes.parent
     });
     notify(ctx,'Ingreso quirúrgico confirmado');
     echo(ctx);
@@ -148,7 +148,7 @@ export const episodeRules = {
     check(requireState(ctx.read(state.equipment),'operativo')&&requireState(ctx.read(state.team),'asignado'),
       'Confirma equipo biomédico y personal disponible');
     ctx.add('CareTask','Trasladar a Ana al quirófano','para traslado',{
-      ...details(ctx),department:'enfermeria',parent:state.room
+      ...details(ctx),department:'enfermeria',staffId:'enf-santos',parent:state.room
     });
     echo(ctx);
   }),
@@ -263,7 +263,7 @@ export const episodeRules = {
     const ward=ctx.read(ctx.entity.state.ward);
     check(requireState(ward,'reservada')&&ward.state.episode===ctx.entity.key,'La habitación debe estar reservada para Ana');
     ctx.add('CareTask','Coordinar traslado a habitación','traslado de sala',{
-      ...details(ctx),department:'enfermeria',parent:ward.attributes.parent
+      ...details(ctx),department:'enfermeria',staffId:'enf-santos',parent:ward.attributes.parent
     });
     echo(ctx);
   }),
@@ -280,7 +280,7 @@ export const episodeRules = {
       subject:bed,parent:ctx.read(bed).attributes.parent,protocol:'pr-limpieza',priority:'normal'
     });
     ctx.add('CareTask','Ronda de convalecencia','ronda de sala',{
-      ...details(ctx),subject:target.key,department:'enfermeria',parent:destination.attributes.parent
+      ...details(ctx),subject:target.key,department:'enfermeria',staffId:'enf-santos',parent:destination.attributes.parent
     });
     for (const [service,summary] of [
       ['Alimentación','Entregar bandeja de dieta aprobada por el equipo para el escenario.'],

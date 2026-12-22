@@ -204,3 +204,22 @@ test('implantación, niveles y jerarquía exportada de las cuatro torres',() => 
   assert.ok(extensionsUsed.some(name => name.endsWith('_meshopt_compression')));
   assert.ok(meshes.length < 1200, 'Las mallas de fachada deben estar agrupadas');
 });
+
+test('personal y visión preservan identidad, permisos y vínculos asistenciales',()=>{
+  const snapshot=fresh();
+  const owner=readEntity(snapshot,'direccion','enf-santos');
+  const hr=readEntity(snapshot,'personal','enf-santos');
+  const security=readEntity(snapshot,'seguridad','enf-santos');
+  const detection=readEntity(snapshot,'seguridad','observacion-demo-ascensores').entity.attributes.tracks[0];
+  assert.equal(detection.association.person,owner.entity.key);
+  assert.equal(hr.entity.attributes.institutionalId,security.entity.attributes.institutionalId);
+  assert.equal(hr.entity.attributes.parent,'sala');
+  assert.equal(hr.entity.attributes.certification!==undefined,true);
+  assert.equal(security.entity.attributes.certification,undefined);
+  assert.equal(security.entity.attributes.parent,undefined);
+  assert.ok(owner.relations.some(edge=>edge.target==='estancia-activa'));
+  assert.throws(()=>readEntity(snapshot,'seguridad','estancia-activa'));
+  assert.throws(()=>readEntity(snapshot,'seguridad','documento-enf-santos'));
+  assert.throws(()=>readEntity(snapshot,'paciente','enf-santos'));
+  assert.ok(readEntity(snapshot,'personal','documento-enf-santos').entity.attributes.summary);
+});

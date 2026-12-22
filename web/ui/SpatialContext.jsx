@@ -2,14 +2,14 @@ import React from 'react';
 import {ChevronRight,ClipboardList,MapPin} from 'lucide-react';
 
 const spaces={
-  ward:['Camas y estancias',['Bed','Admission','Episode','Patient'],'Acondicionamiento',['CleaningTask','Inspection']],
-  nursing:['Pacientes y camas',['Admission','Episode','Patient','Bed'],'Tareas e indicaciones',['CareTask','NursingTask','CareRecord','CareOrder']],
-  icu:['Cuidados y camas',['Bed','Episode','Patient'],'Controles',['CareTask','CareRecord','CareOrder']],
+  ward:['Camas y estancias',['Bed','Admission','Episode','Patient','Staff'],'Acondicionamiento',['CleaningTask','Inspection']],
+  nursing:['Pacientes y camas',['Admission','Episode','Patient','Bed'],'Tareas e indicaciones',['CareTask','NursingTask','CareRecord','CareOrder','Staff']],
+  icu:['Cuidados y camas',['Bed','Episode','Patient','Staff'],'Controles',['CareTask','CareRecord','CareOrder','Staff']],
   consulting:['Profesionales y horarios',['ProfessionalReference','Slot','Appointment'],'Actividad de consulta',['ConsultingOffice']],
-  theatre:['Agenda y preparación',['OperatingRoom','SurgerySchedule','SurgeryRequest','Episode','SurgicalTeam','CareTask','SterileKit'],'Recursos y acondicionamiento',['Equipment','CleaningTask','Inspection']],
+  theatre:['Agenda y preparación',['OperatingRoom','SurgerySchedule','SurgeryRequest','Episode','SurgicalTeam','CareTask','SterileKit','Staff','StaffTeam'],'Recursos y acondicionamiento',['Equipment','CleaningTask','Inspection']],
   imaging:['Equipos y estudios',['Equipment','DiagnosticOrder','DiagnosticResult'],'Disponibilidad y mantenimiento',['WorkOrder','Inspection']],
   equipment:['Equipo y mantenimiento',['Equipment','WorkOrder','Inspection'],'Estudios asociados',['DiagnosticOrder','DiagnosticResult']],
-  general:['Espacios y recursos',['Room','Bed','OperatingRoom','ConsultingOffice','Elevator','Equipment','Camera','Sensor'],
+  general:['Espacios y recursos',['Room','Bed','OperatingRoom','ConsultingOffice','Elevator','Equipment','Camera','Sensor','Staff'],
     'Actividad y tareas',['Episode','Admission','Appointment','SurgerySchedule','CleaningTask','CareTask','WorkOrder','AccessIncident']]
 };
 
@@ -31,6 +31,7 @@ export function SpatialContext({item,related,path,world,open}) {
   const byType=(types)=>related.filter(record=>types.includes(record.type))
     .sort((a,b)=>Number(Boolean(b.actions?.length))-Number(Boolean(a.actions?.length)));
   const current=item.state;
+  const responsible=related.filter(record=>record.type==='Staff');
   return <div className="space-dashboard">
     {path.length>0&&<p className="location-path"><MapPin size={15}/>{path.map(record=>record.attributes.name).join(' · ')}</p>}
     {current.capacity!==undefined&&<dl className="space-metrics">
@@ -43,11 +44,21 @@ export function SpatialContext({item,related,path,world,open}) {
         caseRecord.attributes.patientName||caseRecord.attributes.name}<ChevronRight size={16}/></button>
       {caseRecord.state.arrivedAt&&<p>Ingreso el {dateTime(caseRecord.state.arrivedAt)}</p>}
       {caseRecord.attributes.doctor&&<p>Profesional tratante · {caseRecord.attributes.doctor==='vega'?'Dra. Elena Vega':caseRecord.attributes.doctor}</p>}
-      {caseRecord.attributes.nursing&&<p>Enfermería · {world.entities.find(record=>record.key===caseRecord.attributes.nursing)?.attributes.name??'Estación de enfermería'}</p>}
+      {(caseRecord.attributes.nursing||caseRecord.attributes.responsible)&&(()=>{
+        const key=caseRecord.attributes.nursing||caseRecord.attributes.responsible;
+        const who=world.entities.find(record=>record.key===key);
+        return who?<button className="relation" onClick={()=>open(key)}>Enfermería · {who.attributes.name}<ChevronRight size={15}/></button>:<p>Enfermería · Estación responsable</p>;
+      })()}
       {caseRecord.attributes.expectedDischarge&&<p>Alta estimada · {caseRecord.attributes.expectedDischarge}</p>}
       {caseRecord.attributes.instructions&&<p>{caseRecord.attributes.instructions}</p>}
     </div>}
-    {[[first,byType(firstTypes)],[second,byType(secondTypes)]].filter(([,entries])=>entries.length).map(([title,entries])=>
+    {responsible.length>0&&<details open className="related-space">
+      <summary>Personal responsable</summary>
+      {responsible.slice(0,4).map(record=><button key={record.key} className="relation" onClick={()=>open(record.key)}>
+        <span>{record.attributes.name}<small>{record.attributes.responsibility}</small></span><ChevronRight size={14}/>
+      </button>)}
+    </details>}
+    {[[first,byType(firstTypes).filter(record=>record.type!=='Staff')],[second,byType(secondTypes).filter(record=>record.type!=='Staff')]].filter(([,entries])=>entries.length).map(([title,entries])=>
       <details open className="related-space" key={title}>
         <summary>{title} <small>{entries.length}</small></summary>
         {entries.slice(0,7).map(record=><button key={record.key} className="relation" onClick={()=>open(record.key)}>
