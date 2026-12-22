@@ -42,6 +42,7 @@ function seedExtra(world) {
   const seed = [
     record('turno-enf', 'Shift', 'Turno de enfermería · 08:00–16:00', 'programado', { parent: 'sala', unit: 'enfermeria', staff: 'Enf. Valeria Santos' }),
     record('turno-qx', 'Shift', 'Turno quirúrgico · 08:00–16:00', 'programado', { parent: 'cirugia', unit: 'quirofano', staff: 'Enf. Marcos León' }),
+    record('seg-silva','Staff','Lucía Silva · agente demo','disponible',{department:'Seguridad',unit:'seguridad',parent:'entrada'}),
     record('enf-santos', 'Staff', 'Valeria Santos', 'disponible', { department: 'Enfermería', unit:'enfermeria', responsibility: 'Rondas de piso', parent: 'sala' }),
     record('enf-leon', 'Staff', 'Marcos León', 'disponible', { department: 'Quirófano', unit:'quirofano', responsibility: 'Instrumentación', parent: 'cirugia' }),
     record('proveedor-c', 'Supplier', 'Suministros Andinos · ficticio', 'habilitado', { department: 'Consumibles y farmacia' }),

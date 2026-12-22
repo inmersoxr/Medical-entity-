@@ -226,3 +226,24 @@ test('etapa 8: autorización, traslado, acondicionamiento UCI, ronda y servicios
     assert.equal(h.read('logistica',order.key).state.status,'entregada');
   }
 });
+
+test('etapa 9: detección anónima, asignación y dos desenlaces de verificación humana',()=>{
+  const h=circuit(), episode=hospitalize(h);
+  h.act('paciente','autorizar_visita',episode);
+  const code=h.list('paciente','VisitGrant').at(-1).state.code;
+  const handle=option=>{
+    h.act('seguridad','permanencia_restringida','camaraqx');
+    const incident=h.list('seguridad','AccessIncident').at(-1).key;
+    assert.throws(()=>h.act('seguridad','cerrar_acceso',incident));
+    h.act('seguridad','asignar_acceso',incident,'seg-silva');
+    h.act('seguridad','verificar_acceso',incident,option);
+    h.act('seguridad','cerrar_acceso',incident);
+    assert.equal(h.read('direccion',incident).state.status,'resuelto');
+    assert.equal(h.read('direccion',incident).attributes.parent,'cirugia');
+    assert.throws(()=>h.read('paciente',incident));
+    return h.read('direccion',incident).state.resolution;
+  };
+  assert.equal(handle(code),'visita autorizada');
+  assert.equal(handle('credencial-inválida'),'acompañamiento a zona pública');
+  assert.equal(h.list('seguridad','Observation').at(-1).attributes.dwellMinutes,12);
+});

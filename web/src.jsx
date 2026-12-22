@@ -14,7 +14,7 @@ const types = {
   Room:'Espacio', Floor:'Piso', Tower:'Torre', SiteFeature:'Campus y accesos', Bed:'Cama', Equipment:'Equipo', Camera:'Cámara', Sensor:'Sensor',
   Appointment:'Consulta', Slot:'Horario disponible', ProfessionalReference:'Especialista', Professional:'Profesional',
   DiagnosticOrder:'Orden diagnóstica', DiagnosticResult:'Resultado', Prescription:'Receta', PrivateAgenda:'Agenda privada',
-  WorkOrder:'Orden de trabajo', CleaningTask:'Limpieza', Incident:'Incidencia', Inventory:'Inventario', Purchase:'Compra',
+  WorkOrder:'Orden de trabajo', CleaningTask:'Limpieza', Incident:'Incidencia', AccessIncident:'Acceso restringido', Inventory:'Inventario', Purchase:'Compra',
   LedgerEntry:'Movimiento financiero', Shift:'Turno', SterileKit:'Kit estéril', Reminder:'Recordatorio', Invoice:'Comprobante',
   Observation:'Lectura', OperatingRoom:'Quirófano', SurgeryRequest:'Cirugía programada', SurgerySchedule:'Agenda quirúrgica',
   SurgicalTeam:'Equipo de turno', Scenario:'Ensayo', WorldGrant:'Institución vinculada', WorldExchange:'Intercambio',
@@ -71,6 +71,8 @@ function recordMeta(item, world) {
   if (item.type === 'LedgerEntry' || item.type === 'Invoice')
     return [cash(a.amount), a.classification, a.cost_center && 'Centro de costo: ' + (name(a.cost_center) ?? a.cost_center)].filter(Boolean).join(' · ');
   if (item.type === 'StockMovement') return `${a.amount > 0 ? '+' : ''}${a.amount} unidades · ${name(a.sku) ?? a.sku}`;
+  if (item.type==='AccessIncident') return [s.resolution,s.elapsedMinutes!==undefined ? s.elapsedMinutes+' min' : null].filter(Boolean).join(' · ');
+  if (item.type==='Observation' && a.dwellMinutes) return a.dwellMinutes+' min de permanencia simulada';
   if (item.type === 'Observation') return `${a.count} personas · flujo ${a.flow} · umbral ${a.threshold}`;
   if (['SurgeryRequest','Episode'].includes(item.type)) return [s.window || a.window, s.roomLabel || name(s.room), s.team && (name(s.team) || s.team)].filter(Boolean).join(' · ');
   return [a.specialty, s.time || a.time || a.window, name(s.bed), a.service, a.staff, a.responsibility, a.institution,
@@ -159,7 +161,7 @@ function Dashboard({ world, chooseApp, navigate }) {
   const beds = data('Bed');
   const rooms = data('OperatingRoom');
   const appointments = data('Appointment');
-  const active = data('Incident').filter(e => e.state.status !== 'resuelto');
+  const active = [...data('Incident'),...data('AccessIncident')].filter(e => e.state.status !== 'resuelto');
   const metrics = [
     [BedDouble,'Camas disponibles',beds.filter(e => e.state.status === 'disponible').length + ' / ' + beds.length,'admisiones'],
     [CalendarDays,'Citas en agenda',appointments.length,'recepcion'],

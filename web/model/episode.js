@@ -274,4 +274,45 @@ export const episodeRules = {
     ctx.send(target.attributes.doctor,item);
     ctx.send(target.attributes.doctor,ctx.read(target.key));
   }),
+  autorizar_visita: episode('paciente','hospitalizada',null,'Autorizar visita de un familiar',ctx=>{
+    check(!ctx.list('VisitGrant').some(item=>item.attributes.subject===ctx.entity.key&&requireState(item,'vigente')),
+      'Ya existe una autorización vigente para este episodio');
+    const date=stamp(ctx).slice(0,10);
+    ctx.add('VisitGrant','Visita autorizada · familiar','vigente',{
+      ...details(ctx),category:'familiar',start:date+'T10:00:00-05:00',end:date+'T12:00:00-05:00'
+    },{code:crypto.randomUUID()});
+  }),
+  permanencia_restringida: {
+    ...step('seguridad','Camera','activa',null,'Simular permanencia en acceso restringido',ctx=>{
+      check(!ctx.list('AccessIncident').some(item=>item.attributes.source===ctx.entity.key && !requireState(item,'resuelto')),
+        'Ya existe una intervención activa para esta cámara');
+      const parent=ctx.entity.attributes.parent;
+      const observation=ctx.add('Observation','Permanencia anónima en accesos restringidos','confirmada',{
+        source:ctx.entity.key,parent,count:1,flow:0,samples:[1,1,1],threshold:10,dwellMinutes:12,observedAt:stamp(ctx)
+      });
+      ctx.add('AccessIncident','Verificación presencial de acceso','abierto',{
+        source:ctx.entity.key,parent,subject:observation.key,protocol:'Acceso a corredor asistencial'
+      },{detectedAt:stamp(ctx)});
+    }),
+    eligible:entity=>entity.key==='camaraqx'
+  },
+  asignar_acceso: step('seguridad','AccessIncident','abierto','asignado','Asignar agente de seguridad',ctx=>{
+    ctx.update(ctx.entity.key,{assignedAt:stamp(ctx),staffId:ctx.option});
+  },({entities})=>Object.values(entities).filter(item=>item.type==='Staff'&&item.attributes.department==='Seguridad')
+    .slice(0,6).map(item=>({key:item.key,name:item.attributes.name,available:true}))),
+  verificar_acceso: step('seguridad','AccessIncident','asignado','verificado','Verificar visita presencialmente',ctx=>{
+    const pass=ctx.list('VisitGrant').find(item=>item.state.code===ctx.option&&requireState(item,'vigente'));
+    const now=Date.parse(stamp(ctx));
+    const authorized=Boolean(pass&&now>=Date.parse(pass.attributes.start)&&now<=Date.parse(pass.attributes.end));
+    ctx.update(ctx.entity.key,{verifiedAt:stamp(ctx),resolution:authorized?'visita autorizada':'acompañamiento a zona pública'});
+    ctx.add('Intervention','Verificación humana de acceso','registrada',{
+      subject:ctx.entity.key,parent:ctx.entity.attributes.parent,recordedAt:stamp(ctx),
+      summary:authorized?'Se comprobó presencialmente el vínculo familiar y la vigencia de la visita.' :
+        'La visita no pudo validarse en el horario. Se orientó a la persona hacia la zona pública.'
+    });
+  }),
+  cerrar_acceso: step('seguridad','AccessIncident','verificado','resuelto','Cerrar intervención de acceso',ctx=>{
+    const elapsedMinutes=Math.max(0,(Date.parse(stamp(ctx))-Date.parse(ctx.entity.state.detectedAt))/60000);
+    ctx.update(ctx.entity.key,{closedAt:stamp(ctx),elapsedMinutes});
+  }),
 };

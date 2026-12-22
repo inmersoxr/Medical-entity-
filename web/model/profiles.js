@@ -36,7 +36,7 @@ export const views = {
   intensivos: [['Vigilancia posoperatoria', ['Admission','CareTask','CareRecord','Episode','CareRecord','CareOrder','Bed','Episode']]],
   paciente: [
     ['Especialistas', ['ProfessionalReference', 'Slot', 'ConsultingOffice']],
-    ['Mis citas', ['Appointment', 'Reminder', 'LedgerEntry', 'Invoice', 'Followup', 'Notification', 'PaymentAttempt', 'Episode']],
+    ['Mis citas', ['Appointment', 'Reminder', 'LedgerEntry', 'Invoice', 'Followup', 'Notification', 'PaymentAttempt', 'Episode','VisitGrant']],
     ['Mis estudios', ['DiagnosticOrder', 'DiagnosticResult']],
     ['Mis recetas', ['Prescription']]
   ],
@@ -60,13 +60,13 @@ export const views = {
   compras: [['Solicitudes y órdenes', ['Purchase']], ['Proveedores', ['Supplier']]],
   personal: [['Personal y servicios', ['Staff', 'OrganizationUnit']], ['Turnos y asignaciones', ['Shift', 'SurgicalTeam']]],
   finanzas: [['Ingresos y facturación', ['LedgerEntry', 'Invoice']], ['Compras y egresos', ['Purchase', 'Supplier']]],
-  seguridad: [['Centro espacial', ['Camera', 'Sensor', 'Observation']], ['Incidencias e intervenciones', ['Incident', 'Intervention']]],
+  seguridad: [['Centro espacial', ['Camera', 'Sensor', 'Observation']], ['Incidencias e intervenciones', ['Incident', 'AccessIncident','Intervention']]],
   logistica: [['Rutas y distribución', ['Purchase', 'StockMovement']], ['Lavandería y alimentación', ['ServiceRequest']]],
   calidad: [['Inspecciones habilitantes', ['Bed', 'OperatingRoom', 'CleaningTask']], ['Protocolos y verificaciones', ['Protocol', 'Inspection', 'WorkOrder']]],
   direccion: [
     ['Centro de operaciones', ['Appointment', 'Bed', 'OperatingRoom', 'SurgeryRequest', 'Inventory','Episode', 'Incident', 'Scenario']],
     ['Actividad institucional', ['Admission', 'NursingTask', 'CleaningTask', 'SurgicalTeam', 'Shift', 'OrganizationUnit', 'Staff', 'ServiceRequest', 'WorkOrder', 'Inspection', 'SurgerySchedule','CareTask']],
     ['Recursos y finanzas', ['Equipment', 'SterileKit', 'Inventory', 'Purchase', 'LedgerEntry', 'Invoice', 'StockMovement', 'Supplier']],
-    ['Seguridad y cobertura', ['Camera', 'Sensor', 'Observation', 'Incident', 'Intervention']]
+    ['Seguridad y cobertura', ['Camera', 'Sensor', 'Observation', 'Incident','AccessIncident', 'Intervention']]
   ]
 };

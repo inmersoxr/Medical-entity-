@@ -378,9 +378,10 @@ export function createActions(snapshot, actor, entity) {
     const states = Array.isArray(rule.before) ? rule.before : [rule.before];
     const role = rule.role === 'diagnostico' ? department : rule.role;
     if (role !== actor.role || rule.kind !== entity.type || !states.includes(entity.state.status)) return [];
+    if (rule.eligible && !rule.eligible(entity)) return [];
     if (command === 'confirmar_cita' && entity.state.confirmed) return [];
     const alternatives = rule.options?.({ entities, entity });
-    const input = (command==='llegada' && entity.state.code || command==='ingreso_quirurgico') ? {label:'Código de llegada',camera:true} :
+    const input = (command==='llegada' && entity.state.code || ['ingreso_quirurgico','verificar_acceso'].includes(command)) ? {label:'Código de llegada',camera:true} :
       ['registrar_clinica','nota_intervencion'].includes(command) ? {label:'Antecedentes, síntomas y observaciones'} : undefined;
     return [{ command, label:rule.label, ...(alternatives ? { alternatives } : {}), ...(input ? {input} : {}) }];
   });

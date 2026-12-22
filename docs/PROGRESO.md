@@ -13,7 +13,8 @@ Referencias [Historia](HISTORIA-ANA-MARTINEZ.md) · [Plan](PLAN-DE-IMPLEMENTACIO
 | 6 — Intervención y liberación de sala | Verificada en el modelo |
 | 7 — Cuidados intensivos | Verificada en el modelo |
 | 8 — Traslado y hospitalización | Verificada en el modelo |
-| 9–10 — Circuito integral | En ejecución progresiva |
+| 9 — Operaciones y seguridad espacial | Verificada en el modelo |
+| 10 — Alta y continuidad | En ejecución |
 | 11 — Entity Core real | Fuera del alcance actual |
 
 ## Fase 0
@@ -60,3 +61,8 @@ UCI recibe a Ana y ocupa la cama. Los controles sintéticos quedan fechados y la
 ## Etapa 8 — Traslado y hospitalización
 
 La médica autoriza el traslado tras revisar UCI y cerrar las órdenes activas. Admisiones verifica la reserva y Enfermería ocupa la habitación, registra la ronda y genera el acondicionamiento de la cama UCI. Alimentación y Lavandería reciben solicitudes separadas. La prueba completó el traslado, la liberación de UCI y ambas entregas.
+
+
+## Etapa 9 — Operaciones y seguridad espacial
+
+La cámara del corredor genera una observación anónima por permanencia prolongada. Seguridad asigna un agente y registra la verificación presencial de una visita familiar, con hora, resultado y cierre. Se probaron el permiso vigente y la orientación hacia una zona pública cuando la credencial carece de autorización. Dirección ve dónde ocurrió y el resultado operativo.
