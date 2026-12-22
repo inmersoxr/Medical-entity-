@@ -445,7 +445,7 @@ function App() {
         <span className="eyebrow">{selected.type === 'ProfessionalReference' || selected.type === 'Professional' ? 'Perfil de demostración' : types[selected.type] || selected.type}</span><h2>{selected.attributes.name}</h2><Status value={selected.state.status}/>
         <p>{recordMeta(selected,world) || selected.attributes.summary}</p>
         <Actions item={selected} act={act} busy={busy}/>
-        {role==='paciente'&&selected.state.code&&<QrCode code={selected.state.code} title={{Prescription:'Código QR de retiro',VisitGrant:'Código QR de visita'}[selected.type] || 'Código de llegada'}/>}
+        {role==='paciente'&&selected.state.code&&<QrCode code={selected.state.code} title={{Prescription:'Código QR de retiro',VisitGrant:'Código QR de visita'}[selected.type] || 'Código QR de llegada'}/>}
         {selected.state.payment==='rechazado'&&<p>El intento simulado fue rechazado. Puedes volver a pagar.</p>}
         {role === 'paciente' && ['Appointment','ProfessionalReference'].includes(selected.type) && <>
           <h3>Orientación al consultorio</h3><ol><li>Entra por Paucarbamba, junto al redondel José Peralta, y pasa por recepción.</li><li>Consulta la torre y el piso asignados en el gemelo.</li><li>Sigue el pasillo de consultorios.</li></ol>

@@ -5,17 +5,58 @@ import { moment } from '../web/model/scenes.js';
 
 const url=process.env.SANTA_ANA_URL || 'http://127.0.0.1:4173/';
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM || '/usr/bin/chromium',args:['--no-sandbox']});
-const context=await browser.newContext({viewport:{width:1400,height:950}});
-const page=await context.newPage();
-page.setDefaultTimeout(15000);
+const sharedEndpoint=process.env.DEMO_API;
+const testViewport={width:1400,height:950};
+const context=await browser.newContext({viewport:testViewport});
+const pages=new Map();
 const errors=[];
-page.on('pageerror',error=>errors.push(error.message));
+function observe(page) {
+  page.setDefaultTimeout(15000);
+  page.on('pageerror',error=>errors.push(error.message));
+  return page;
+}
+let page=observe(await context.newPage());
+
+async function sessionRequest(operation,data,token) {
+  const response=await fetch(new URL('v1/demo/'+operation,sharedEndpoint),{
+    method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+    body:JSON.stringify(data)
+  });
+  const body=await response.json();
+  assert.ok(response.ok,operation+': '+(body.error??response.status));
+  return body;
+}
+let host;
+async function connectActor(actor) {
+  if (pages.has(actor)) return pages.get(actor);
+  host ??= await sessionRequest('create',{},process.env.DEMO_CREATE_KEY||'local-only');
+  const isolated=await browser.newContext({viewport:testViewport});
+  const target=observe(await isolated.newPage());
+  let member=host;
+  if (actor!=='direccion') {
+    const invitation=await sessionRequest('invite',{actor},host.token);
+    member=await sessionRequest('join',{},invitation.code);
+  }
+  await isolated.addInitScript(membership=>{
+    if (!sessionStorage.getItem('santa-ana.membership')) {
+      sessionStorage.setItem('santa-ana.membership',JSON.stringify(membership));
+    }
+  },{...member,endpoint:sharedEndpoint});
+  const route=new URL(url);
+  route.searchParams.set('app',actor);
+  await target.goto(route.href);
+  pages.set(actor,target);
+  return target;
+}
 const button=(name,root=page)=>root.getByRole('button',{name,exact:true});
 const status=name=>page.getByRole('status').filter({hasText:'Operación confirmada · '+name});
 const detail=()=>page.getByRole('dialog',{name:'Ficha del World Model'});
 async function app(actor,section) {
-  await button('Cambiar aplicación').filter({visible:true}).click();
-  await button(profiles[actor].label,page.getByRole('dialog',{name:'Aplicaciones'})).click();
+  if (sharedEndpoint) page=await connectActor(actor);
+  else {
+    await button('Cambiar aplicación').filter({visible:true}).click();
+    await button(profiles[actor].label,page.getByRole('dialog',{name:'Aplicaciones'})).click();
+  }
   await page.getByRole('heading',{name:profiles[actor].label,exact:true,level:1}).waitFor();
   if (section) await button(section,page.getByRole('navigation')).click();
 }
@@ -68,6 +109,8 @@ try {
   await app('paciente','Mis estudios');
   await button('Resultado de imagenologia · ficticio').click();
   await detail().getByText('Ecografía abdominal simulada',{exact:true}).waitFor();
+  const image=detail().getByRole('img',{name:'Ecografía generada con geometría y textura sintéticas'});
+  assert.ok(await image.evaluate(element=>element.decode().then(()=>element.naturalWidth>0)));
   await button('Cerrar ficha').click();
   await app('vega');
   await run('Programar segunda consulta');
@@ -80,6 +123,8 @@ try {
   assert.equal(await button('Quirófano 01 · ocupado').isDisabled(),true);
   await run('Reservar sala compatible · Quirófano 02');
   await run('Coordinar personal, instrumental y cama UCI · Cama UCI-01');
+  await app('vega');
+  await run('Confirmar fecha y recursos quirúrgicos');
   await app('anestesia');
   await run('Validar evaluación preanestésica');
   await app('esterilizacion');
@@ -104,6 +149,8 @@ try {
   await run('Trasladar a Ana al quirófano');
   await app('quirofano');
   await run('Confirmar equipo presente e iniciar intervención');
+  await app('anestesia');
+  await run('Registrar observación intraoperatoria simulada');
   await app('vega');
   await run('Firmar registro de intervención',{label:'Observaciones clínicas simuladas',value:'Intervención sintética concluida. Corresponde observación en UCI.'});
   await chapter(7);
@@ -178,7 +225,8 @@ try {
   await button('Informe de alta · demostración').waitFor();
   await page.getByText('dispensada',{exact:true}).waitFor();
   assert.deepEqual(errors,[]);
-  console.log('PASS · episodio completo de Ana en navegador, reloj, documentos, permisos de flujo y persistencia');
+  console.log('PASS · episodio completo de Ana, reloj, documentos y persistencia · '+
+    (sharedEndpoint?'contextos independientes con Worker y D1':'navegador con IndexedDB'));
 } finally {
   await browser.close();
 }

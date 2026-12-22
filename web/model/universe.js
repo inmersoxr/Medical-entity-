@@ -30,7 +30,7 @@ export function seedUniverse(world, store, record) {
   }
   for (let i=3; i<=census.theaters; i++)
     add('qx-demo-'+i,'OperatingRoom',`Quirófano sintético ${i}`,'disponible',{parent:'cirugia',compatibility:'procedimiento menor',window:'12:00–13:30',virtual:true});
-  for (let i=3; i<=census.staff; i++)
+  for (let i=4; i<=census.staff; i++)
     add('personal-demo-'+i,'Staff',syntheticName(i+320),'disponible',{department:i%2?'Enfermería':'Quirófano',
       unit:i%2?'enfermeria':'quirofano',parent:i%2?'sala':'cirugia',synthetic:true});
   for (let i=1; i<=census.patients-2; i++)

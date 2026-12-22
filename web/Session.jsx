@@ -75,6 +75,7 @@ export function Presentation({clock,world,control,shared}) {
   const [notice,setNotice]=useState('');
   const index=clock?.scene??0;
   const [day,time,title,actor,operations,narration]=scenes[index];
+  const complete=new Set(world.sceneProgress?.[index]??[]);
   async function perform(action,body) {
     try {
       await control(action,body);
@@ -93,7 +94,7 @@ export function Presentation({clock,world,control,shared}) {
     </div>
     <p>Aplicación protagonista: {profiles[actor]?.label}. Revisión del mundo: {world.revision}.</p>
     <button className="outline" aria-pressed={privateMode} onClick={()=>setPrivate(!privateMode)}>Teleprompter privado</button>
-    {privateMode&&<section><p>{narration}</p><ul>{operations.map(operation=><li key={operation}>{operation.replaceAll('_',' ')}</li>)}</ul></section>}
+    {privateMode&&<section><p>{narration}</p><ul>{operations.map(operation=><li key={operation}>{operation.replaceAll('_',' ')} · {complete.has(operation)?'Completada':'Pendiente'}</li>)}</ul></section>}
     {shared&&<div className="filters">
       <input aria-label="Nombre del punto de control" value={label} onChange={event=>setLabel(event.target.value)}/>
       <button className="action" onClick={()=>perform('checkpoint',{label})}>Guardar punto de control</button>

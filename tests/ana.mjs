@@ -106,6 +106,7 @@ function schedule(h) {
   assert.throws(()=>h.act('quirofano','reservar_sala_episodio',episode,'qx1'),/compatible y disponible/);
   h.act('quirofano','reservar_sala_episodio',episode,'qx2');
   h.act('quirofano','reservar_recursos_episodio',episode,'cama03');
+  h.act('vega','confirmar_plan_quirurgico',episode);
   return episode;
 }
 test('etapa 4: segunda consulta, solicitud, sala alternativa y coordinación de recursos',()=>{
@@ -155,6 +156,7 @@ function operate(h) {
   h.act('quirofano','iniciar_episodio',episode);
   assert.equal(h.read('direccion','qx2').state.status,'ocupado');
   assert.throws(()=>h.act('quirofano','terminar_episodio',episode));
+  h.act('anestesia','registrar_control_intraoperatorio',episode);
   h.act('vega','nota_intervencion',episode,'Se completa el procedimiento ficticio y se registra evolución para UCI.');
   h.advance(7);
   h.act('quirofano','terminar_episodio',episode);
@@ -277,6 +279,11 @@ test('etapa 10: alta, retiro autorizado, pago, reloj domiciliario y liberación 
   assert.equal(h.list('paciente','Reminder').filter(item=>item.state.status==='enviado').length,2);
   assert.equal(h.read('paciente',episode).state.status,'en recuperación domiciliaria');
   assert.equal(h.list('paciente','Followup').at(-1).attributes.date,'2026-12-15');
+  const summary=readWorld(h.snapshot(),'direccion').periods[7];
+  assert.equal(summary.surgeries,1);
+  assert.equal(summary.theaterMinutes,90);
+  assert.equal(summary.admissions,1);
+  assert.equal(summary.discharges,1);
 });
 
 

@@ -72,9 +72,18 @@ export const episodeRules = {
     ctx.add('SurgerySchedule','Cirugía programada · 09:30','programada',{
       ...details(ctx),parent:room,date:current.attributes.date,time:'09:30',room,bed:bed.key,equipment:equipment.key
     });
-    notify(ctx,'Cirugía programada para el 8 de diciembre');
     echo(ctx);
   },({entities})=>alternatives(beds(entities,'uci'))),
+  confirmar_plan_quirurgico: {
+    ...episode('medico','programado',null,'Confirmar fecha y recursos quirúrgicos',ctx=>{
+      ctx.update(ctx.entity.key,{physicianConfirmedAt:stamp(ctx)});
+      course(ctx);
+      ctx.send('santaana',ctx.add('Notification','Cirugía confirmada por la médica','nueva',{
+        ...details(ctx),summary:'Fecha programada '+ctx.entity.attributes.date+' · ingreso '+ctx.entity.attributes.arrival
+      }));
+    }),
+    eligible:entity=>!entity.state.physicianConfirmedAt
+  },
   evaluar_anestesia: step('anestesia','CareTask','pendiente','completada','Validar evaluación preanestésica',ctx=>{
     const target=ctx.read(ctx.entity.attributes.subject);
     check(requireState(target,'programado'),'El episodio ya pasó la evaluación inicial');
@@ -104,6 +113,7 @@ export const episodeRules = {
   ingreso_quirurgico: episode('admisiones','programado','ingresado','Confirmar ingreso quirúrgico',ctx=>{
     const {state,attributes}=ctx.entity;
     check(ctx.option===state.code,'Comprueba el código QR quirúrgico');
+    check(state.physicianConfirmedAt,'La médica debe confirmar la programación');
     check(stamp(ctx).slice(0,10)>=attributes.date,'El ingreso corresponde a la fecha programada');
     const ward=ctx.read(state.ward);
     check(requireState(ward,'reservada'),'La habitación debe estar reservada');
@@ -153,6 +163,18 @@ export const episodeRules = {
     ctx.update(ctx.entity.key,{startedAt:stamp(ctx),teamPresentAt:stamp(ctx)});
     echo(ctx);
   }),
+  registrar_control_intraoperatorio: {
+    ...episode('anestesia','en intervención',null,'Registrar observación intraoperatoria simulada',ctx=>{
+      const record=ctx.add('CareRecord','Control intraoperatorio · simulado','registrado',{
+        ...details(ctx),department:'anestesia',staff:ctx.actor.key,recordedAt:stamp(ctx),
+        evidence:[['Pulso',72],['Saturación',98]],summary:'Registro simulado para el episodio.'
+      });
+      ctx.update(ctx.entity.key,{intraopAt:stamp(ctx)});
+      ctx.send(ctx.entity.attributes.doctor,record);
+      echo(ctx);
+    }),
+    eligible:entity=>!entity.state.intraopAt
+  },
   nota_intervencion: episode('medico','en intervención','intervención documentada','Firmar registro de intervención',ctx=>{
     const text=String(ctx.option??'').trim();
     check(text.length>=12&&text.length<=500,'Registra entre 12 y 500 caracteres de información sintética');
@@ -163,6 +185,7 @@ export const episodeRules = {
   }),
   terminar_episodio: episode('quirofano','intervención documentada','traslado UCI autorizado','Concluir y autorizar traslado a UCI',ctx=>{
     const {state}=ctx.entity;
+    check(state.intraopAt,'Anestesiología debe registrar el control de la intervención');
     check(requireState(ctx.read(state.bed),'reservada'),'La cama UCI debe estar reservada');
     const elapsedMinutes=Math.max(0,(Date.parse(stamp(ctx))-Date.parse(state.startedAt))/60000);
     ctx.update(ctx.entity.key,{endedAt:stamp(ctx),elapsedMinutes});

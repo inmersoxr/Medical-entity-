@@ -17,7 +17,7 @@ export function record(key, type, name, status, attrs = {}, state = {}) {
 }
 export function event(snapshot, space, source, type, subject, payload = {}) {
   snapshot.worlds[space].events.push({
-    id: crypto.randomUUID(), space, source, type, subject, payload, occurred_at: at(), simulated: true
+    id: crypto.randomUUID(), space, source, type, subject, payload, occurred_at: at(), simulated_at: snapshot.clock?.at, simulated: true
   });
 }
 function store(world, key, entity) {
@@ -39,11 +39,16 @@ function roomState(world, roomKey) {
   return { status:availableBeds ? 'disponible' : occupiedBeds ? 'ocupada' : reservedBeds ? 'reservada' : 'en preparación',
     capacity:beds.length, availableBeds, occupiedBeds, reservedBeds };
 }
+function seedSecurityAgent(world) {
+  if (world.entities['seg-silva']) return;
+  store(world,'seg-silva',record('seg-silva','Staff','Lucía Silva · agente demo','disponible',{
+    department:'Seguridad',unit:'seguridad',parent:'entrada'
+  }));
+}
 function seedExtra(world) {
   const seed = [
     record('turno-enf', 'Shift', 'Turno de enfermería · 08:00–16:00', 'programado', { parent: 'sala', unit: 'enfermeria', staff: 'Enf. Valeria Santos' }),
     record('turno-qx', 'Shift', 'Turno quirúrgico · 08:00–16:00', 'programado', { parent: 'cirugia', unit: 'quirofano', staff: 'Enf. Marcos León' }),
-    record('seg-silva','Staff','Lucía Silva · agente demo','disponible',{department:'Seguridad',unit:'seguridad',parent:'entrada'}),
     record('enf-santos', 'Staff', 'Valeria Santos', 'disponible', { department: 'Enfermería', unit:'enfermeria', responsibility: 'Rondas de piso', parent: 'sala' }),
     record('enf-leon', 'Staff', 'Marcos León', 'disponible', { department: 'Quirófano', unit:'quirofano', responsibility: 'Instrumentación', parent: 'cirugia' }),
     record('proveedor-c', 'Supplier', 'Suministros Andinos · ficticio', 'habilitado', { department: 'Consumibles y farmacia' }),
@@ -76,6 +81,7 @@ export function fresh() {
     return [key, world];
   }));
   seedExtra(worlds[clinic]);
+  seedSecurityAgent(worlds[clinic]);
   seedUniverse(worlds[clinic],store,record);
   worlds[clinic].entities.paciente.attributes.name = 'Ana Martínez';
   for (const key of ['prof-vega','franja-vega','franja-vega-2','franja-vega-3']) {
@@ -107,7 +113,7 @@ export function fresh() {
 }
 // Add or update architectural records without resetting the rehearsal or its receipts.
 export function upgradeTopology(snapshot) {
-  if ((snapshot.topologyRevision ?? 0) >= catalog.topologyRevision && snapshot.universeRevision) return snapshot;
+  if ((snapshot.topologyRevision ?? 0) >= catalog.topologyRevision && snapshot.universeRevision>=2) return snapshot;
   const next = structuredClone(snapshot);
   const world = next.worlds[clinic];
   for (const item of catalog.worlds[clinic]) {
@@ -127,8 +133,9 @@ export function upgradeTopology(snapshot) {
     seedUniverse(world,store,record);
     world.entities.paciente.attributes.name='Ana Martínez';
     world.entities['prof-vega'].attributes.specialty='Cirugía general';
-    next.universeRevision=1;
   }
+  seedSecurityAgent(world);
+  next.universeRevision=2;
   next.revision++;
   return next;
 }
@@ -209,6 +216,10 @@ export function readWorld(snapshot, key) {
   const visibleKeys = new Set(entities.map(item => item.key));
   const output = { ...actor, generation:snapshot.generation, revision:snapshot.revision, clock:snapshot.clock,
     entities, spatial:catalog.rooms, activity:local.events.filter(e => visibleKeys.has(e.subject)).slice(-8).reverse().map(projectEvent) };
+  if (actor.role==='presentador') {
+    const operations=new Set(Object.values(snapshot.worlds).flatMap(world=>world.events.map(entry=>entry.type)));
+    output.sceneProgress=scenes.map(([, , , , actions])=>actions.filter(action=>operations.has('healthcare.'+action)));
+  }
   if (actor.role==='direccion') {
     const now = (snapshot.clock?.at || moment(0)).slice(0,10);
     output.census = Object.fromEntries(Object.entries(census).map(([key])=>{
@@ -272,6 +283,10 @@ export function setChapter(snapshot,scene) {
   const next=structuredClone(snapshot);
   next.clock={scene,at:moment(scene)};
   next.revision++;
+  sendDueReminders(next);
+  return next;
+}
+function sendDueReminders(next) {
   const world=next.worlds[clinic];
   for (const item of Object.values(world.entities)) {
     if (item.type!=='Reminder' || item.state.status!=='programado' || !item.attributes.due ||
@@ -286,7 +301,6 @@ export function setChapter(snapshot,scene) {
     }));
     event(next,clinic,'presentador','recordatorio.enviado',key);
   }
-  return next;
 }
 export function applyCommand(snapshot, actorKey, command) {
   const actor = actorFor(actorKey);
@@ -336,6 +350,7 @@ export function applyCommand(snapshot, actorKey, command) {
   event(next, actor.space, actor.key, 'healthcare.' + action, key, { commandId: id, ...(permitted.input?{}:{option:option??null}) });
   world.memory.lastCommand = { id, key, action, actor: actor.key, at: at() };
   next.receipts[id] = fingerprint;
+  sendDueReminders(next);
   next.revision++;
   return next;
 }
