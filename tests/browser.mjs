@@ -37,7 +37,7 @@ try {
   }
 
   await app('paciente');
-  await page.getByLabel('Buscar especialista').fill('medicina interna');
+  await page.getByLabel('Buscar especialista').fill('cirugía general');
   assert.equal(await page.getByRole('button',{name:'Dr. Mateo Mora',exact:true}).count(),0);
   const secondTab=await context.newPage();
   await secondTab.goto(url);
@@ -91,12 +91,12 @@ try {
   await operate('Liberar quirófano',row('qx2'));
 
   await app('admisiones');
-  await operate('Asignar cama · Lucía Rivera · paciente ficticia',row('cama01'));
+  await operate('Asignar cama · Ana Martínez',row('cama01'));
   await app('enfermeria');
   await operate('Registrar ronda',page.locator('article').filter({hasText:'Ronda · Cama H-01'}));
   await app('admisiones');
   await section('Estancias y traslados');
-  await operate('Registrar alta',page.locator('tr').filter({hasText:'Lucía Rivera · paciente ficticia · estancia'}));
+  await operate('Registrar alta',page.locator('tr').filter({hasText:'Ana Martínez · estancia'}));
   await app('limpieza');
   await operate('Confirmar limpieza');
   await app('calidad');
@@ -131,8 +131,8 @@ try {
   await button('Cerrar ficha').click();
   await page.getByLabel('Localizar entidad').selectOption('patio-longitudinal');
   await page.getByRole('heading',{name:'Patio longitudinal · enlace con Torre II',exact:true}).waitFor();
-  await page.getByRole('dialog',{name:'Ficha del World Model'}).getByRole('button',{name:/conectaCon.*Torre II/}).click();
-  await page.getByText(/Acceso: Calle posterior de la manzana/).waitFor();
+  await page.getByRole('dialog',{name:'Ficha del World Model'}).getByRole('button',{name:'conectaCon Torre II',exact:true}).click();
+  await page.getByText(/Acceso: Manuel J. Calle 1-104/).waitFor();
   await button('Cerrar ficha').click();
   await page.getByLabel('Torre',{exact:true}).selectOption('torre2');
   assert.equal(await page.getByLabel('Piso',{exact:true}).locator('option').count(),9);
@@ -157,7 +157,7 @@ try {
   await mobile.getByRole('status').filter({hasText:'Operación confirmada'}).waitFor();
   await mobile.close();
 
-  for (const key of Object.keys(profiles)) await app(key);
+  for (const key of Object.keys(profiles).filter(key=>!profiles[key].directoryOnly)) await app(key);
   await app('direccion');
   await button('Restablecer ensayo').click();
   await button('Confirmar restablecimiento').click();

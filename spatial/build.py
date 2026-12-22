@@ -38,6 +38,7 @@ black_glass = material("Vidrio negro del prisma", (.023,.057,.084), .38, .16)
 glass = material("Vidrio de fachada", (.105,.22,.268), .26, .21)
 glass_light = material("Paño de vidrio reflejante", (.195,.323,.367), .22, .25)
 blue = material("Rotulación azul", (.023,.108,.23))
+frame_blue = material("Estructura exterior azul gris", (.138,.249,.321), .09)
 brick = [material(f"Ladrillo mineral {i}", color) for i, color in enumerate([
     (.56,.302,.194), (.614,.36,.235), (.53,.282,.18), (.635,.386,.26), (.585,.337,.223)
 ])]
@@ -170,6 +171,9 @@ def planter(x, y, z, width, depth, parent, col, mat=light_concrete):
 # Public realm fixes the corner alignment and access hierarchy before tower detailing.
 site = collection("00 · Implantación y trazado urbano")
 campus = anchor("campus",(0,0,0),site)
+# The aerial trace faces the roundabout. Georeference it to the northward
+# bearing of the roundabout from the OSM hospital footprint.
+campus.rotation_euler.z = pi
 ground = bpy.data.objects.new("Terreno y vías",None)
 site.objects.link(ground)
 ground.parent = campus
@@ -179,9 +183,10 @@ polygon("Límite del predio",list(map(meters,SITE_BOUNDARY)),0,.3,light_concrete
 
 roads = [
     ("Av. Paucarbamba",[(331,320),(412,455),(506,611),(560,740)],12),
-    ("Av. 12 de Abril",[(574,811),(689,785),(821,752),(948,702),(1080,656)],13),
-    ("Av. Manuel J. Calle",[(937,719),(963,589),(994,400),(1034,185),(1068,0),(1090,-150)],11.5),
-    ("Calle posterior",[(428,-212),(626,-180),(848,-155),(1090,-150)],10.5),
+    ("José Peralta",[(574,811),(689,785),(821,752),(948,702),(1080,656)],13),
+    ("Av. 12 de Abril",[(567,810),(478,779),(385,749),(271,720)],12),
+    ("Vía lateral",[(937,719),(963,589),(994,400),(1034,185),(1068,0),(1090,-150)],11.5),
+    ("Manuel J. Calle",[(428,-212),(626,-180),(848,-155),(1090,-150)],10.5),
 ]
 def road_strip(path, width):
     left, right = [], []
@@ -360,7 +365,7 @@ def prism_for(tower, level, height, center, parent, col):
     if tower == 1:
         points = [(765,555),(802,557),(800,611),(781,631),(756,604)]
     elif tower == 2:
-        points = rear_tower([(722,251),(744,250),(758,254),(766,267),(763,279),(753,288),(734,288),(717,281)])
+        points = rear_tower([(730,113),(728,96),(738,84),(748,81),(759,84),(767,94),(768,109),(760,120),(743,120)])
     else:
         return
     local = [(x-center[0],y-center[1]) for x,y in map(meters,points)]
@@ -369,9 +374,62 @@ def prism_for(tower, level, height, center, parent, col):
         primitive("Exterior · nervio del núcleo",(*begin,height/2),(.085,.085,height),
                   dark,parent,col,exterior=True)
         bar("Exterior · junta de cristal",begin,end,height-.17,.095,.10,dark,parent,col,True)
-    if tower==2 and level==0:
+    if tower == 2 and level == 0:
         x,y = local[3]
-        primitive("Exterior · pórtico curvo",(x+.24,y,2.83),(2.3,4.45,.19),glass_light,parent,col,exterior=True)
+        primitive("Exterior · pórtico curvo",(x,y+1.36,2.83),(3.8,4.45,.19),glass_light,parent,col,exterior=True)
+
+
+def frontage(tower, level, height, center, parent, col):
+    cx,cy = center
+    def local(point):
+        x,y = meters(point)
+        return x-cx,y-cy
+
+    if tower == 1:
+        # Broad left pier, paired ribbon openings and recessed block on the right.
+        lx,ly = local((739,584))
+        rx,ry = local((831,588-level*2.4))
+        block_width = 7.2 if level < 3 else 5.9
+        primitive("Exterior · machón macizo de acceso",(lx,ly,height*.5),(5.28,1.29,height),
+                  concrete,parent,col,-.17,True)
+        primitive("Exterior · ala escalonada",(rx,ry,height*.51),(block_width,2.08,height*.91),
+                  concrete,parent,col,-.17,True)
+        primitive("Exterior · ventana corrida del ala",(rx+.03,ry-1.08,height*.59),(block_width*.75,.18,height*.31),
+                  black_glass,parent,col,-.17,True)
+        if level == 0:
+            px,py = local((785,603))
+            primitive("Exterior · marquesina de ingreso",(px,py,2.83),(6.7,3.08,.34),concrete,parent,col,-.17,True)
+            primitive("Exterior · vidrio de ingreso",(px,py+.3,1.35),(4.75,.25,2.5),glass_light,parent,col,-.17,True)
+    elif tower == 2:
+        # The photo shows square boxed windows, a concave white bay and blue ladder frames.
+        points = [local(point) for point in rear_tower([(618,82),(639,96),(663,106),(688,108),(712,102),(732,88)])]
+        for i,(a,b) in enumerate(zip(points,points[1:])):
+            bar("Exterior · paño curvo blanco",a,b,height*.49,.49,height*.98,white,parent,col,True)
+            ax,ay = a
+            bx,by = b
+            dx,dy = bx-ax,by-ay
+            distance = hypot(dx,dy)
+            tx,ty = dx/distance,dy/distance
+            angle = atan2(dy,dx)
+            wx,wy = (ax+bx)/2-ty*.28,(ay+by)/2+tx*.28
+            size = min(distance*.75,1.53)
+            primitive("Exterior · cajón azul de ventana",(wx,wy,height*.53),(size,.26,1.46),
+                      frame_blue,parent,col,angle,True)
+            primitive("Exterior · vidrio retranqueado",(wx-ty*.16,wy+tx*.16,height*.53),(size*.76,.075,1.13),
+                      black_glass,parent,col,angle,True)
+            if i in (0,1,2):
+                fx,fy = wx-ty*1.75,wy+tx*1.75
+                primitive("Exterior · montante azul independiente",(fx,fy,height*.51),(.38,.52,height+.08),
+                          frame_blue,parent,col,angle,True)
+                if level > 0:
+                    bar("Exterior · travesaño azul", (fx,fy),(wx,wy), height*.94,
+                        .28,.27,frame_blue,parent,col,True)
+        if level == 0:
+            px,py = local(rear_tower([(690,95)])[0])
+            primitive("Exterior · basamento porticado",(px,py,2.88),(10.78,3.15,.36),
+                      white,parent,col,exterior=True)
+            primitive("Exterior · ingreso a consultorios",(px,py+1.32,1.29),(5.41,.29,2.5),
+                      glass,parent,col,exterior=True)
 
 
 def room_interior(tower, key, origin, width, depth, parent, col):
@@ -416,7 +474,7 @@ def room_interior(tower, key, origin, width, depth, parent, col):
         primitive("Tabique lateral",(width/2-.075,0,1.28),(.14,depth,2.45),light,room,col)
         primitive("Tabique posterior",(0,depth/2-.075,1.28),(width,.14,2.45),light,room,col)
         primitive("Mostrador",(-width*.19,-depth*.33,.53),(min(2.2,width*.51),.73,1.04),white,room,col)
-        if key in {"consulta","consulta2","consultorios-ampliacion","habitaciones-ampliacion","intermedios"}:
+        if key in {"consulta","consulta2","consultorio-301","consultorio-302","consultorios-ampliacion","habitaciones-ampliacion","intermedios"}:
             primitive("Camilla representativa",(width*.23,depth*.18,.62),(1.23,2.25,.48),linen,room,col)
     children = [item for item in entities.values() if item["attributes"].get("parent") == key]
     fixtures(room,children,width,depth,col)
@@ -479,6 +537,7 @@ for tower,spec in TOWERS.items():
             height=spec["heights"][index]
             skin(tower,boundary,height,index,slab,level_col)
             prism_for(tower,index,height,(cx,cy),slab,level_col)
+            frontage(tower,index,height,(cx,cy),slab,level_col)
             if tower in (3,4):
                 for cabin in range(2):
                     x = (-2.3 if tower==3 else 2.1)+cabin*1.60
@@ -504,15 +563,24 @@ for tower,spec in TOWERS.items():
                 concrete if tower==1 else white,root,col,True)
         primitive("Exterior · mobiliario técnico",(0,1,height+.82),(5.2,4.3,1.38),white,root,col,exterior=True)
     if tower == 1:
-        x,y = meters((781,617))
-        # Sloped vertical cap, visible above the flanking precast wings.
-        local = [(x-cx-2.1,y-cy+1.6),(x-cx+2.3,y-cy+1.6),(x-cx,y-cy-.29)]
-        polygon("Exterior · remate prismático",local,height+2.35,2.57,black_glass,root,col,True)
+        # Triangular culmination of the glass core in frontal elevation.
+        x,y = meters((781,619))
+        x,y = x-cx,y-cy
+        vertices = [(x-2.17,y,height-.35),(x+2.34,y+.59,height-.35),(x-.72,y+.19,height+3.28),
+                    (x-2.17,y+2.67,height-.35),(x+2.34,y+3.24,height-.35),(x-.72,y+2.83,height+2.66)]
+        mesh = bpy.data.meshes.new("Exterior · remate triangular")
+        mesh.from_pydata(vertices,[],[(0,1,2),(5,4,3),(0,3,4,1),(1,4,5,2),(2,5,3,0)])
+        mesh.materials.append(black_glass)
+        front_gable = bpy.data.objects.new("Exterior · remate triangular",mesh)
+        col.objects.link(front_gable)
+        front_gable.parent = root
+        front_gable["exterior"] = True
     if tower == 2:
-        x,y = meters(rear_tower([(769,277)])[0])
-        primitive("Exterior · pilastra blanca del acceso",(x-cx,y-cy,height*.47),(.86,1.2,height*.95),white,root,col,exterior=True)
-        text("Clínica Santa Ana vertical","S\nA\nN\nT\nA\n \nA\nN\nA",(x-cx+.04,y-cy-.62,height-2.2),
-             .45,blue,root,col,0,True)
+        x,y = meters(rear_tower([(725,90)])[0])
+        primitive("Exterior · pilastra blanca del acceso",(x-cx,y-cy,height*.47),(.9,1.2,height*.96),
+                  white,root,col,exterior=True)
+        text("Consultorios Santa Ana II","C\nO\nN\nS\nU\nL\nT\nO\nR\nI\nO\nS\n \nI I",
+             (x-cx-.02,y-cy+.62,height-3.6),.46,blue,root,col,pi,True)
     for index,label in [(tower,"Torre "+spec["roman"])]:
         front = min(outline,key=lambda point:point[1])
         text("Identificador de torre",label,(front[0],front[1]-.20,3.0),.66,blue if index==2 else white,root,col,0,True)

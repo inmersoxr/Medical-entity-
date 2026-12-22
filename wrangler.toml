@@ -1,0 +1,12 @@
+name = "entity-healthcare-demo"
+main = "worker/index.js"
+compatibility_date = "2026-04-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://inmersoxr.github.io,http://127.0.0.1:4173,http://127.0.0.1:5173"
+
+[[d1_databases]]
+binding = "DEMO_DB"
+database_name = "entity-healthcare-demo"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "worker/migrations"

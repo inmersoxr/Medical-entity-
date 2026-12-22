@@ -56,8 +56,9 @@ test('cita, pago, ambas especialidades diagnósticas, receta y farmacia',() => {
 
 test('admisiones, traslado, ronda, alta, limpieza e inspección',() => {
   const h=harness();
+  const occupiedBefore=h.read("direccion","sala").state.occupiedBeds;
   h.act('admisiones','ingreso','cama01','paciente');
-  assert.equal(h.read('direccion','sala').state.occupiedBeds,2);
+  assert.equal(h.read('direccion','sala').state.occupiedBeds,occupiedBefore+1);
   const admission=h.list('admisiones','Admission').find(e => e.attributes.patient === 'paciente').key;
   h.act('admisiones','traslado',admission,'cama04');
   assert.equal(h.read('direccion','cama01').state.status,'sucia');
@@ -146,7 +147,7 @@ test('todas las entidades espaciales tienen ancla en el GLB',() => {
   const glb=readFileSync(new URL('../web/public/media/santa-ana.glb',import.meta.url));
   const metadata=JSON.parse(glb.subarray(20,20+glb.readUInt32LE(12)));
   const actual=metadata.nodes.flatMap(node => node.extras?.spatialId ? [node.extras.spatialId] : []).sort();
-  const expected=readWorld(fresh(),'direccion').entities.filter(e => spatialTypes.includes(e.type)).map(e => e.key).sort();
+  const expected=readWorld(fresh(),'direccion').entities.filter(e => spatialTypes.includes(e.type) && !e.attributes.virtual).map(e => e.key).sort();
   assert.deepEqual(actual,expected);
 });
 
@@ -187,7 +188,8 @@ test('implantación, niveles y jerarquía exportada de las cuatro torres',() => 
     assert.equal(levels.some(node => node.extras.rooftop),roof);
     assert.ok(levels.every(node => Math.abs((node.translation?.[1] ?? 0)-node.extras.elevation)<.001));
   }
-  // glTF uses negative Z for north. The foreground contains I and III.
+  // Child positions use the aerial drawing axes. The campus root turns them to cartographic north.
+  assert.ok(Math.abs(byId.campus.rotation[1])>.999);
   assert.ok(byId.torre1.translation[2] > byId.torre4.translation[2]);
   assert.ok(byId.torre3.translation[2] > byId.torre2.translation[2]);
   assert.ok(byId.torre1.translation[0] > byId.torre3.translation[0]);

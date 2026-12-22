@@ -2,7 +2,7 @@
 
 PLAN_ORIGIN = (730, 395)
 PIXELS_PER_METER = 5.54
-TOPOLOGY_REVISION = 3
+TOPOLOGY_REVISION = 4
 
 
 def meters(point):
@@ -26,7 +26,7 @@ def rear_tower(points):
 TOWERS = {
     1: {
         "roman": "I",
-        "access": "Av. Paucarbamba, redondel José Peralta",
+        "access": "José Peralta 1-104 y Av. Paucarbamba",
         "outline": [(780, 350), (916, 355), (913, 384), (930, 385), (923, 451), (912, 456),
                     (890, 574), (876, 578), (865, 624), (699, 596), (711, 541), (728, 545), (745, 478), (752, 466)],
         "heights": [4.0, 3.65, 3.55, 3.55, 3.55],
@@ -35,7 +35,7 @@ TOWERS = {
     },
     2: {
         "roman": "II",
-        "access": "Calle posterior de la manzana · acceso propio",
+        "access": "Manuel J. Calle 1-104 y Av. Paucarbamba · acceso propio por la calle posterior",
         "outline": rear_tower([(612, 82), (687, 94), (696, 70), (776, 83), (765, 115), (829, 130),
                                (812, 198), (741, 186), (696, 317), (669, 314), (660, 338), (553, 320),
                                (562, 288), (592, 296), (603, 264), (560, 251)]),
@@ -66,9 +66,9 @@ TOWERS = {
 }
 
 SITE_FEATURES = [
-    ("acceso-paucarbamba", "Acceso público · Av. Paucarbamba", (641, 602), "Pacientes y público", ("torre1","torre3")),
-    ("acceso-manuel", "Acceso secundario · Av. Manuel J. Calle", (971, 355), "Operaciones y servicios", ("torre4","plaza-central")),
-    ("acceso-torre-ii", "Acceso Torre II · calle posterior", (666, -147), "Entrada propia por la calle del extremo opuesto de la manzana. Nombre de vía pendiente de confirmar.", ("torre2",)),
+    ("acceso-paucarbamba", "Acceso público · Av. Paucarbamba", (641, 602), "José Peralta 1-104 y av. Paucarbamba. Acceso público del conjunto.", ("torre1","torre3")),
+    ("acceso-manuel", "Acceso lateral · operaciones", (971, 355), "Punto de servicios según el croquis, sin asignar una dirección pública.", ("torre4","plaza-central")),
+    ("acceso-torre-ii", "Acceso Torre II · Manuel J. Calle", (666, -147), "Manuel J. Calle 1-104 y av. Paucarbamba. Entrada independiente al otro extremo de la manzana.", ("torre2",)),
     ("plaza-central", "Plaza central de conexión", (721, 371), "Circulación y áreas verdes", ("torre1","torre3","torre4","patio-longitudinal")),
     ("patio-longitudinal", "Patio longitudinal · enlace con Torre II", (674, 221), "Conexión interior común. La demarcación de estacionamiento en superficie es indicativa.", ("plaza-central","torre2","torre3","torre4")),
     ("pasarela-i-iii", "Conexión cubierta · I–III", (673, 507), "Vínculo de circulación", ("torre1","torre3")),

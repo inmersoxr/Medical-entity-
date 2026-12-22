@@ -129,19 +129,19 @@ export function Twin({ world, selected, select, tower, floor, layer, separate, a
         object.position.y = data.originalHeight + (separate ? data.levelIndex * 2.6 : 0);
       }
     }
-    controls.target.set(0,3,-14);
+    controls.target.set(0,3,14);
     const overviewDistance = Math.max(168, 150 / Math.max(camera.aspect, .65));
     if (target) {
       target.getWorldPosition(controls.target);
       const spread = separate ? 61 : target.userData.kind === 'Tower' ? 42 : 25;
       camera.position.copy(controls.target).add(aerial
         ? new THREE.Vector3(0,spread*1.52,.5)
-        : new THREE.Vector3(spread*.66,spread*.94,spread));
+        : new THREE.Vector3(-spread*.66,spread*.94,tower === 'torre2' ? spread : -spread));
     } else if (aerial) {
-      controls.target.set(0,0,-8);
-      camera.position.set(0,Math.max(268,overviewDistance+65),-7.5);
+      controls.target.set(0,0,8);
+      camera.position.set(0,Math.max(268,overviewDistance+65),8.5);
     } else {
-      camera.position.set(overviewDistance*.35,overviewDistance*.49,overviewDistance*.89);
+      camera.position.set(-overviewDistance*.35,overviewDistance*.49,-overviewDistance*.89);
     }
     controls.update();
   }, [loaded, tower, floor, separate, aerial]);

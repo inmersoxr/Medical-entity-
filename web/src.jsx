@@ -1,7 +1,9 @@
-import React, { lazy, Suspense, useEffect, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Activity, ArrowLeft, ArrowUpRight, BedDouble, Building2, CalendarDays, ChevronRight, CircleDot,
   ClipboardCheck, Cross, Grid2X2, Layers, MapPin, Menu, Package, Radio, Search, Shield, Stethoscope, Users } from 'lucide-react';
 import { localTransport } from './model/transport.js';
+import { sharedTransport } from './model/shared-transport.js';
+import { activeMembership, startingApp, SessionPanel, Presentation } from './Session.jsx';
 import { profiles, spatialTypes, views } from './model/profiles.js';
 import { layers } from './layers.js';
 import './style.css';
@@ -93,7 +95,7 @@ function TaskBoard(props) {
       {!items.length && <p className="empty">Sin tareas en esta columna.</p>}</section>)}</div>;
 }
 function Specialists({ items, world, open, act, busy }) {
-  const professionals = items.filter(item => item.type === 'ProfessionalReference');
+  const professionals = items.filter(item => item.type === 'ProfessionalReference').slice(0,12);
   return <div className="doctor-grid">{professionals.map(item => <article className="doctor-card" key={item.key} data-entity={item.key}>
     <div className="doctor-icon"><Stethoscope size={25}/></div>
     <span className="tile-type">Perfil de demostración</span>
@@ -200,14 +202,18 @@ function AppMenu({ current, choose, close }) {
   return <div className="modal-backdrop" onClick={event => {if(event.target === event.currentTarget) close();}}><section className="switcher" role="dialog" aria-modal="true" aria-label="Aplicaciones">
     <header><div><h2>Aplicaciones de Santa Ana</h2><p>Elige quién opera en el escenario compartido.</p></div><button className="outline" onClick={close}>Cerrar</button></header>
     {categories.map(group => <section key={group}><h3>{group}</h3><div className="app-grid">
-      {Object.entries(profiles).filter(([,p]) => p.group === group).map(([key,p]) => {
-        const Icon = roleIcons[p.role];
+      {Object.entries(profiles).filter(([,p]) => p.group === group && !p.directoryOnly).map(([key,p]) => {
+        const Icon = roleIcons[p.role] || Activity;
         return <button key={key} className={current === key ? 'app-active' : ''} onClick={() => choose(key)}><Icon size={18}/>{p.label}<ChevronRight size={14}/></button>;
       })}</div></section>)}</section></div>;
 }
 
 function App() {
-  const [actor,setActor] = useState(() => Object.hasOwn(profiles,sessionStorage.getItem('santa-ana.actor')) ? sessionStorage.getItem('santa-ana.actor') : 'direccion');
+  const [membership,setMembership] = useState(activeMembership);
+  const [localActor,setActor] = useState(() => startingApp || (Object.hasOwn(profiles,sessionStorage.getItem('santa-ana.actor')) ? sessionStorage.getItem('santa-ana.actor') : 'direccion'));
+  const [sessionPanel,showSession] = useState(() => new URLSearchParams(location.hash.slice(1)).has('join'));
+  const actor = membership?.actor || localActor;
+  const transport = useMemo(() => membership ? sharedTransport(membership.endpoint,membership) : localTransport,[membership]);
   const [world,setWorld] = useState(null);
   const [view,setView] = useState(0);
   const [selection,choose] = useState('');
@@ -223,18 +229,18 @@ function App() {
   const [sidebar,setSidebar] = useState(false);
   useEffect(() => {
     let current = true;
-    const refresh = () => localTransport.world(actor).then(data => { if(current) setWorld(data); })
+    const refresh = () => transport.world(actor).then(data => { if(current) setWorld(data); })
       .catch(error => { if(current) announce({ error:true,text:error.message }); });
     refresh();
-    const unsubscribe = localTransport.subscribe(refresh);
+    const unsubscribe = transport.subscribe(refresh);
     return () => { current=false;unsubscribe(); };
-  },[actor]);
+  },[actor,transport]);
   useEffect(() => {
     let current = true;
-    if (selection) localTransport.entity(actor,selection).then(data => { if(current) setDetails(data); })
+    if (selection) transport.entity(actor,selection).then(data => { if(current) setDetails(data); })
       .catch(() => { if(current) setDetails(null); });
     return () => { current=false; };
-  },[actor,selection,world?.revision]);
+  },[actor,selection,world?.revision,transport]);
   useEffect(() => {
     const close = event => { if(event.key === 'Escape') { showApps(false);showReset(false);choose(''); } };
     window.addEventListener('keydown',close);
@@ -243,7 +249,20 @@ function App() {
   function navigate(next) {
     setView(next);setQuery('');choose('');setSidebar(false);
   }
+  function connect(value) {
+    if (value) sessionStorage.setItem('santa-ana.membership',JSON.stringify(value));
+    else sessionStorage.removeItem('santa-ana.membership');
+    const target = new URL(location.href);
+    target.hash='';
+    target.searchParams.set('app',value?.actor || localActor);
+    history.replaceState(null,'',target);
+    setWorld(null);setMembership(value);showSession(false);navigate(0);
+  }
   function chooseApp(next) {
+    if (membership) { showSession(true); return; }
+    const target=new URL(location.href);
+    target.searchParams.set('app',next);
+    history.replaceState(null,'',target);
     sessionStorage.setItem('santa-ana.actor',next);
     if (next !== actor) {
       setActor(next);
@@ -271,19 +290,21 @@ function App() {
     setBusy(true);
     announce(null);
     try {
-      await localTransport.command(actor,{ id:crypto.randomUUID(), generation:world.generation, action:action.command,key:item.key,option });
-      setWorld(await localTransport.world(actor));
+      await transport.command(actor,{ id:crypto.randomUUID(), generation:world.generation, action:action.command,key:item.key,option });
+      setWorld(await transport.world(actor));
       if (action.command === 'reset') { navigate(0);showReset(false); }
       const selectionName = action.alternatives?.find(item => item.key === option)?.name;
       const label = selectionName ? action.label + ' · ' + selectionName : action.label;
       announce({text:action.command === 'reset' ? 'Escenario restablecido' : 'Operación confirmada · ' + label});
     } catch(error) {
       announce({error:true,text:error.message});
-      setWorld(await localTransport.world(actor));
+      transport.world(actor).then(setWorld).catch(()=>{});
     } finally { setBusy(false); }
   }
 
-  if (!world) return <main className="loading"><Activity size={26}/><h1>Clínica Santa Ana</h1><p>{notice?.text || 'Abriendo el escenario institucional…'}</p></main>;
+  const session = sessionPanel && <SessionPanel {...{membership,transport,connect}} close={()=>showSession(false)} refresh={()=>transport.world(actor).then(setWorld)}/>;
+  if (!world) return <main className="loading"><Activity size={26}/><h1>Clínica Santa Ana</h1><p>{notice?.text || 'Abriendo el escenario institucional…'}</p>
+    <button className="outline" onClick={()=>showSession(true)}>Sesión compartida</button>{session}</main>;
   const role = world.role;
   const sections = views[role];
   const activeSection = typeof view === 'number' ? sections[view] : null;
@@ -295,14 +316,15 @@ function App() {
     [item.attributes.name,item.attributes.specialty,item.state.status,recordMeta(item,world)].filter(Boolean).join(' '))) : [];
   const useBoard = ['limpieza','enfermeria','esterilizacion','mantenimiento','logistica','calidad'].includes(role) && view === 0;
   const dashboard = role === 'direccion' && view === 0;
-  const Icon = roleIcons[role];
+  const Icon = roleIcons[role] || Activity;
   const expansion = selected?.attributes.expansion;
   const selectedLocation = selected && (selected.attributes.parent || selected.state.room || spatialTypes.includes(selected.type));
   const listProps = { items:rows,world,open:choose,act,busy };
   return <div className="layout">
     <aside className={'sidebar ' + (sidebar ? 'open' : '')}>
       <div className="brand"><div className="logo"><Activity size={23}/></div><span>Entity Healthcare<small>CLÍNICA SANTA ANA</small></span></div>
-      <button className="switch-button" onClick={() => showApps(true)}><Grid2X2 size={17}/> Cambiar aplicación <ChevronRight size={15}/></button>
+      {!membership && <button className="switch-button" onClick={() => showApps(true)}><Grid2X2 size={17}/> Cambiar aplicación <ChevronRight size={15}/></button>}
+      <button className="switch-button" onClick={()=>showSession(true)}>Sesión compartida <ChevronRight size={15}/></button>
       <div className="workspace-name"><Icon size={17}/>{world.label}</div>
       <nav className="nav-group" aria-label="Navegación de la aplicación">
         {sections.map(([label],index) => <button className={view === index ? 'nav-active' : ''} key={label} onClick={() => navigate(index)}>
@@ -310,23 +332,29 @@ function App() {
         {role !== 'medico' && <button className={view === 'gemelo' ? 'nav-active' : ''} onClick={() => navigate('gemelo')}><Building2 size={16}/> Gemelo digital</button>}
         {['direccion','seguridad'].includes(role) && <button className={view === 'espacial' ? 'nav-active' : ''} onClick={() => navigate('espacial')}><Radio size={16}/> Spatial Intelligence</button>}
       </nav>
-      <div className="sidebar-bottom"><span><i/> Datos guardados en el navegador</span><small>{role === 'medico' ? 'Mundo profesional · ' + world.space : 'Mundo institucional · Santa Ana'}</small></div>
+      <div className="sidebar-bottom"><span><i/> {membership ? world.connected ? 'Sincronización activa' : 'Desconectado · lectura de última versión' : 'Ensayo local'}</span><small>{role === 'medico' ? 'Mundo profesional · ' + world.space : 'Mundo institucional · Santa Ana'}</small></div>
     </aside>
     <main className="main">
       <div className="topbar"><button className="mobile-menu" aria-label="Abrir menú" onClick={() => setSidebar(!sidebar)}><Menu size={21}/></button>
         <span>Clínica Santa Ana</span><ChevronRight size={14}/><span>{sectionName || (view === 'gemelo' ? 'Gemelo digital' : 'Spatial Intelligence')}</span>
-        <button className="mobile-switch" aria-label="Cambiar aplicación" onClick={() => showApps(true)}><Grid2X2 size={20}/></button>
+        <button className="mobile-switch" aria-label={membership?'Sesión compartida':'Cambiar aplicación'} onClick={() => membership ? showSession(true) : showApps(true)}><Grid2X2 size={20}/></button>
         <span className="demo-label">Datos simulados</span></div>
       <div className="heading"><div><span className="eyebrow"><i/>{role === 'medico' ? 'PRÁCTICA PROFESIONAL' : profiles[actor].group.toUpperCase()}</span>
         <h1>{world.label}</h1><p>{roleCopy[role]}</p></div>
-        {role === 'direccion' && <button className="outline" onClick={() => showReset(true)}>Restablecer ensayo</button>}</div>
+        {role === 'direccion' && (!membership || membership.host) && <button className="outline" onClick={() => showReset(true)}>Restablecer ensayo</button>}</div>
       {notice && <div className={'notice ' + (notice.error ? 'error' : 'success')} role={notice.error ? 'alert' : 'status'}>{notice.text}</div>}
       {dashboard && <Dashboard world={world} chooseApp={chooseApp} navigate={navigate}/>}
       {role === 'finanzas' && view === 0 && <FinanceSummary world={world}/>}
       {view === 'gemelo' && <Campus world={world} locate={locate} selection={selection} choose={choose} {...{tower,setTower,floor,setFloor,layer,setLayer}}/>}
       {(view === 'espacial' || role === 'seguridad' && view === 0) && <Spatial {...{world,locate,act,busy,chooseApp}}/>}
-      {activeSection && <section className="panel records">
-        <header><div><h2>{dashboard ? 'Control de operaciones' : sectionName}</h2><small>{rows.length} {rows.length === 1 ? 'registro' : 'registros'}</small></div>
+      {role==='presentador' && (membership ? <Presentation world={world} clock={world.clock} control={async(action,body)=>{
+        const result=await transport.control(action,body);
+        setWorld(await transport.world(actor));
+        return result;
+      }}/> : <button className="primary" onClick={()=>showSession(true)}>Conectar controlador a un ensayo</button>)}
+      {world.clock&&<p className="demo-label">Reloj del ensayo · {world.clock.at.slice(0,16).replace('T',' ')}</p>}
+      {activeSection && role!=='presentador' && <section className="panel records">
+        <header><div><h2>{dashboard ? 'Control de operaciones' : sectionName}</h2><small>{rows.length} {rows.length === 1 ? 'registro' : 'registros'}{role==='paciente'&&view===0 ? ' · busca por nombre o especialidad para acotar' : ''}</small></div>
           <label className="search"><Search size={16}/><input value={query} onChange={e => setQuery(e.target.value)}
             aria-label={role==='paciente' && view===0 ? 'Buscar especialista' : 'Buscar registros'} placeholder={role==='paciente' && view===0 ? 'Especialidad o nombre' : 'Buscar registros'}/></label></header>
         {rows.length === 0 ? <p className="empty">Aún no hay registros que coincidan.</p>
@@ -337,6 +365,7 @@ function App() {
             : <Table {...listProps}/>}
       </section>}
     </main>
+    {session}
     {applications && <AppMenu current={actor} choose={chooseApp} close={() => showApps(false)}/>}
     {selected && <div className="drawer-backdrop" onClick={event => {if(event.target === event.currentTarget) choose('');}}>
       <aside className="drawer" role="dialog" aria-modal="true" aria-label="Ficha del World Model">
@@ -359,6 +388,7 @@ function App() {
         {expansion && <><h3>Programa de ampliación</h3>
           <p>{number(expansion.builtAreaM2)} m² de construcción · {expansion.consultorios} consultorios · {expansion.habitaciones} habitaciones · {expansion.cuidadosIntermedios} espacios de cuidados intermedios</p>
           <p>{expansion.ascensores} ascensores · {expansion.parqueaderos} plazas automatizadas · {expansion.cargadoresVE} cargadores eléctricos · {number(expansion.areasVerdesM2)} m² de áreas verdes</p></>}
+        {selected.attributes.documentedAreaM2 && <p>Superficie documentada: {number(selected.attributes.documentedAreaM2)} m².</p>}
         {selected.attributes.representative && <p>Distribución interior representativa.</p>}
         {selected.attributes.summary && <p>{selected.attributes.summary}</p>}
         {details?.entity.key === selected.key && <><h3>Relaciones</h3>

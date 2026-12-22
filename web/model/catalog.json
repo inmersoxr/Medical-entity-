@@ -29,7 +29,7 @@
           "parent": "campus",
           "levels": 5,
           "basements": 0,
-          "access": "Av. Paucarbamba, redondel José Peralta",
+          "access": "José Peralta 1-104 y Av. Paucarbamba",
           "summary": "Edificio esquinero de hormigón prefabricado, cuerpos escalonados y prisma central oscuro."
         }
       },
@@ -97,7 +97,7 @@
           "parent": "campus",
           "levels": 7,
           "basements": 1,
-          "access": "Calle posterior de la manzana · acceso propio",
+          "access": "Manuel J. Calle 1-104 y Av. Paucarbamba · acceso propio por la calle posterior",
           "summary": "Edificio al fondo de la manzana, con fachada blanca, núcleo curvo y conexión por el patio longitudinal.",
           "plotAreaM2": 829.5,
           "registeredBuiltAreaM2": 1864.75
@@ -547,6 +547,42 @@
       },
       {
         "namespace": "healthcare",
+        "key": "consultorio-301",
+        "type": "Room",
+        "attributes": {
+          "name": "Consultorio 301 · referencia documental",
+          "parent": "p2-3",
+          "unit": "medico",
+          "representative": true,
+          "documentedAreaM2": 35
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "consultorio-302",
+        "type": "Room",
+        "attributes": {
+          "name": "Consultorio 302 · referencia documental",
+          "parent": "p2-3",
+          "unit": "medico",
+          "representative": true,
+          "documentedAreaM2": 28
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "espera-3-torre-ii",
+        "type": "Room",
+        "attributes": {
+          "name": "Sala de espera · referencia documental",
+          "parent": "p2-3",
+          "unit": "recepcion",
+          "representative": true,
+          "documentedAreaM2": 57
+        }
+      },
+      {
+        "namespace": "healthcare",
         "key": "cirugia",
         "type": "Room",
         "attributes": {
@@ -739,7 +775,7 @@
         "attributes": {
           "name": "Acceso público · Av. Paucarbamba",
           "parent": "campus",
-          "summary": "Pacientes y público",
+          "summary": "José Peralta 1-104 y av. Paucarbamba. Acceso público del conjunto.",
           "connects": [
             "torre1",
             "torre3"
@@ -751,9 +787,9 @@
         "key": "acceso-manuel",
         "type": "SiteFeature",
         "attributes": {
-          "name": "Acceso secundario · Av. Manuel J. Calle",
+          "name": "Acceso lateral · operaciones",
           "parent": "campus",
-          "summary": "Operaciones y servicios",
+          "summary": "Punto de servicios según el croquis, sin asignar una dirección pública.",
           "connects": [
             "torre4",
             "plaza-central"
@@ -765,9 +801,9 @@
         "key": "acceso-torre-ii",
         "type": "SiteFeature",
         "attributes": {
-          "name": "Acceso Torre II · calle posterior",
+          "name": "Acceso Torre II · Manuel J. Calle",
           "parent": "campus",
-          "summary": "Entrada propia por la calle del extremo opuesto de la manzana. Nombre de vía pendiente de confirmar.",
+          "summary": "Manuel J. Calle 1-104 y av. Paucarbamba. Entrada independiente al otro extremo de la manzana.",
           "connects": [
             "torre2"
           ]
@@ -1513,6 +1549,27 @@
       "enfermeria"
     ],
     [
+      2,
+      3,
+      "consultorio-301",
+      "Consultorio 301 · referencia documental",
+      "medico"
+    ],
+    [
+      2,
+      3,
+      "consultorio-302",
+      "Consultorio 302 · referencia documental",
+      "medico"
+    ],
+    [
+      2,
+      3,
+      "espera-3-torre-ii",
+      "Sala de espera · referencia documental",
+      "recepcion"
+    ],
+    [
       3,
       1,
       "cirugia",
@@ -1632,5 +1689,5 @@
       "direccion"
     ]
   ],
-  "topologyRevision": 3
+  "topologyRevision": 4
 }

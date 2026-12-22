@@ -16,6 +16,9 @@ ROOMS = [
     (2, 1, "habitacion2", "Habitación 204", "enfermeria"),
     (2, 0, "urgencias", "Emergencias", "enfermeria"),
     (2, 2, "uci", "Cuidados intensivos", "enfermeria"),
+    (2, 3, "consultorio-301", "Consultorio 301 · referencia documental", "medico"),
+    (2, 3, "consultorio-302", "Consultorio 302 · referencia documental", "medico"),
+    (2, 3, "espera-3-torre-ii", "Sala de espera · referencia documental", "recepcion"),
     (3, 1, "cirugia", "Quirófanos y esterilización", "quirofano"),
     (3, 0, "diagnostico", "Laboratorio e imagenología", "laboratorio"),
     (4, 0, "farmacia", "Farmacia y bodega", "farmacia"),
@@ -41,6 +44,13 @@ def entry(key, kind, name, status=None, **attrs):
         item["state"] = {"status": status}
     return item
 
+DOCUMENTED_ROOM_AREAS = {
+    "consultorio-301": 35,
+    "consultorio-302": 28,
+    "espera-3-torre-ii": 57,
+}
+
+
 def topology():
     items = [entry("campus", "Campus", "Clínica Santa Ana", expansion=EXPANSION)]
     for tower, specification in TOWERS.items():
@@ -63,7 +73,8 @@ def topology():
             elevation -= height
             items.append(entry(f"p{tower}--{basement}", "Floor", f"Sótano {basement}", parent=f"torre{tower}",
                                elevation=round(elevation, 2), levelIndex=-basement, underground=True))
-    items.extend(entry(key, "Room", name, parent=f"p{tower}-{floor}", unit=unit, representative=True)
+    items.extend(entry(key, "Room", name, parent=f"p{tower}-{floor}", unit=unit, representative=True,
+                       **({"documentedAreaM2": DOCUMENTED_ROOM_AREAS[key]} if key in DOCUMENTED_ROOM_AREAS else {}))
                  for tower, floor, key, name, unit in ROOMS)
     items.extend(entry(key, "SiteFeature", name, parent="campus", summary=summary, connects=list(connects))
                  for key, name, _, summary, connects in SITE_FEATURES)

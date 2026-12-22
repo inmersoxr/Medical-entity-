@@ -1,6 +1,8 @@
 import catalog from './catalog.json' with { type: 'json' };
 import { profiles, spatialTypes, views } from './profiles.js';
 import { rules, createActions } from './commands.js';
+import { census, physicianProfiles, seedUniverse } from './universe.js';
+import { moment } from './scenes.js';
 
 export const clinic = 'santaana';
 export const schemaVersion = 1;
@@ -19,8 +21,8 @@ export function event(snapshot, space, source, type, subject, payload = {}) {
   });
 }
 function store(world, key, entity) {
+  if (Object.hasOwn(world.entities,key)) world.relations = world.relations.filter(edge => edge.source !== key);
   world.entities[key] = entity;
-  world.relations = world.relations.filter(edge => edge.source !== key);
   for (const target of entity.attributes.connects ?? []) {
     world.relations.push({ source:key, target, type:'conectaCon' });
   }
@@ -72,6 +74,9 @@ export function fresh() {
     return [key, world];
   }));
   seedExtra(worlds[clinic]);
+  seedUniverse(worlds[clinic],store,record);
+  worlds[clinic].entities.paciente.attributes.name = 'Ana Martínez';
+  worlds[clinic].entities['prof-vega'].attributes.specialty = 'Cirugía general';
   for (const key of new Set(Object.values(worlds[clinic].entities)
     .filter(entity => entity.type === 'Bed').map(entity => entity.attributes.parent))) {
     const room = worlds[clinic].entities[key];
@@ -85,7 +90,7 @@ export function fresh() {
   store(worlds.centro, 'institucion', record('institucion', 'Institution', 'Centro Médico del Austro · ficticio'));
   store(worlds.centro, 'grant-vega', record('grant-vega', 'WorldGrant', 'Intercambio de disponibilidad con Dra. Vega', 'activo', { peer: 'vega' }));
   store(worlds.centro, 'grant-mora', record('grant-mora', 'WorldGrant', 'Intercambio de disponibilidad con Dr. Mora', 'activo', { peer: 'mora' }));
-  const snapshot = { version: schemaVersion, topologyRevision: catalog.topologyRevision, generation: crypto.randomUUID(), revision: 0, worlds, receipts: {} };
+  const snapshot = { version: schemaVersion, topologyRevision: catalog.topologyRevision, universeRevision:1, generation: crypto.randomUUID(), revision: 0, clock:{scene:0,at:moment(0)}, worlds, receipts: {} };
   publish(snapshot, clinic, 'mora', worlds[clinic].entities['cita-dia'], 'seed');
   for (const [space, world] of Object.entries(worlds)) {
     world.memory.createdAt = at();
@@ -97,7 +102,7 @@ export function fresh() {
 }
 // Add or update architectural records without resetting the rehearsal or its receipts.
 export function upgradeTopology(snapshot) {
-  if ((snapshot.topologyRevision ?? 0) >= catalog.topologyRevision) return snapshot;
+  if ((snapshot.topologyRevision ?? 0) >= catalog.topologyRevision && snapshot.universeRevision) return snapshot;
   const next = structuredClone(snapshot);
   const world = next.worlds[clinic];
   for (const item of catalog.worlds[clinic]) {
@@ -109,6 +114,12 @@ export function upgradeTopology(snapshot) {
     });
   }
   next.topologyRevision = catalog.topologyRevision;
+  if (!next.universeRevision) {
+    seedUniverse(world,store,record);
+    world.entities.paciente.attributes.name='Ana Martínez';
+    world.entities['prof-vega'].attributes.specialty='Cirugía general';
+    next.universeRevision=1;
+  }
   next.revision++;
   return next;
 }
@@ -117,9 +128,20 @@ const exchanges = {
   professional: ['DiagnosticOrder', 'Prescription', 'SurgeryRequest', 'Followup'],
   centro: ['Availability']
 };
+function professionalWorld(snapshot,key) {
+  if (Object.hasOwn(physicianProfiles,key) && !snapshot.worlds[key]) {
+    const profile = physicianProfiles[key];
+    const world = snapshot.worlds[key] = { key,entities:{},relations:[],events:[],memory:{},capabilities:{} };
+    store(world,'profesional',record('profesional','Professional',profile.label,'activo'));
+    store(world,'grant-santaana',record('grant-santaana','WorldGrant','Clínica Santa Ana','activo',{peer:clinic}));
+    store(world,'agenda',record('agenda','PrivateAgenda','Agenda privada','disponible'));
+  }
+  return snapshot.worlds[key];
+}
+
 export function publish(snapshot, source, target, entity, actor) {
   const local = snapshot.worlds[source];
-  const remote = snapshot.worlds[target];
+  const remote = professionalWorld(snapshot,target);
   const allowed = target === 'centro' ? exchanges.centro : exchanges[source] ?? exchanges.professional;
   if (!allowed.includes(entity.type) || local?.entities['grant-' + target]?.state.status !== 'activo' ||
       remote?.entities['grant-' + source]?.state.status !== 'activo') throw Error('Intercambio no autorizado');
@@ -141,6 +163,7 @@ function actorFor(key) {
 function visible(entity, actor) {
   const attr = entity.attributes;
   const type = entity.type;
+  if (attr.historical) return false;
   if (!views[actor.role].some(([, types]) => types.includes(type)) && !spatialTypes.includes(type)) return false;
   if (actor.role === 'paciente' && attr.patient && attr.patient !== actor.key) return false;
   if (['laboratorio','imagenologia'].includes(actor.role) && ['Equipment','DiagnosticOrder','DiagnosticResult'].includes(type))
@@ -149,7 +172,7 @@ function visible(entity, actor) {
 }
 export function readWorld(snapshot, key) {
   const actor = actorFor(key);
-  const local = snapshot.worlds[actor.space];
+  const local = professionalWorld(snapshot,actor.space);
   const entities = Object.values(local.entities).filter(item => visible(item, actor)).map(item => ({
     ...item, actions: createActions(snapshot, actor, item)
   }));
@@ -157,12 +180,31 @@ export function readWorld(snapshot, key) {
     const availability = snapshot.worlds.centro.entities['availability-' + actor.key];
     if (availability) entities.push({ ...availability, type: 'WorldExchange', actions: [] });
   }
-  return { ...actor, generation: snapshot.generation, revision: snapshot.revision,
-    entities, spatial: catalog.rooms, activity: local.events.filter(e => entities.some(item => item.key === e.subject)).slice(-8).reverse() };
+  const visibleKeys = new Set(entities.map(item => item.key));
+  const output = { ...actor, generation:snapshot.generation, revision:snapshot.revision, clock:snapshot.clock,
+    entities, spatial:catalog.rooms, activity:local.events.filter(e => visibleKeys.has(e.subject)).slice(-8).reverse() };
+  if (actor.role==='direccion') {
+    const now = (snapshot.clock?.at || moment(0)).slice(0,10);
+    output.census = Object.fromEntries(Object.entries(census).map(([key])=>{
+      const type={offices:'ConsultingOffice',doctors:'ProfessionalReference',beds:'Bed',theaters:'OperatingRoom',staff:'Staff',patients:'Patient'}[key];
+      return [key,Object.values(local.entities).filter(item=>item.type===type).length];
+    }));
+    output.periods = Object.fromEntries([1,7,30,365].map(days=>{
+      const since=new Date(Date.parse(now+'T00:00:00Z')-(days-1)*86400000).toISOString().slice(0,10);
+      const history=Object.values(local.entities).filter(e=>e.type==='HistoricalActivity' && e.attributes.date>=since && e.attributes.date<=now);
+      const visits=entities.filter(e=>e.type==='Appointment' && ['en consulta','completada'].includes(e.state.status));
+      return [days,{ patients:new Set([...history,...visits].map(e=>e.attributes.patient)).size,
+        visits:history.filter(e=>e.attributes.kind==='consulta').length+visits.length,
+        studies:history.filter(e=>e.attributes.kind==='estudio').length,
+        surgeries:history.filter(e=>e.attributes.kind==='cirugía').length+entities.filter(e=>e.type==='SurgeryRequest'&&e.state.status==='finalizada').length,
+        revenue:history.reduce((sum,e)=>sum+e.attributes.charge,0)}];
+    }));
+  }
+  return output;
 }
 export function readEntity(snapshot, key, id) {
   const actor = actorFor(key);
-  const local = snapshot.worlds[actor.space];
+  const local = professionalWorld(snapshot,actor.space);
   const entity = local.entities[id];
   if (!entity || !visible(entity, actor)) throw Error('Entidad no disponible para esta aplicación');
   return { entity, events: local.events.filter(e => e.subject === id).slice(-18).reverse(),
@@ -179,7 +221,7 @@ export function applyCommand(snapshot, actorKey, command) {
   }
   if (generation !== snapshot.generation) throw Error('El ensayo fue restablecido. Vuelve a abrir la operación.');
   const next = structuredClone(snapshot);
-  const world = next.worlds[actor.space];
+  const world = professionalWorld(next,actor.space);
   const entity = Object.hasOwn(world.entities, key) ? world.entities[key] : null;
   const rule = Object.hasOwn(rules, action) ? rules[action] : null;
   if (!entity || !rule || !visible(entity, actor)) throw Error('Operación fuera del alcance de esta aplicación');

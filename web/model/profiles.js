@@ -1,4 +1,10 @@
+import { physicianProfiles } from './universe.js';
+
 export const profiles = {
+  ...physicianProfiles,
+  presentador:{ role:'presentador', label:'Entity Presentation Controller', group:'Dirección' },
+  anestesia:{ role:'anestesia', label:'Anestesiología', group:'Atención' },
+  intensivos:{ role:'intensivos', label:'Cuidados intensivos', group:'Atención' },
   direccion: { role: 'direccion', label: 'Hospital Operations Center', group: 'Dirección' },
   paciente: { role: 'paciente', label: 'Mi Santa Ana', group: 'Atención' },
   vega: { role: 'medico', label: 'Dra. Elena Vega', group: 'Atención', space: 'vega' },
@@ -25,8 +31,11 @@ export const profiles = {
 export const spatialTypes = ['Campus', 'Tower', 'Floor', 'Room', 'SiteFeature', 'Bed', 'OperatingRoom', 'Equipment', 'Camera', 'Sensor'];
 
 export const views = {
+  presentador: [['Capítulos', []]],
+  anestesia: [['Evaluaciones', ['SurgeryRequest','CareTask']]],
+  intensivos: [['Vigilancia posoperatoria', ['Admission','CareTask','CareRecord','CareOrder','Bed']]],
   paciente: [
-    ['Especialistas', ['ProfessionalReference', 'Slot']],
+    ['Especialistas', ['ProfessionalReference', 'Slot', 'ConsultingOffice']],
     ['Mis citas', ['Appointment', 'Reminder', 'LedgerEntry', 'Invoice', 'Followup']],
     ['Mis estudios', ['DiagnosticOrder', 'DiagnosticResult']],
     ['Mis recetas', ['Prescription']]
