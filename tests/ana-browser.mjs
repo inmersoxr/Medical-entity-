@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
-import { profiles } from '../web/model/profiles.js';
+import { profiles,views } from '../web/model/profiles.js';
 import { moment } from '../web/model/scenes.js';
 
 const url=process.env.SANTA_ANA_URL || 'http://127.0.0.1:4173/';
@@ -56,7 +56,7 @@ async function connectActor(actor) {
 }
 const button=(name,root=page)=>root.getByRole('button',{name,exact:true});
 const status=name=>page.getByRole('status').filter({hasText:'Operación confirmada · '+name});
-const detail=()=>page.getByRole('dialog',{name:'Ficha del World Model'});
+const detail=()=>page.getByRole('dialog',{name:'Detalle'});
 async function app(actor,section) {
   if (sharedEndpoint) page=await connectActor(actor);
   else {
@@ -64,7 +64,8 @@ async function app(actor,section) {
     await button(profiles[actor].label,page.getByRole('dialog',{name:'Aplicaciones'})).click();
   }
   await page.getByRole('heading',{name:profiles[actor].label,exact:true,level:1}).waitFor();
-  if (section) await button(section,page.getByRole('navigation')).click();
+  const destination=section??(!['presentador','direccion'].includes(actor) ? views[profiles[actor].role][0][0] : undefined);
+  if (destination) await button(destination,page.getByRole('navigation',{name:'Navegación de la aplicación'})).click();
 }
 async function run(name,{root=page,label,value}={}) {
   if (label) await root.getByLabel(label).fill(value);
@@ -77,10 +78,13 @@ async function run(name,{root=page,label,value}={}) {
   }
 }
 async function code(name) {
+  const search=page.getByRole('searchbox').or(page.getByLabel('Buscar registros',{exact:true}));
+  if (await search.count()) await search.fill(name);
   await button(name).click();
   const value=await detail().locator('code').textContent();
   assert.ok(value?.length>=30);
   await button('Cerrar ficha').click();
+  if (await search.count()) await search.clear();
   return value;
 }
 async function chapter(index) {
@@ -231,6 +235,7 @@ try {
   await page.reload();
   await button('Mis citas',page.getByRole('navigation')).click();
   await page.getByText('en recuperación domiciliaria',{exact:true}).waitFor();
+  await page.getByLabel('Filtrar por categoría',{exact:true}).selectOption('Reminder');
   await button('Horario de la receta simulada').first().waitFor();
   await button('Mis recetas y documentos',page.getByRole('navigation')).click();
   await button('Informe de alta · demostración').waitFor();

@@ -41,6 +41,51 @@ function initialize() {
   initialized ??= state(upgradeTopology, true);
   return initialized;
 }
+async function controlCheckpoint(action,body) {
+  const label=String(body.label??'').trim().slice(0,100);
+  if (action==='checkpoint' && !label) throw Error('Pon un nombre al punto de control');
+  if (!['checkpoint','list','restore'].includes(action)) throw Error('Control desconocido');
+  const db=await database();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('institution',action==='list'?'readonly':'readwrite');
+    const table=tx.objectStore('institution');
+    const index=table.get('checkpoints');
+    let result;
+    let failure;
+    index.onsuccess=()=>{
+      const points=index.result??[];
+      if (action==='list') { result=points; return; }
+      if (action==='restore'&&!points.some(point=>point.id===body.id)) {
+        failure=Error('Punto de control no encontrado');
+        tx.abort();
+        return;
+      }
+      if (action==='restore') {
+        const saved=table.get('checkpoint:'+body.id);
+        saved.onsuccess=()=>{
+          if (!saved.result) { failure=Error('Punto de control no encontrado');tx.abort();return; }
+          const current=table.get('world');
+          current.onsuccess=()=>{
+            const restored=upgradeTopology(saved.result);
+            table.put({...restored,generation:crypto.randomUUID(),revision:(current.result?.revision??0)+1},'world');
+          };
+        };
+        return;
+      }
+      const current=table.get('world');
+      current.onsuccess=()=>{
+        result={id:crypto.randomUUID(),label};
+        table.put([...points,result],'checkpoints');
+        table.put(current.result,'checkpoint:'+result.id);
+      };
+    };
+    tx.onabort=()=>reject(failure??tx.error??Error('No se pudo guardar el punto de control'));
+    tx.oncomplete=()=>{
+      if (action==='restore') notifications?.postMessage('worldchange');
+      resolve(result);
+    };
+  });
+}
 export const localTransport = {
   profiles,
   async world(actor) { await initialize(); return state(snapshot => readWorld(snapshot,actor)); },
@@ -50,11 +95,14 @@ export const localTransport = {
     await state(snapshot => applyCommand(snapshot,actor,command),true);
     notifications?.postMessage('worldchange');
   },
-  async control(action, body) {
-    if (action!=='chapter') throw Error('Los puntos de control están disponibles en un ensayo compartido');
+  async control(action, body={}) {
     await initialize();
-    await state(snapshot=>setChapter(snapshot,body.scene),true);
-    notifications?.postMessage('worldchange');
+    if (action==='chapter' || action==='reset') {
+      await state(snapshot=>action==='chapter' ? setChapter(snapshot,body.scene) : fresh(),true);
+      notifications?.postMessage('worldchange');
+      return;
+    }
+    return controlCheckpoint(action,body);
   },
   subscribe(callback) {
     notifications?.addEventListener('message',callback);

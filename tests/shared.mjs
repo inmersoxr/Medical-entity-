@@ -46,6 +46,11 @@ try {
   const [patientPage,doctorPage,receptionPage]=await Promise.all([
     open(patient,'Mi Santa Ana'),open(doctor,'Dra. Elena Vega'),open(reception,'Recepción')
   ]);
+  await Promise.all([
+    patientPage.getByRole('navigation',{name:'Navegación de la aplicación'}).getByRole('button',{name:'Especialistas',exact:true}).click(),
+    doctorPage.getByRole('navigation',{name:'Navegación de la aplicación'}).getByRole('button',{name:'Agenda clínica',exact:true}).click(),
+    receptionPage.getByRole('navigation',{name:'Navegación de la aplicación'}).getByRole('button',{name:'Llegadas y turnos',exact:true}).click()
+  ]);
   await patientPage.locator('[data-entity="franja-vega"]').getByRole('button',{name:'Reservar cita'}).click();
   await doctorPage.getByText('Consulta · Dra. Elena Vega',{exact:true}).waitFor();
   await receptionPage.getByText('Consulta · Dra. Elena Vega',{exact:true}).waitFor();

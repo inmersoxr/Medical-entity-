@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
-import { profiles } from '../web/model/profiles.js';
+import { profiles,views } from '../web/model/profiles.js';
 
 const url=process.env.SANTA_ANA_URL || 'http://127.0.0.1:4173/';
 const browser=await chromium.launch({
@@ -22,6 +22,12 @@ async function app(key,target=page) {
   await button('Cambiar aplicación',target).filter({visible:true}).click();
   await button(profiles[key].label,target.getByRole('dialog',{name:'Aplicaciones'})).click();
   await target.getByRole('heading',{name:profiles[key].label,exact:true,level:1}).waitFor();
+  if (!['direccion','presentador'].includes(key)) {
+    const navigation=target.getByRole('navigation',{name:'Navegación de la aplicación'});
+    if (key==='paciente' && await target.getByRole('navigation',{name:'Accesos desde el teléfono'}).isVisible()) {
+      await button('Buscar médico o especialidad',target).click();
+    } else await button(views[profiles[key].role][0][0],navigation).click();
+  }
 }
 async function operate(name, root=page) {
   await button(name,root).click();
@@ -51,7 +57,7 @@ try {
   await section('Mis citas');
   await page.getByText('pagada',{exact:true}).waitFor();
   await page.getByRole('button',{name:'Consulta · Dra. Elena Vega',exact:true}).click();
-  const code=await page.getByRole('dialog',{name:'Ficha del World Model'}).locator('code').textContent();
+  const code=await page.getByRole('dialog',{name:'Detalle'}).locator('code').textContent();
   await button('Cerrar ficha').click();
   await app('recepcion');
   const consultation=page.locator('tr').filter({hasText:'Consulta · Dra. Elena Vega'});
@@ -97,6 +103,10 @@ try {
   await operate('Liberar quirófano',row('qx2'));
 
   await app('admisiones');
+  for (const location of ['Torre II','Piso 1','Hospitalización y enfermería']) {
+    const prefix=page.locator('.capacity-grid').getByRole('button',{name:new RegExp('^'+location+' ')});
+    await prefix.click();
+  }
   await operate('Asignar cama · Ana Martínez',row('cama01'));
   await app('enfermeria');
   await operate('Registrar ronda',page.locator('article').filter({hasText:'Ronda · Cama H-01'}));
@@ -125,9 +135,7 @@ try {
   await operate('Registrar intervención y cierre');
 
   await app('direccion');
-  const model=page.waitForResponse(r => r.url().endsWith('/media/santa-ana.glb') && r.ok());
-  await button('Abrir gemelo digital').click();
-  await model;
+  await button('Gemelo digital',page.getByRole('navigation',{name:'Navegación de la aplicación'})).click();
   await page.locator('canvas').waitFor();
   await page.locator('.canvas-message').waitFor({state:'hidden'});
   await button('Vista aérea').click();
@@ -137,7 +145,7 @@ try {
   await button('Cerrar ficha').click();
   await page.getByLabel('Localizar entidad').selectOption('patio-longitudinal');
   await page.getByRole('heading',{name:'Patio longitudinal · enlace con Torre II',exact:true}).waitFor();
-  await page.getByRole('dialog',{name:'Ficha del World Model'}).getByRole('button',{name:'conectaCon Torre II',exact:true}).click();
+  await page.getByRole('dialog',{name:'Detalle'}).getByRole('button',{name:'Torre II',exact:true}).click();
   await page.getByText(/Acceso: Manuel J. Calle 1-104/).waitFor();
   await button('Cerrar ficha').click();
   await page.getByLabel('Torre',{exact:true}).selectOption('torre2');

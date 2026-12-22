@@ -4,9 +4,10 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
+import { spatialAnchor, spatialStatus } from './ui/locations.js';
 import { layers } from './layers.js';
 
-export function Twin({ world, selected, select, tower, floor, layer, separate, aerial }) {
+export function Twin({ world, selected, select, tower, floor, layer, overlays, separate, aerial }) {
   const host = useRef(null);
   const runtime = useRef(null);
   const selection = useRef(select);
@@ -41,11 +42,21 @@ export function Twin({ world, selected, select, tower, floor, layer, separate, a
     controls.maxDistance = 340;
     controls.minDistance = 4;
     controls.update();
+    let frame;
+    const render=()=>{
+      if (frame!==undefined) return;
+      frame=requestAnimationFrame(()=>{
+        frame=undefined;
+        renderer.render(scene,camera);
+      });
+    };
+    controls.addEventListener('change',render);
     const size = new ResizeObserver(() => {
       const { clientWidth: width, clientHeight: height } = container;
       renderer.setSize(width, height);
       camera.aspect = width / Math.max(1, height);
       camera.updateProjectionMatrix();
+      render();
     });
     size.observe(container);
     const ray = new THREE.Raycaster();
@@ -92,15 +103,17 @@ export function Twin({ world, selected, select, tower, floor, layer, separate, a
       asset = gltf.scene;
       scene.add(asset);
       asset.traverse(node => { if (node.userData.spatialId) { node.userData.originalHeight = node.position.y; ids.set(node.userData.spatialId, node); } });
-      runtime.current = { ids, markers, controls, camera, dispose, asset };
+      runtime.current = { ids, markers, controls, camera, dispose, asset, render };
       setLoaded(true);
+      render();
     }, undefined, () => { if (!dead) setFault('El modelo 3D no se pudo cargar.'); });
-    renderer.setAnimationLoop(() => renderer.render(scene, camera));
+    render();
     return () => {
       dead = true;
       runtime.current = null;
       size.disconnect();
-      renderer.setAnimationLoop(null);
+      if (frame!==undefined) cancelAnimationFrame(frame);
+      controls.removeEventListener('change',render);
       renderer.domElement.removeEventListener('pointerdown', down);
       renderer.domElement.removeEventListener('pointerup', click);
       renderer.domElement.remove();
@@ -113,7 +126,7 @@ export function Twin({ world, selected, select, tower, floor, layer, separate, a
 
   useEffect(() => {
     if (!loaded || !runtime.current) return;
-    const { ids, controls, camera, asset } = runtime.current;
+    const { ids, controls, camera, asset, render } = runtime.current;
     const target = ids.get(floor || tower);
     const underground = Boolean(target?.userData.underground);
     asset.traverse(node => {
@@ -144,11 +157,12 @@ export function Twin({ world, selected, select, tower, floor, layer, separate, a
       camera.position.set(-overviewDistance*.35,overviewDistance*.49,-overviewDistance*.89);
     }
     controls.update();
+    render();
   }, [loaded, tower, floor, separate, aerial]);
 
   useEffect(() => {
     if (!loaded || !runtime.current) return;
-    const { ids, markers, dispose } = runtime.current;
+    const { ids, markers, dispose, render } = runtime.current;
     for (const marker of [...markers.children]) { markers.remove(marker); dispose(marker); }
     if (aerial && !floor) {
       for (const entity of world.entities.filter(item => item.type === 'Tower')) {
@@ -178,22 +192,30 @@ export function Twin({ world, selected, select, tower, floor, layer, separate, a
         markers.add(badge);
       }
     }
+    const byId=new Map(world.entities.map(item=>[item.key,item]));
+    const represented=new Set();
+    const activeLayers=new Set([layer,...overlays]);
+    const markedTypes=new Set([...activeLayers].flatMap(name=>layers[name]??[]));
     for (const entity of world.entities) {
-      if (selected !== entity.key && !layers[layer]?.includes(entity.type)) continue;
-      const obj = ids.get(entity.key) || ids.get(entity.state.room) || ids.get(entity.state.bed) || ids.get(entity.attributes.parent);
+      if (selected !== entity.key && !markedTypes.has(entity.type)) continue;
+      const anchor=spatialAnchor(byId,entity.key);
+      const obj=ids.get(anchor?.key);
       if (!obj) continue;
       let ancestor = obj;
       let visible = true;
       while (ancestor) { visible &&= ancestor.visible; ancestor = ancestor.parent; }
       if (!visible) continue;
-      const flagged = ['sucia', 'fuera de servicio', 'abierto', 'asignado', 'ocupado', 'ocupada', 'por limpiar', 'reservado'].includes(entity.state.status);
+      const tone=spatialStatus(entity.state.status);
+      const signature=anchor.key+tone;
+      if (entity.key!==selected && represented.has(signature)) continue;
+      represented.add(signature);
       const marker = new THREE.Mesh(new THREE.SphereGeometry(selected === entity.key ? .5 : .25, 10, 8),
-        new THREE.MeshBasicMaterial({ color: flagged ? '#dc6547' : '#00b8a0', depthTest: false }));
+        new THREE.MeshBasicMaterial({ color: ({attention:'#dc6547',occupied:'#396ce0',reserved:'#bb7c12',active:'#00a688'})[tone], depthTest: false }));
       obj.getWorldPosition(marker.position);
       marker.position.y += 1.12;
       marker.userData.spatialId = entity.key;
       markers.add(marker);
-      if (['Camera','Sensor'].includes(entity.type) && layer === 'Cámaras y sensores') {
+      if (['Camera','Sensor'].includes(entity.type) && activeLayers.has('Cámaras y sensores')) {
         const pose = entity.attributes.pose ?? {};
         const length = pose.range ?? 8;
         const width = Math.tan(THREE.MathUtils.degToRad((pose.fov ?? 65) / 2)) * length;
@@ -208,7 +230,7 @@ export function Twin({ world, selected, select, tower, floor, layer, separate, a
         coverage.userData.spatialId = entity.key;
         markers.add(coverage);
       }
-      if (entity.type === 'Observation' && layer === 'Seguridad') {
+      if (entity.type === 'Observation' && activeLayers.has('Seguridad')) {
         const risk = entity.attributes.count > entity.attributes.threshold;
         const heat = new THREE.Mesh(new THREE.CircleGeometry(2.3,24),new THREE.MeshBasicMaterial({
           color:risk ? 0xff643a : 0x0fb6a0,transparent:true,opacity:.24,depthWrite:false,side:THREE.DoubleSide
@@ -220,7 +242,8 @@ export function Twin({ world, selected, select, tower, floor, layer, separate, a
         markers.add(heat);
       }
     }
-  }, [loaded, selected, world, layer, tower, floor, separate, aerial]);
+    render();
+  }, [loaded, selected, world, layer, overlays, tower, floor, separate, aerial]);
 
   return <div className="canvas-wrap"><div className="canvas" ref={host} aria-label="Gemelo digital de las cuatro torres" />
     {fault && <p className="canvas-message">{fault}</p>}{!fault && !loaded && <p className="canvas-message">Cargando gemelo digital…</p>}</div>;

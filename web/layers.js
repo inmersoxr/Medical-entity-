@@ -1,6 +1,7 @@
 export const layers = {
   Consultorios: ['ConsultingOffice','ProfessionalReference','Slot'],
   Ocupación: ['Bed','Room','OperatingRoom'],
+  'Actividad clínica': ['Appointment','DiagnosticOrder','DiagnosticResult','CareTask','CareRecord'],
   Hospitalización: ['Bed','Admission','NursingTask','Episode','CareTask'],
   Quirófanos: ['OperatingRoom','SurgeryRequest','SurgerySchedule','Episode','SterileKit'],
   Personal: ['Staff','Shift','SurgicalTeam'],

@@ -2,7 +2,7 @@ import { physicianProfiles } from './universe.js';
 
 export const profiles = {
   ...physicianProfiles,
-  presentador:{ role:'presentador', label:'Entity Presentation Controller', group:'Dirección' },
+  presentador:{ role:'presentador', label:'Presentation Studio', group:'Dirección' },
   anestesia:{ role:'anestesia', label:'Anestesiología', group:'Atención' },
   intensivos:{ role:'intensivos', label:'Cuidados intensivos', group:'Atención' },
   direccion: { role: 'direccion', label: 'Hospital Operations Center', group: 'Dirección' },

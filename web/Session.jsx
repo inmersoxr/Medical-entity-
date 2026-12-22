@@ -1,5 +1,7 @@
-import React, {useState} from 'react';
-import {profiles} from './model/profiles.js';
+import React, {useEffect,useState} from 'react';
+import {ArrowLeft,ArrowRight,Bookmark,CheckCircle2,ChevronRight,Clock3,Film,RotateCcw} from 'lucide-react';
+import {rules} from './model/commands.js';
+import {profiles,views} from './model/profiles.js';
 import {scenes} from './model/scenes.js';
 import {sharedTransport} from './model/shared-transport.js';
 
@@ -18,11 +20,11 @@ function publicEndpoint(value) {
   return new URL('/',endpoint).href;
 }
 
-export function SessionPanel({membership,transport,connect,close,refresh}) {
+export function SessionPanel({membership,transport,connect,close,refresh,inviteFor}) {
   const fragment=new URLSearchParams(url.hash.slice(1));
   const [endpoint,setEndpoint]=useState(membership?.endpoint || url.searchParams.get('api') || import.meta.env.VITE_DEMO_API || '');
   const [credential,setCredential]=useState(fragment.get('join') ?? '');
-  const [role,setRole]=useState(startingApp || 'paciente');
+  const [role,setRole]=useState(inviteFor || startingApp || 'paciente');
   const [invite,setInvite]=useState('');
   const [notice,setNotice]=useState('');
   async function run(task) {
@@ -68,39 +70,103 @@ export function SessionPanel({membership,transport,connect,close,refresh}) {
   </section></div>;
 }
 
-export function Presentation({clock,world,control,shared}) {
+function appsForScene(protagonist,operations) {
+  const roles=new Set(operations.flatMap(operation=>{
+    const role=rules[operation]?.role;
+    if (role==='medico') return ['vega'];
+    if (role==='diagnostico') return ['laboratorio','imagenologia'];
+    return role && profiles[role] ? [role] : [];
+  }));
+  return [...new Set([protagonist,...roles])];
+}
+
+export function Presentation({clock,world,control,shared,canReset,openApp}) {
   const [label,setLabel]=useState('');
   const [points,setPoints]=useState([]);
   const [privateMode,setPrivate]=useState(false);
   const [notice,setNotice]=useState('');
+  const [busy,setBusy]=useState(false);
+  const [reset,setReset]=useState(false);
   const index=clock?.scene??0;
   const [day,time,title,actor,operations,narration]=scenes[index];
   const complete=new Set(world.sceneProgress?.[index]??[]);
-  async function perform(action,body) {
+  const participants=appsForScene(actor,operations);
+  function openParticipant(key) {
+    const role=profiles[key].role;
+    const operation=operations.find(item=>rules[item]?.role===role ||
+      rules[item]?.role==='diagnostico'&&['laboratorio','imagenologia'].includes(role));
+    const section=views[role].findIndex(([,types])=>types.includes(rules[operation]?.kind));
+    openApp(key,section<0?'inicio':section);
+  }
+  useEffect(()=>{
+    let active=true;
+    control('list').then(result=>{if(active)setPoints(result);}).catch(()=>{});
+    return ()=>{active=false;};
+  },[shared]);
+  async function perform(action,body={}) {
+    setBusy(true);
     try {
-      await control(action,body);
-      if (action==='checkpoint'||action==='list') setPoints(await control('list'));
+      const result=await control(action,body);
+      if (action==='checkpoint') {
+        setPoints(current=>[...current,result]);
+        setLabel('');
+      }
+      setReset(false);
       setNotice('');
     } catch(error) { setNotice(error.message); }
+    finally {setBusy(false);}
   }
-  return <section className="panel">
-    <div className="heading"><div><p>Día {day} · {time}</p><h2>{title}</h2></div></div>
-    <div className="filters">
-      <button className="outline" disabled={!index} onClick={()=>perform('chapter',{scene:index-1})}>Anterior</button>
-      <select aria-label="Capítulo" value={index} onChange={event=>perform('chapter',{scene:Number(event.target.value)})}>
-        {scenes.map(([d,_time,name],i)=><option key={name} value={i}>Día {d} — {name}</option>)}
-      </select>
-      <button className="primary" disabled={index===scenes.length-1} onClick={()=>perform('chapter',{scene:index+1})}>Siguiente</button>
+  return <div className="presentation">
+    <section className="studio-banner"><span className="shortcut-icon"><Film size={24}/></span><div>
+      <p>Historia de Ana Martínez</p><h2>{title}</h2>
+      <small>{index+1} de {scenes.length} capítulos · Día {day} a las {time}</small>
+    </div><span className="studio-clock"><Clock3 size={17}/> {clock?.at.slice(11,16)??time}</span></section>
+    <div className="studio-layout">
+      <section className="panel studio-chapters">
+        <header><h2>Capítulos</h2></header>
+        <div>{scenes.map(([date,_time,name],chapter)=>{
+          const done=world.sceneProgress?.[chapter]?.length===scenes[chapter][4].length;
+          return <button key={name} disabled={busy} aria-current={chapter===index?'step':undefined} onClick={()=>perform('chapter',{scene:chapter})}>
+            <span>{done?<CheckCircle2 size={17}/>:chapter+1}</span><strong>{name}<small>Día {date}</small></strong><ChevronRight size={15}/>
+          </button>;
+        })}</div>
+      </section>
+      <div className="studio-work">
+        <section className="panel studio-transport">
+          <div className="filters">
+            <button className="outline" disabled={!index||busy} onClick={()=>perform('chapter',{scene:index-1})}><ArrowLeft size={16}/>Anterior</button>
+            <select aria-label="Capítulo" value={index} disabled={busy} onChange={event=>perform('chapter',{scene:Number(event.target.value)})}>
+              {scenes.map(([d,_time,name],i)=><option key={name} value={i}>Día {d} — {name}</option>)}
+            </select>
+            <button className="primary" disabled={index===scenes.length-1||busy} onClick={()=>perform('chapter',{scene:index+1})}>Siguiente<ArrowRight size={16}/></button>
+          </div>
+        </section>
+        <section className="panel studio-run">
+          <header><h2>Acciones del capítulo</h2><small>{complete.size} de {operations.length} completadas</small></header>
+          <ol>{operations.map(operation=><li key={operation} data-complete={complete.has(operation)}>
+            {complete.has(operation)?<CheckCircle2 size={18}/>:<Clock3 size={18}/>}
+            <span>{rules[operation]?.label ?? operation.replaceAll('_',' ')}</span><small>{complete.has(operation)?'Completada':'Pendiente'}</small>
+          </li>)}</ol>
+          <div className="studio-narration"><button className="outline" aria-expanded={privateMode} onClick={()=>setPrivate(!privateMode)}>Teleprompter privado</button>
+            {privateMode&&<p>{narration}</p>}</div>
+        </section>
+        <section className="panel studio-apps"><header><h2>Aplicaciones del capítulo</h2></header>
+          <div>{participants.map(key=><button className={key===actor?'primary':'outline'} key={key} onClick={()=>openParticipant(key)}>{profiles[key]?.label}<ArrowRight size={15}/></button>)}</div>
+          {shared&&!canReset&&<p className="empty">El anfitrión comparte las invitaciones de acceso.</p>}
+        </section>
+        <section className="panel studio-points"><header><h2>Puntos de control</h2></header>
+          <div className="filters">
+            <input aria-label="Nombre del punto de control" placeholder="Nombrar punto de control" maxLength={100} value={label} onChange={event=>setLabel(event.target.value)}/>
+            <button className="action" disabled={busy||!label.trim()} onClick={()=>perform('checkpoint',{label})}><Bookmark size={16}/>Guardar punto de control</button>
+            {points.map(point=><button key={point.id} className="outline" disabled={busy} onClick={()=>perform('restore',{id:point.id})}>Recuperar {point.label}</button>)}
+          </div>
+          {canReset&&<div className="studio-restart">{reset?
+            <><span>Se restablecerá la sesión actual.</span><button className="outline" onClick={()=>setReset(false)}>Cancelar</button>
+            <button className="primary" disabled={busy} onClick={()=>perform('reset')}>Confirmar reinicio</button></>:
+            <button className="outline" onClick={()=>setReset(true)}><RotateCcw size={16}/> Reiniciar ensayo</button>}</div>}
+        </section>
+      </div>
     </div>
-    <p>Aplicación protagonista: {profiles[actor]?.label}. Revisión del mundo: {world.revision}.</p>
-    <button className="outline" aria-pressed={privateMode} onClick={()=>setPrivate(!privateMode)}>Teleprompter privado</button>
-    {privateMode&&<section><p>{narration}</p><ul>{operations.map(operation=><li key={operation}>{operation.replaceAll('_',' ')} · {complete.has(operation)?'Completada':'Pendiente'}</li>)}</ul></section>}
-    {shared&&<div className="filters">
-      <input aria-label="Nombre del punto de control" value={label} onChange={event=>setLabel(event.target.value)}/>
-      <button className="action" onClick={()=>perform('checkpoint',{label})}>Guardar punto de control</button>
-      <button className="outline" onClick={()=>perform('list')}>Ver puntos de control</button>
-      {points.map(point=><button key={point.id} className="outline" onClick={()=>perform('restore',{id:point.id})}>Recuperar {point.label}</button>)}
-    </div>}
     {notice&&<p role="alert">{notice}</p>}
-  </section>;
+  </div>;
 }

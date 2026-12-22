@@ -155,6 +155,11 @@ async function route(request,env) {
   if (path.startsWith('/v1/demo/control/') && request.method==='POST') {
     if (!principal.host && principal.actor!=='presentador') throw error(403,'Acceso reservado a presentación');
     const action=path.split('/').at(-1);
+    if (action==='reset') {
+      if (!principal.host) throw error(403,'El reinicio corresponde al anfitrión');
+      const snapshot=await modify(db,id,()=>fresh());
+      return project(snapshot,principal.actor);
+    }
     if (action==='chapter') {
       if (!Number.isInteger(body.scene) || !scenes[body.scene]) throw error(400,'Capítulo inválido');
       const next=await modify(db,id,current=>setChapter(current,body.scene));

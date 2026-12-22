@@ -81,3 +81,11 @@ La publicación está configurada en GitHub Pages. El ensayo compartido usa el W
 Se corrigieron el censo de personal de los ensayos nuevos y la etiqueta accesible del QR, y se incorporaron la confirmación quirúrgica de la médica y el control intraoperatorio de Anestesiología. El controlador muestra qué operaciones del capítulo ya ocurrieron basándose en eventos del modelo. El navegador puede ejecutar el mismo recorrido completo usando IndexedDB o una sesión Worker con un contexto por participante mediante `DEMO_API`.
 
 Durante el recorrido de navegador con D1 se detectó que una operación podía persistir antes de que apareciera la confirmación. El cliente compartido usa ahora la proyección devuelta por el comando confirmado, sin esperar una segunda lectura. La prueba integral conserva un contexto aislado por participante y cierra las pestañas inactivas mientras alterna aplicaciones. La prueba de sincronización simultánea sigue verificando varios contextos abiertos sin recargar.
+
+## Rediseño de aplicaciones
+
+Las aplicaciones tienen entradas por perfil y vista. La portada del paciente prioriza la cita, el QR y la orientación. Los perfiles asistenciales parten de la agenda y las tareas asignadas. Dirección reúne capacidad, actividad, novedades y gemelo con detalle contextual. Admisiones abre capacidad por torre, piso y habitación, y las búsquedas y colecciones paginadas mantienen accesible el resto de la operación.
+
+El gemelo conserva el Blender y el GLB del campus. El mapa admite búsqueda de espacios, capas combinables y operaciones desde el detalle según las capacidades del perfil. Presentation Studio abre desde Dirección y conserva los once capítulos con reloj, narración, aplicaciones protagonistas, seguimiento de acciones, puntos de control y reinicio. El ensayo local usa IndexedDB y el compartido conserva Worker y D1.
+
+Se compararon capturas reales con las tres referencias de interfaz. La verificación de navegador recorrió las aplicaciones a 1440, 834 y 390 píxeles y comprobó QR móvil, navegación de camas y restauración desde Studio. Pasaron las 19 pruebas del modelo, la regresión institucional y la verificación de sincronización con D1 local. El despliegue de un Worker público requiere acceso autorizado a Cloudflare.
