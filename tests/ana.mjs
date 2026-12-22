@@ -69,3 +69,53 @@ test('etapa 2: validación del código, llamado, anotación privada y órdenes',
   assert.equal(h.list('imagenologia','DiagnosticOrder').length,1);
   assert.equal(h.list('paciente','DiagnosticOrder').length,2);
 });
+
+function diagnose(h) {
+  const appointment=arrive(h);
+  for (const [actor,action] of [['laboratorio','orden_lab'],['imagenologia','orden_imagen']]) {
+    h.act('vega',action,appointment);
+    const order=h.list(actor,'DiagnosticOrder').at(-1).key;
+    h.act(actor,'programar_estudio',order);
+    assert.throws(()=>h.act(actor,'iniciar_examen',order));
+    h.act(actor,'llegada_estudio',order);
+    assert.ok(h.read(actor,order).state.reference);
+    h.act(actor,'iniciar_examen',order);
+    h.act(actor,'registrar_resultado',order);
+    assert.ok(h.read(actor,order).state.draft);
+    assert.equal(h.read('paciente',order).state.draft,undefined);
+    h.act(actor,'publicar_resultado',order);
+    const result=h.list(actor,'DiagnosticResult').at(-1).key;
+    assert.ok(h.read('paciente',result).attributes.evidence.length);
+    assert.throws(()=>h.read('mora',result));
+  }
+  h.act('vega','citar_revision',appointment);
+  return h.list('paciente','Appointment').at(-1).key;
+}
+test('etapa 3: agenda, llegada, procesamiento, publicación autorizada y segunda cita',()=>{
+  const h=circuit(), review=diagnose(h);
+  assert.equal(h.read('vega',review).state.status,'revisión pendiente');
+  assert.equal(h.read('recepcion',review).attributes.time,'09:30');
+  assert.equal(h.list('paciente','DiagnosticResult').length,2);
+});
+
+function schedule(h) {
+  const review=diagnose(h);
+  h.act('vega','completar_revision',review);
+  h.act('vega','abrir_episodio',review);
+  const episode=h.list('quirofano','Episode').at(-1).key;
+  assert.throws(()=>h.act('quirofano','reservar_sala_episodio',episode,'qx1'),/compatible y disponible/);
+  h.act('quirofano','reservar_sala_episodio',episode,'qx2');
+  h.act('quirofano','reservar_recursos_episodio',episode,'cama03');
+  return episode;
+}
+test('etapa 4: segunda consulta, solicitud, sala alternativa y coordinación de recursos',()=>{
+  const h=circuit(), episode=schedule(h);
+  assert.equal(h.read('direccion','qx2').state.status,'reservado');
+  assert.equal(h.read('direccion','cama03').state.status,'reservada');
+  assert.equal(h.read('vega',episode).state.status,'programado');
+  assert.equal(h.read('paciente',episode).state.room,'qx2');
+  assert.equal(h.list('anestesia','CareTask').length,1);
+  assert.equal(h.list('esterilizacion','CareTask').length,1);
+  assert.equal(h.list('enfermeria','CareTask').length,1);
+  assert.throws(()=>h.read('mora',episode));
+});

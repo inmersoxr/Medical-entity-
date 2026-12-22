@@ -37,6 +37,7 @@ test('cita, pago, ambas especialidades diagnósticas, receta y farmacia',() => {
     const other=actor==='laboratorio' ? 'imagenologia' : 'laboratorio';
     assert.throws(() => h.read(other,order));
     h.act(actor,'programar_estudio',order);
+    h.act(actor,'llegada_estudio',order);
     h.act(actor,'iniciar_examen',order);
     h.act(actor,'registrar_resultado',order);
     assert.equal(h.list('paciente','DiagnosticResult').length,actor==='laboratorio' ? 0 : 1);

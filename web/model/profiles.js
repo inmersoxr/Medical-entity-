@@ -32,25 +32,25 @@ export const spatialTypes = ['Campus', 'Tower', 'Floor', 'Room', 'SiteFeature', 
 
 export const views = {
   presentador: [['Capítulos', []]],
-  anestesia: [['Evaluaciones', ['SurgeryRequest','CareTask']]],
+  anestesia: [['Evaluaciones', ['Episode','CareTask']]],
   intensivos: [['Vigilancia posoperatoria', ['Admission','CareTask','CareRecord','CareOrder','Bed']]],
   paciente: [
     ['Especialistas', ['ProfessionalReference', 'Slot', 'ConsultingOffice']],
-    ['Mis citas', ['Appointment', 'Reminder', 'LedgerEntry', 'Invoice', 'Followup', 'Notification', 'PaymentAttempt']],
+    ['Mis citas', ['Appointment', 'Reminder', 'LedgerEntry', 'Invoice', 'Followup', 'Notification', 'PaymentAttempt', 'Episode']],
     ['Mis estudios', ['DiagnosticOrder', 'DiagnosticResult']],
     ['Mis recetas', ['Prescription']]
   ],
   medico: [
-    ['Agenda clínica', ['Appointment', 'SurgeryRequest', 'Notification']],
+    ['Agenda clínica', ['Appointment', 'SurgeryRequest', 'Notification', 'Episode']],
     ['Práctica privada', ['Professional', 'PrivateAgenda']],
     ['Resultados y recetas', ['DiagnosticOrder', 'DiagnosticResult', 'Prescription', 'Followup', 'ClinicalNote']],
     ['Instituciones', ['WorldGrant', 'WorldExchange']]
   ],
   recepcion: [['Llegadas y turnos', ['Appointment', 'ReceptionTurn']], ['Confirmaciones y caja', ['Reminder', 'LedgerEntry']]],
   admisiones: [['Mapa de camas', ['Bed']], ['Estancias y traslados', ['Patient', 'Admission']]],
-  enfermeria: [['Rondas y cuidados', ['NursingTask', 'Admission']], ['Camas y turnos', ['Bed', 'Shift']], ['Solicitudes internas', ['ServiceRequest']]],
-  quirofano: [['Agenda quirúrgica', ['SurgeryRequest', 'SurgerySchedule']], ['Salas y franjas', ['OperatingRoom']], ['Equipos y personal', ['SurgicalTeam', 'Equipment', 'Shift']]],
-  esterilizacion: [['Preparación de sala', ['SurgeryRequest', 'OperatingRoom']], ['Instrumental', ['SterileKit']]],
+  enfermeria: [['Rondas y cuidados', ['NursingTask', 'Admission','CareTask']], ['Camas y turnos', ['Bed', 'Shift']], ['Solicitudes internas', ['ServiceRequest']]],
+  quirofano: [['Agenda quirúrgica', ['SurgeryRequest', 'SurgerySchedule', 'Episode']], ['Salas y franjas', ['OperatingRoom']], ['Equipos y personal', ['SurgicalTeam', 'Equipment', 'Shift']]],
+  esterilizacion: [['Preparación de sala', ['SurgeryRequest', 'OperatingRoom','CareTask']], ['Instrumental', ['SterileKit']]],
   laboratorio: [['Órdenes y agenda', ['DiagnosticOrder']], ['Resultados autorizados', ['DiagnosticResult']]],
   imagenologia: [['Órdenes y agenda', ['DiagnosticOrder']], ['Equipos de imagen', ['Equipment']], ['Resultados autorizados', ['DiagnosticResult']]],
   farmacia: [['Dispensación', ['Prescription']], ['Existencias y movimientos', ['Inventory', 'StockMovement']]],
@@ -64,8 +64,8 @@ export const views = {
   logistica: [['Rutas y distribución', ['Purchase', 'StockMovement']], ['Lavandería y alimentación', ['ServiceRequest']]],
   calidad: [['Inspecciones habilitantes', ['Bed', 'OperatingRoom', 'CleaningTask']], ['Protocolos y verificaciones', ['Protocol', 'Inspection', 'WorkOrder']]],
   direccion: [
-    ['Centro de operaciones', ['Appointment', 'Bed', 'OperatingRoom', 'SurgeryRequest', 'Inventory', 'Incident', 'Scenario']],
-    ['Actividad institucional', ['Admission', 'NursingTask', 'CleaningTask', 'SurgicalTeam', 'Shift', 'OrganizationUnit', 'Staff', 'ServiceRequest', 'WorkOrder', 'Inspection', 'SurgerySchedule']],
+    ['Centro de operaciones', ['Appointment', 'Bed', 'OperatingRoom', 'SurgeryRequest', 'Inventory','Episode', 'Incident', 'Scenario']],
+    ['Actividad institucional', ['Admission', 'NursingTask', 'CleaningTask', 'SurgicalTeam', 'Shift', 'OrganizationUnit', 'Staff', 'ServiceRequest', 'WorkOrder', 'Inspection', 'SurgerySchedule','CareTask']],
     ['Recursos y finanzas', ['Equipment', 'SterileKit', 'Inventory', 'Purchase', 'LedgerEntry', 'Invoice', 'StockMovement', 'Supplier']],
     ['Seguridad y cobertura', ['Camera', 'Sensor', 'Observation', 'Incident', 'Intervention']]
   ]

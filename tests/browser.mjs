@@ -64,7 +64,7 @@ try {
   await operate('Solicitar cirugía programada');
 
   await app('laboratorio');
-  for (const name of ['Programar examen','Iniciar examen','Registrar resultado ficticio','Validar y publicar resultado']) await operate(name);
+  for (const name of ['Programar examen','Registrar llegada al examen','Iniciar examen','Registrar resultado ficticio','Validar y publicar resultado']) await operate(name);
   await app('vega');
   await section('Resultados y recetas');
   await operate('Revisar resultado');

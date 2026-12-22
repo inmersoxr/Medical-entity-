@@ -1,3 +1,5 @@
+import { episodeRules } from './episode.js';
+
 function check(condition, message) {
   if (!condition) throw Error(message);
 }
@@ -100,6 +102,7 @@ function requirePrepared(ctx) {
 }
 
 export const rules = {
+  ...episodeRules,
   reset: step('direccion','Scenario',undefined,undefined,'Restablecer ensayo'),
   reservar: step('paciente','Slot','disponible','reservada','Reservar cita', ctx => {
     const { doctor, parent, time = '09:30', date = '2026-12-02' } = ctx.entity.attributes;
@@ -170,18 +173,30 @@ export const rules = {
     if (ctx.actor.role === 'imagenologia') {
       check(status(ctx.read('imagen'),'operativo'), 'El equipo de imagen debe estar operativo');
       check(!ctx.list('DiagnosticOrder').some(e => e.attributes.department === 'imagenologia' &&
-        ['programada','en proceso'].includes(e.state.status) && e.key !== ctx.entity.key), 'El equipo ya está comprometido en esta franja');
+        ['programada','presentada','en proceso'].includes(e.state.status) && e.key !== ctx.entity.key), 'El equipo ya está comprometido en esta franja');
     }
-    ctx.update(ctx.entity.key,{ time:ctx.actor.role === 'imagenologia' ? '11:00' : '10:45' });
+    ctx.update(ctx.entity.key,{ date:'2026-12-02',time:ctx.actor.role === 'imagenologia' ? '11:00' : '10:45' });
   }),
-  iniciar_examen: step('diagnostico','DiagnosticOrder','programada','en proceso','Iniciar examen'),
+  llegada_estudio: step('diagnostico','DiagnosticOrder','programada','presentada','Registrar llegada al examen',ctx=>{
+    const reference=ctx.actor.role==='laboratorio' ? 'MUESTRA-'+ctx.entity.key.slice(0,8) : 'imagen';
+    check(ctx.actor.role==='laboratorio'||status(ctx.read(reference),'operativo'),'El equipo no está operativo');
+    ctx.update(ctx.entity.key,{reference,arrivedAt:ctx.next.clock.at});
+  }),
+  iniciar_examen: step('diagnostico','DiagnosticOrder','presentada','en proceso','Iniciar examen',ctx=>{
+    ctx.update(ctx.entity.key,{startedAt:ctx.next.clock.at});
+  }),
   registrar_resultado: step('diagnostico','DiagnosticOrder','en proceso','por validar','Registrar resultado ficticio', ctx => {
     ctx.update(ctx.entity.key,{ draft:'Estudio ficticio completado. Informe preparado para revisión.' });
   }),
   publicar_resultado: step('diagnostico','DiagnosticOrder','por validar','resultado publicado','Validar y publicar resultado', ctx => {
     const { patient, doctor, encounter, department } = ctx.entity.attributes;
     const result = ctx.add('DiagnosticResult', 'Resultado de ' + department + ' · ficticio', 'publicado',
-      { patient, doctor, encounter, department, order:ctx.entity.key, summary:'Estudio de demostración completado. Sin valor clínico.' });
+      { patient, doctor, encounter, department, order:ctx.entity.key, summary:department==='laboratorio' ? 'Panel sintético de control preparado para revisión por la médica.' :
+        'Ejercicio de ecografía con hallazgo simulado para la segunda consulta.',
+        evidence:department==='laboratorio' ? [['Marcador A','7.2 unidades demo'],['Marcador B','18 unidades demo']] :
+          [['Estudio','Ecografía abdominal simulada'],['Hallazgo ficticio','Imagen de ejemplo para revisión profesional']],
+        reference:ctx.entity.state.reference });
+    ctx.add('Notification','Resultado de '+department+' disponible','nueva',{patient,encounter});
     ctx.send(doctor,result);
   }),
   revisar_resultado: step('medico','DiagnosticResult','publicado','revisado','Revisar resultado'),
@@ -194,6 +209,13 @@ export const rules = {
   }),
   dispensar: step('farmacia','Prescription','prescrita','dispensada','Dispensar receta ficticia', ctx =>
     changeStock(ctx,'stock',-ctx.entity.attributes.quantity,ctx.entity.key,'Salida por dispensación')),
+  citar_revision: step('medico','Appointment','consulta abierta','revisión programada','Programar segunda consulta',ctx=>{
+    const results=ctx.list('DiagnosticResult').filter(item=>item.attributes.encounter===ctx.entity.key);
+    check(new Set(results.map(item=>item.attributes.department)).size===2,'Espera los dos informes autorizados');
+    const review=appointmentCase(ctx,'Appointment','Segunda consulta · revisión diagnóstica','revisión pendiente',
+      {date:'2026-12-03',time:'09:30',parent:'consulta-304'});
+    ctx.send('santaana',review);
+  }),
   cerrar_agenda: step('medico','PrivateAgenda','disponible','bloqueada','Bloquear agenda privada'),
   abrir_agenda: step('medico','PrivateAgenda','bloqueada','disponible','Liberar agenda privada'),
   compartir_agenda: step('medico','PrivateAgenda',['disponible','bloqueada'],null,'Compartir disponibilidad con Centro del Austro', ctx => {

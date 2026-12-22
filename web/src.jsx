@@ -72,7 +72,7 @@ function recordMeta(item, world) {
     return [cash(a.amount), a.classification, a.cost_center && 'Centro de costo: ' + (name(a.cost_center) ?? a.cost_center)].filter(Boolean).join(' · ');
   if (item.type === 'StockMovement') return `${a.amount > 0 ? '+' : ''}${a.amount} unidades · ${name(a.sku) ?? a.sku}`;
   if (item.type === 'Observation') return `${a.count} personas · flujo ${a.flow} · umbral ${a.threshold}`;
-  if (item.type === 'SurgeryRequest') return [s.window || a.window, s.roomLabel || name(s.room), s.team].filter(Boolean).join(' · ');
+  if (['SurgeryRequest','Episode'].includes(item.type)) return [s.window || a.window, s.roomLabel || name(s.room), s.team && (name(s.team) || s.team)].filter(Boolean).join(' · ');
   return [a.specialty, s.time || a.time || a.window, name(s.bed), a.service, a.staff, a.responsibility, a.institution,
     a.category, a.department && !['DiagnosticOrder','DiagnosticResult'].includes(item.type) ? a.department : null].filter(Boolean).join(' · ');
 }
@@ -440,6 +440,11 @@ function App() {
         {selected.attributes.documentedAreaM2 && <p>Superficie documentada: {number(selected.attributes.documentedAreaM2)} m².</p>}
         {selected.attributes.representative && <p>Distribución interior representativa.</p>}
         {selected.attributes.summary && <p>{selected.attributes.summary}</p>}
+        {selected.attributes.evidence && <section className="panel">
+          <h3>Informe sintético</h3>
+          <dl>{selected.attributes.evidence.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+          <small>Documento de demostración sin uso clínico.</small>
+        </section>}
         {details?.entity.key === selected.key && <><h3>Relaciones</h3>
           {details.relations.length ? details.relations.map(edge => <button className="relation" key={edge.type+edge.target} onClick={() => choose(edge.target)}>
             <span>{edge.type}</span>{world.entities.find(e => e.key === edge.target)?.attributes.name || edge.target}<ChevronRight size={14}/></button>)

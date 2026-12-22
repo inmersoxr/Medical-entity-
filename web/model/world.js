@@ -131,8 +131,8 @@ export function upgradeTopology(snapshot) {
   return next;
 }
 const exchanges = {
-  [clinic]: ['Appointment', 'DiagnosticResult', 'SurgeryRequest'],
-  professional: ['Appointment', 'Notification', 'DiagnosticOrder', 'Prescription', 'SurgeryRequest', 'Followup'],
+  [clinic]: ['Episode', 'Appointment', 'DiagnosticResult', 'SurgeryRequest'],
+  professional: ['Episode', 'Appointment', 'Notification', 'DiagnosticOrder', 'Prescription', 'SurgeryRequest', 'Followup'],
   centro: ['Availability']
 };
 function professionalWorld(snapshot,key) {
@@ -173,16 +173,24 @@ function visible(entity, actor) {
   const type = entity.type;
   if (attr.historical) return false;
   if (!views[actor.role].some(([, types]) => types.includes(type)) && !spatialTypes.includes(type)) return false;
+  if (type==='CareTask' && actor.role!=='direccion' && attr.department!==actor.role) return false;
   if (actor.role === 'paciente' && attr.patient && attr.patient !== actor.key) return false;
   if (['laboratorio','imagenologia'].includes(actor.role) && ['Equipment','DiagnosticOrder','DiagnosticResult'].includes(type))
     return attr.department === actor.role;
   return true;
 }
+function project(entity, actor) {
+  if (!['laboratorio','imagenologia'].includes(actor.role) && entity.type==='DiagnosticOrder') {
+    const { draft, reference, ...state }=entity.state;
+    return {...entity,state};
+  }
+  return entity;
+}
 export function readWorld(snapshot, key) {
   const actor = actorFor(key);
   const local = professionalWorld(snapshot,actor.space);
   const entities = Object.values(local.entities).filter(item => visible(item, actor)).map(item => ({
-    ...item, actions: createActions(snapshot, actor, item)
+    ...project(item,actor), actions: createActions(snapshot, actor, item)
   }));
   if (actor.role === 'medico') {
     const availability = snapshot.worlds.centro.entities['availability-' + actor.key];
@@ -215,7 +223,7 @@ export function readEntity(snapshot, key, id) {
   const local = professionalWorld(snapshot,actor.space);
   const entity = local.entities[id];
   if (!entity || !visible(entity, actor)) throw Error('Entidad no disponible para esta aplicación');
-  return { entity, events: local.events.filter(e => e.subject === id).slice(-18).reverse(),
+  return { entity:project(entity,actor), events: local.events.filter(e => e.subject === id && (['laboratorio','imagenologia'].includes(actor.role) || e.type !== 'entidad.actualizada' || entity.type !== 'DiagnosticOrder')).slice(-18).reverse(),
     relations: local.relations.filter(e => e.source === id && local.entities[e.target] && visible(local.entities[e.target], actor)) };
 }
 export function applyCommand(snapshot, actorKey, command) {

@@ -7,7 +7,9 @@ Referencias [Historia](HISTORIA-ANA-MARTINEZ.md) · [Plan](PLAN-DE-IMPLEMENTACIO
 | 0 — Fundamentos y sincronización | Verificada con Workers y D1 locales · commit del bloque «Establish the shared demo session» |
 | 1 — Reserva y pago | Verificada en Chromium y D1 locales |
 | 2 — Recepción y consulta | Verificada en el modelo |
-| 3–10 — Circuito integral | En ejecución progresiva |
+| 3 — Estudios diagnósticos | Verificada en el modelo |
+| 4 — Planificación quirúrgica | Verificada en el modelo |
+| 5–10 — Circuito integral | En ejecución progresiva |
 | 11 — Entity Core real | Fuera del alcance actual |
 
 ## Fase 0
@@ -25,3 +27,12 @@ Ana reserva cirugía general con la Dra. Vega en el consultorio 304 de la Torre 
 ## Etapa 2 — Recepción y consulta
 
 Recepción valida el código y registra la espera. La médica llama a Ana, abre la consulta, registra antecedentes privados y emite las dos órdenes. Se verificaron un código inválido, la notificación, los permisos y la entrega a diagnóstico con `node --test tests/ana.mjs`. La cámara física queda pendiente; el código escrito está disponible en la interfaz.
+
+
+## Etapa 3 — Estudios diagnósticos
+
+Laboratorio e imagenología programan, registran llegada, identifican muestra o equipo, procesan y publican. Los borradores quedan en el servicio correspondiente. Ana y su médica acceden al informe sintético tras publicación y pueden consultar la segunda cita. Pasaron 11 pruebas con `npm test` y la compilación web. El informe tiene datos sintéticos consultables; queda pendiente una imagen ecográfica de demostración.
+
+## Etapa 4 — Planificación quirúrgica
+
+La segunda consulta requiere los dos informes. Coordinación descarta QX-01 ocupado, reserva QX-02 con monitor, equipo, instrumental y cama UCI, y entrega tareas a Anestesiología, Esterilización y Enfermería. Se verificó el estado desde la médica, la paciente y Dirección, y el aislamiento del otro modelo profesional con la prueba de etapa 4.
