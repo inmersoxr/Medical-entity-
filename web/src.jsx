@@ -5,7 +5,7 @@ import { Activity, ArrowLeft, ArrowRight, ArrowUpRight, BedDouble, Bell, Buildin
 import { localTransport } from './model/transport.js';
 import { sharedTransport } from './model/shared-transport.js';
 import { activeMembership, startingApp, SessionPanel, Presentation } from './Session.jsx';
-import { profiles, spatialTypes, views } from './model/profiles.js';
+import { profileFor, profiles, spatialTypes, views } from './model/profiles.js';
 import { layers } from './layers.js';
 import { BedCapacity, RecordCollection, SurgeryAgenda, SurgeryCalendar, WorkspaceHome, sectionIcon } from './ui/workspaces.jsx';
 import { PersonnelHome,StaffProfile } from './ui/Personnel.jsx';
@@ -417,7 +417,7 @@ function AppMenu({ current, choose, close }) {
 
 function App() {
   const [membership,setMembership] = useState(activeMembership);
-  const [localActor,setActor] = useState(() => startingApp || (Object.hasOwn(profiles,sessionStorage.getItem('santa-ana.actor')) ? sessionStorage.getItem('santa-ana.actor') : 'direccion'));
+  const [localActor,setActor] = useState(() => startingApp || (profileFor(sessionStorage.getItem('santa-ana.actor')) ? sessionStorage.getItem('santa-ana.actor') : 'direccion'));
   const [atPortal,setAtPortal]=useState(()=>!startingApp && !location.search && !location.hash);
   const [sessionPanel,showSession] = useState(() => new URLSearchParams(location.hash.slice(1)).has('join'));
   const actor = membership?.actor || localActor;
@@ -710,7 +710,7 @@ function App() {
         </button>}
         <button className="mobile-switch" aria-label={membership?'Sesión compartida':'Cambiar aplicación'} onClick={() => membership ? showSession(true) : showApps(true)}><Grid2X2 size={20}/></button>
         <span className="demo-label">Datos simulados</span></div>
-      <div className="heading"><div><span className="eyebrow"><i/>{role === 'medico' ? 'PRÁCTICA PROFESIONAL' : profiles[actor].group.toUpperCase()}</span>
+      <div className="heading"><div><span className="eyebrow"><i/>{role === 'medico' ? 'PRÁCTICA PROFESIONAL' : world.group.toUpperCase()}</span>
         <h1>{world.label}</h1><p>{roleCopy[role]}</p></div>
         {role==='direccion' && (!membership||membership.host) && <div className="heading-tools">
           <button className="outline" onClick={()=>showReset(true)}>Restablecer ensayo</button>

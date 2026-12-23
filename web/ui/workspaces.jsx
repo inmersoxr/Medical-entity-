@@ -82,7 +82,7 @@ function CheckInIcon({code}) {
 }
 
 function PatientHome({world,navigate,open,locate}) {
-  const patient=world.key==='ana'?'Ana Torres':'Ana Martínez';
+  const patient=world.entities.find(item=>item.type==='Patient'&&item.key===world.key)?.attributes.name || 'Paciente';
   const appointments=world.entities.filter(item=>item.type==='Appointment'&&isActive(item)).sort((a,b)=>recordOrder(a).localeCompare(recordOrder(b)));
   const appointment=appointments[0];
   const doctor=appointment && world.entities.find(item=>item.type==='ProfessionalReference'&&item.attributes.world===appointment.attributes.doctor);

@@ -21,6 +21,10 @@ test('emergencias funciona sin citas, pagos ni capítulos',()=>{
   run('urgencias','urg_ambulancia','emergencias-registro','Gabriela Navas · paciente sintética');
   const arrived=visible('triaje','EmergencyVisit').find(item=>item.attributes.patientName.startsWith('Gabriela'));
   assert.equal(arrived.attributes.channel,'ambulancia');
+  const alert=visible('seguridad','Intervention').find(item=>item.attributes.name.includes('ambulancias'));
+  assert.ok(alert);
+  assert.equal(alert.attributes.patient,undefined);
+
   assert.throws(()=>run('urgencias','urg_iniciar_triaje',arrived.key),/perfil|alcance/);
   run('triaje','urg_iniciar_triaje',arrived.key);
   assert.throws(()=>run('triaje','urg_priorizar',arrived.key,'sin clasificación'),/compatible/);
@@ -69,4 +73,17 @@ test('universo inicial operativo y migración sin destruir citas ni recibos',()=
   assert.deepEqual(migrated.receipts,archived.receipts);
   assert.equal(migrated.worlds.santaana.entities[appointment.key].state.code,env.entity(appointment.key).state.code);
   assert.ok(readEntity(migrated,'laboratorio','actividad-orden-25'));
+});
+
+test('un paciente sintético del universo puede reservar por identidad propia',()=>{
+  const env=driver();
+  const identity='paciente-demo-50';
+  env.run(identity,'reservar','franja-publicada-vega-2026-12-04-0900');
+  const appointment=env.visible(identity,'Appointment')[0];
+  assert.equal(appointment.attributes.patient,identity);
+  assert.ok(!env.visible('paciente','Appointment').some(item=>item.key===appointment.key));
+  env.run(identity,'pagar',appointment.key,'tarjeta');
+  assert.equal(env.entity(appointment.key).state.status,'pagada');
+  assert.ok(env.visible('recepcion','Appointment').some(item=>item.key===appointment.key));
+  assert.ok(env.visible('vega','Appointment').some(item=>item.key===appointment.key));
 });

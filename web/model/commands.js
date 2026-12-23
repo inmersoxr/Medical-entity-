@@ -121,6 +121,8 @@ export const rules = {
     const { doctor, parent, time = '09:30', date = '2026-12-02' } = ctx.entity.attributes;
     check(!ctx.list('Appointment').some(item=>item.attributes.patient===ctx.actor.key && item.attributes.date===date && item.attributes.time===time && item.state.status!=='cancelada'),'Tienes otra cita en esa hora');
     const professional = ctx.read('prof-' + doctor);
+    const patient=ctx.read(ctx.actor.key);
+    if (patient.attributes.historical) ctx.update(patient.key,{}, { historical:false });
     const appointment = ctx.add('Appointment', 'Consulta · ' + professional.attributes.name, 'reservada',
       { patient:ctx.actor.key, patientName:ctx.read(ctx.actor.key).attributes.name, doctor, office:professional.attributes.parent ?? parent, slot:ctx.entity.key, parent:professional.attributes.parent ?? parent, time, date });
     ctx.send(doctor, appointment);

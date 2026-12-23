@@ -87,3 +87,9 @@ En Seguridad, selecciona una torre, un piso y su cámara. La captura, las observ
 `node tests/design-browser.mjs` captura el portal y las trece aplicaciones principales en escritorio, tableta y móvil. Con `SANTA_ANA_CAPTURES=.runtime/design`, `node tests/ana-browser.mjs` también captura las aplicaciones con registros creados durante el ensayo. Para capturar las tipologías adicionales en el visor, ejecuta `SANTA_ANA_TYPOLOGIES=1 node tests/twin-browser.mjs`.
 
 `spatial/Components.blend` incorpora además cinco mallas adaptadas de Poly Haven en CC0 1.0. Se simplificaron y se acabaron con materiales de la clínica. [Silla de consulta](https://polyhaven.com/a/dining_chair_02) · [Sillón de acompañamiento](https://polyhaven.com/a/modern_arm_chair_01) · [Armario](https://polyhaven.com/a/modern_wooden_cabinet) · [Maceta](https://polyhaven.com/a/potted_plant_01) · [Sofá de sala de espera](https://polyhaven.com/a/sofa_02)
+
+### Aplicaciones y ensayos operativos
+
+El portal abre las aplicaciones de trabajo. La gestión departamental se accede desde Dirección sin cambiar de identidad; el controlador de ensayo está disponible en `?app=presentador` para las pruebas. Se puede iniciar una consulta con otra identidad sintética mediante `?app=paciente-demo-50`. Emergencias comienza en `?app=urgencias` y enlaza sus puestos de triaje y atención. En una sesión compartida, el anfitrión asigna el puesto mediante una invitación.
+
+`node --test tests/emergency.mjs` verifica Emergencias de principio a fin sin capítulos y la migración del universo. `node tests/consolidation-browser.mjs` verifica Dirección, checkout, QR, triaje y su relación con diagnóstico y el box 3D. Con `SANTA_ANA_CAPTURES` se guardan capturas de ambos recorridos web.

@@ -1,5 +1,5 @@
 import { applyCommand, fresh, readEntity, readWorld, setChapter, upgradeTopology } from '../web/model/world.js';
-import { profiles } from '../web/model/profiles.js';
+import { profileFor } from '../web/model/profiles.js';
 import { moment, scenes } from '../web/model/scenes.js';
 
 const random = () => crypto.randomUUID();
@@ -121,7 +121,7 @@ async function route(request,env) {
   }
   if (principal.redeemable) throw error(403,'Canjea el código antes de acceder');
   if (path==='/v1/demo/invite' && request.method==='POST') {
-    if (!principal.host || !Object.hasOwn(profiles,body.actor)) throw error(403,'Perfil fuera del ensayo');
+    if (!principal.host || !profileFor(body.actor)) throw error(403,'Perfil fuera del ensayo');
     const code=token();
     await db.prepare('INSERT INTO participants (token,session_id,actor,redeemable) VALUES (?,?,?,1)')
       .bind(await hash(code),id,body.actor).run();

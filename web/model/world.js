@@ -1,6 +1,6 @@
 import catalog from './catalog.json' with { type: 'json' };
 import {operationsRevision,populateOperations} from './operations-seed.js';
-import { profiles, spatialTypes, views } from './profiles.js';
+import { profileFor, spatialTypes, views } from './profiles.js';
 import { rules, createActions, changeStock } from './commands.js';
 import { personnelRevision,seedPersonnel } from './personnel.js';
 import { detectionFor } from './spatial-observations.js';
@@ -219,8 +219,9 @@ export function publish(snapshot, source, target, entity, actor) {
   event(snapshot, target, actor, 'intercambio.recibido', entity.key, { source, exchange });
 }
 function actorFor(key) {
-  if (!Object.hasOwn(profiles, key)) throw Error('Aplicación no reconocida');
-  return { ...profiles[key], key, space: profiles[key].space ?? clinic };
+  const profile=profileFor(key);
+  if (!profile) throw Error('Aplicación no reconocida');
+  return { ...profile, key, space:profile.space??clinic };
 }
 function canSeeStaff(role,entity) {
   if (['direccion','personal'].includes(role)) return true;
@@ -232,8 +233,8 @@ function canSeeStaff(role,entity) {
 function visible(entity, actor) {
   const attr = entity.attributes;
   const type = entity.type;
-  if (attr.historical) return false;
   if (type==='Patient'&&actor.role==='paciente') return entity.key===actor.key;
+  if (attr.historical) return false;
   if (actor.staffKey&&!actor.coordination) {
     if (type==='Staff') return entity.key===actor.staffKey;
     if (['Admission','CareTask','NursingTask','CareRecord','Episode','Shift','ServiceRequest'].includes(type)&&

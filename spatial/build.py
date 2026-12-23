@@ -770,26 +770,45 @@ def laboratory_pilot(room,col,width,depth):
     equipment(lab_device,"analizador-lab",col)
 
 def imaging_pilot(room,col,width,depth):
-    # A public waiting strip, staff control and a shielded diagnostic chamber.
-    divider=width*.095
-    full_depth=depth*.93
-    front=-full_depth/2
-    back=full_depth/2
-    primitive("Piso continuo de control",(-width*.22,0,.066),(width*.52,depth*.93,.021),lobby_floor,room,col)
-    partition(room,col,(divider,front),(divider,back),opening_center=full_depth*.29,
-              opening_width=min(1.25,full_depth*.24),height=1.69)
-    partition(room,col,(-width*.47,back),(width*.47,back),height=1.92)
+    # Public waiting opens to a screened preparation zone. Staff overlook the diagnostic room from control.
+    divider=width*.085
+    full_depth=depth*.94
+    front,back=-full_depth/2,full_depth/2
+    primitive("Piso continuo de control",(-width*.22,0,.066),(width*.57,depth*.92,.022),lobby_floor,room,col)
+    primitive("Pavimento de preparación",(width*.22,-depth*.27,.068),(width*.26,depth*.36,.025),ward_floor,room,col)
+    partition(room,col,(divider,front),(divider,back),opening_center=full_depth*.31,
+              opening_width=min(1.33,full_depth*.24),height=1.79)
+    partition(room,col,(-width*.47,back),(width*.47,back),height=2.18)
+    partition(room,col,(-width*.47,front),(-width*.47,back),height=1.65)
+    partition(room,col,(width*.47,front),(width*.47,back),height=1.67)
     partition(room,col,(-width*.47,depth*.076),(divider,depth*.076),
-              opening_center=width*.29,opening_width=min(1.20,width*.22),height=1.51)
-    pilot_sign(room,col,"IMAGENOLOGÍA",width*.27,back-.055,diagnostic_blue)
-    pilot_sign(room,col,"CONTROL", -width*.20,back-.055,diagnostic_blue)
-    desk(room,col,-width*.23,depth*.29)
-    if width>5.2:
-        furniture("sofa_02","Sala de espera diagnóstica",room,col,-width*.2,-depth*.30,
-                  min(width*.30,1.58),.61,.82,inside)
-    primitive("Isla de preparación del paciente",(width*.33,-depth*.31,.49),
-              (.61,.72,.93),ivory_oak,room,col,shape=rounded)
-    primitive("Ventana plomada de control",(divider,depth*.21,1.26),(.081,depth*.22,.49),glass_light,room,col)
+              opening_center=width*.29,opening_width=min(1.24,width*.21),height=1.59)
+    partition(room,col,(divider,-depth*.086),(width*.47,-depth*.086),
+              opening_center=width*.255,opening_width=min(1.38,width*.18),height=1.48)
+    partition(room,col,(-width*.47,front),(divider,front),
+              opening_center=width*.33,opening_width=min(1.76,width*.22),height=.86)
+    partition(room,col,(width*.35,front),(width*.35,-depth*.086),
+              opening_center=depth*.18,opening_width=min(1.18,depth*.22),height=1.73)
+    pilot_sign(room,col,"IMAGENOLOGÍA",width*.27,back-.085,diagnostic_blue)
+    pilot_sign(room,col,"CONTROL", -width*.20,back-.085,diagnostic_blue)
+    pilot_sign(room,col,"PREPARACIÓN",width*.24,-depth*.075,diagnostic_blue)
+    desk(room,col,-width*.18,depth*.283)
+    desk(room,col,-width*.36,depth*.282)
+    primitive("Encimera de preparación de estudios",(-width*.24,depth*.422,.90),
+              (width*.31,.53,.095),ivory_oak,room,col,shape=rounded)
+    for x in (-width*.37,-width*.17):
+        furniture("sofa_02","Sala de espera diagnóstica",room,col,x,-depth*.33,
+                  min(width*.19,1.66),.60,.84,inside)
+        for offset in (-.35,.35):
+            staff_chair(room,col,x+offset,-depth*.15)
+    furniture("potted_plant_01","Maceta de recepción diagnóstica",room,col,-width*.39,-depth*.22,.37,.36,.68,plant)
+    furniture("modern_wooden_cabinet","Material de preparación",room,col,width*.411,-depth*.21,.51,.45,1.51,ivory_oak)
+    primitive("Mesa de preparación",(width*.219,-depth*.32,.52),(1.15,.62,1.00),white,room,col,shape=rounded)
+    staff_chair(room,col,width*.21,-depth*.17)
+    primitive("Ventana plomada de control",(divider,depth*.28,1.31),(.088,depth*.21,.50),glass_light,room,col)
+    primitive("Marco del visor de control",(divider,depth*.28,1.58),(.15,depth*.22,.085),clinical_metal,room,col)
+
+
 def room_interior(tower, item, origin, width, depth, parent, col, rotation=0):
     key = item["key"]
     layout = item["attributes"].get("layout","consulting")

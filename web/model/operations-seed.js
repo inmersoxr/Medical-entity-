@@ -1,4 +1,4 @@
-export const operationsRevision=3;
+export const operationsRevision=4;
 
 export function populateOperations(snapshot,store,record) {
   const hospital=snapshot.worlds.santaana;
@@ -58,15 +58,25 @@ export function populateOperations(snapshot,store,record) {
       {...info,appointment:key,parent:'entrada',classification:'ingreso',amount:45,currency:'USD',recordedAt:today+'T08:00:00-05:00'});
   }
 
-  for (const [index,parent,staffId] of [[22,'habitacion-demo-4-4-2','enf-santos'],[23,'intermedios','personal-demo-198'],[24,'habitacion-demo-4-3-2','enf-santos']]) {
+  for (const [index,parent,staffId] of [[22,'habitacion-demo-4-4-2','enf-santos'],[23,'habitacion-demo-4-6-1','personal-demo-198'],[24,'habitacion-demo-4-3-2','enf-santos']]) {
     const patient=person(index);
     const attrs={...patient,bed:null,parent,staffId,doctor:'medico-2',date:historical,expectedDischarge:'2026-12-04'};
     const bed=Object.values(hospital.entities).find(item=>item.type==='Bed'&&item.attributes.parent===parent&&
       item.state.status==='disponible');
-    if (bed&&!hospital.entities['actividad-estancia-'+index]) {
+    const oldAdmission=hospital.entities['actividad-estancia-'+index];
+    const repair=oldAdmission?.state.status==='activa'&&!oldAdmission.state.bed;
+    if (bed&&(!oldAdmission||repair)) {
       store(hospital,bed.key,{...bed,state:{...bed.state,status:'ocupada',patient:patient.patient}});
       attrs.bed=bed.key;
+      if (repair) {
+        store(hospital,oldAdmission.key,{...oldAdmission,attributes:{...oldAdmission.attributes,...attrs},state:{...oldAdmission.state,bed:bed.key}});
+        for (const related of ['actividad-ronda-','actividad-control-']) {
+          const item=hospital.entities[related+index];
+          if (item) store(hospital,item.key,{...item,attributes:{...item.attributes,...attrs}});
+        }
+      }
     }
+    if (!attrs.bed&&!oldAdmission) continue;
     add('actividad-estancia-'+index,'Admission','Estancia · '+patient.patientName,'activa',attrs,{bed:attrs.bed});
     add('actividad-ronda-'+index,'NursingTask','Ronda de seguimiento · '+patient.patientName,'pendiente',
       {...attrs,admission:'actividad-estancia-'+index});

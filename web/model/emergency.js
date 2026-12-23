@@ -17,6 +17,10 @@ function register(channel) {
     ctx.add(visit,'Atención urgente · '+name,'registrada',
       {patient:patient.key,patientName:name,parent:'emergencias-pb',channel,synthetic:true},
       {arrivedAt:ctx.next.clock.at});
+    if (channel==='ambulancia')
+      ctx.add('Intervention','Aviso de llegada por acceso de ambulancias','registrada',
+        {parent:'emergencias-pb',source:'camara-acceso',recordedAt:ctx.next.clock.at});
+
   };
 }
 function classify(ctx) {

@@ -1,12 +1,12 @@
 import React, {useEffect,useState} from 'react';
 import {ArrowLeft,ArrowRight,Bookmark,CheckCircle2,ChevronRight,Clock3,Film,RotateCcw} from 'lucide-react';
 import {rules} from './model/commands.js';
-import {profiles,views} from './model/profiles.js';
+import {profileFor,profiles,views} from './model/profiles.js';
 import {scenes} from './model/scenes.js';
 import {sharedTransport} from './model/shared-transport.js';
 
 const url = new URL(location.href);
-export const startingApp = Object.hasOwn(profiles,url.searchParams.get('app')) ? url.searchParams.get('app') : null;
+export const startingApp = profileFor(url.searchParams.get('app')) ? url.searchParams.get('app') : null;
 
 export function activeMembership() {
   try { return JSON.parse(sessionStorage.getItem('santa-ana.membership')); }
@@ -43,7 +43,7 @@ export function SessionPanel({membership,transport,connect,close,refresh,inviteF
     <header><div><h2>Sesión compartida</h2><p>Conecta cada dispositivo a la misma institución de demostración.</p></div>
       <button className="outline" onClick={close}>Cerrar</button></header>
     {membership ? <>
-      <p>Aplicación conectada: {profiles[membership.actor]?.label}</p>
+      <p>Aplicación conectada: {profileFor(membership.actor)?.label}</p>
       {membership.host && <>
         <label>Aplicación invitada <select value={role} onChange={event=>setRole(event.target.value)}>
           {Object.entries(profiles).filter(([,p])=>!p.directoryOnly).map(([id,p])=><option key={id} value={id}>{p.label}</option>)}

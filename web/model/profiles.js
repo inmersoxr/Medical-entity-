@@ -1,4 +1,4 @@
-import { physicianProfiles } from './universe.js';
+import { census, physicianProfiles } from './universe.js';
 
 export const profiles = {
   ...physicianProfiles,
@@ -32,6 +32,13 @@ export const profiles = {
   logistica: { role: 'logistica', label: 'Servicios generales y logística', group: 'Operaciones' },
   calidad: { role: 'calidad', label: 'Calidad', group: 'Operaciones' },
 };
+
+export function profileFor(key) {
+  if (Object.hasOwn(profiles,key)) return profiles[key];
+  const numbered=typeof key==='string'&&key.match(/^paciente-demo-([1-9]\d{0,3})$/);
+  if (numbered&&Number(numbered[1])<=census.patients-2) return profiles.paciente;
+  return null;
+}
 
 export const spatialTypes = ['Campus', 'Tower', 'Floor', 'Room', 'ConsultingOffice', 'Elevator', 'SiteFeature', 'Bed', 'OperatingRoom', 'Equipment', 'Camera', 'Sensor','EmergencyBox'];
 
