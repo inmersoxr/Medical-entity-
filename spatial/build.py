@@ -12,6 +12,7 @@ import bpy
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from healthcare.catalog import ROOMS, topology
+from spatial.clinical_fixtures import ClinicalFixtures
 from healthcare.site import SITE_BOUNDARY, SITE_FEATURES, TOWERS, meters, rear_tower
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -622,6 +623,17 @@ def fixtures(parent, children, width, depth, col):
             primitive("Óptica",(0,-.383,-.10),(.15,.045,.13),dark,obj,col,shape=rounded)
 
 
+clinical = ClinicalFixtures(primitive,material,pipe,(rounded,cylinder))
+
+
+def clinical_door(room,col,x,y,width,angle):
+    frame=clinical.group("Puerta clínica con visor y marco",room,col,x,y,angle=angle)
+    primitive("Hoja de puerta clínica",(width/2,0,.89),(width,.049,1.78),frame_blue,frame,col)
+    primitive("Visor vertical de puerta",(width*.68,-.03,1.26),(.19,.014,.56),glass_light,frame,col)
+    primitive("Placa de empuje inoxidable",(width*.82,-.031,.87),(.095,.015,.235),clinical_metal,frame,col)
+    primitive("Zócalo de puerta",(width/2,-.031,.15),(width*.94,.013,.24),clinical_metal,frame,col)
+
+
 def partition(room, col, a, b, opening_center=None, opening_width=1.32, height=1.62):
     x0,y0=a
     x1,y1=b
@@ -671,10 +683,18 @@ def emergency_pilot(room, col, width, depth, boxes):
     primitive("Vestíbulo público",(public_x,-depth*.31,.073),(width*.43,depth*.31,.026),lobby_floor,room,col)
     primitive("Transferencia de ambulancias",(transfer_x,-depth*.31,.073),(width*.27,depth*.32,.026),ward_floor,room,col)
     partition(room,col,(width*.16,-edge_y),(width*.16,main_y-.33),opening_center=depth*.19,opening_width=1.45,height=1.67)
-    for x in (-width*.40,-width*.16):
-        furniture("sofa_02","Banca de espera",room,col,x,-depth*.37,min(1.9,width*.19),.62,.84,inside)
+    for x in (-width*.427,-width*.335,-width*.12):
+        furniture("sofa_02","Banca de espera",room,col,x,-depth*.39,min(1.78,width*.15),.66,.84,frame_blue)
+    for y in (-depth*.319,-depth*.242):
+        furniture("sofa_02","Banca de espera lateral",room,col,-width*.426,y,1.54,.64,.84,inside,pi/2)
+    clinical.box("Mesa baja de espera",room,col,(-width*.325,-depth*.291,.40),(.76,.54,.095),'enamel')
     for x in (-width*.39,-width*.30,-width*.21):
-        staff_chair(room,col,x,-depth*.23)
+        staff_chair(room,col,x,-depth*.161)
+    for wx in (-width*.39,-width*.215,-width*.052):
+        sill=-edge_y+.10
+        primitive("Perfilería del vestíbulo",(wx,sill,.59),(1.64,.088,.54),frame_blue,room,col)
+        primitive("Vidrio bajo del vestíbulo",(wx,sill-.008,.62),(1.51,.067,.41),glass_light,room,col)
+        primitive("Parteluz del vestíbulo",(wx,sill-.049,.62),(.046,.055,.46),white,room,col)
     for x in (-width*.39, width*.43):
         furniture("potted_plant_01","Maceta de orientación",room,col,x,-depth*.42,.44,.44,.85,plant)
     desk(room,col,public_x,-depth*.17)
@@ -684,8 +704,18 @@ def emergency_pilot(room, col, width, depth, boxes):
               ivory_oak,room,col,shape=rounded)
     pilot_sign(room,col,"ADMISIONES",public_x,-depth*.211,diagnostic_blue)
     pilot_sign(room,col,"TRANSFERENCIA",transfer_x,-depth*.39,urgency)
-    primitive("Banco de preparación de ambulancias",(transfer_x,-depth*.31,.49),(1.38,.63,.91),
-              white,room,col,shape=rounded)
+    transport=clinical.group("Camilla disponible en transferencia",room,col,transfer_x,-depth*.34,.082,pi/2)
+    clinical.stretcher(transport,col,'transport')
+    clinical.sink(room,col,width*.439,-depth*.22)
+    for through in (0,1):
+        x=transfer_x+(through-.5)*1.13
+        primitive("Guía de carril de camillas",(x,-depth*.31,.091),(.052,depth*.247,.012),urgency,room,col)
+    clinical.box("Mampara de transferencia",room,col,(width*.153,-depth*.415,.625),(.092,1.17,1.15),'enamel')
+    furniture("wheelchair_01","Silla de ruedas de transferencia",room,col,
+              width*.214,-depth*.260,.61,.77,.96,frame_blue,pi/2)
+    clinical.bench(room,col,width*.322,-depth*.112,1.70,wall=True)
+    # Closed storage and a handwash point flank the nursing core.
+    clinical.sink(room,col,-width*.024,depth*.209)
 
     # The staff core turns into the corridor and leaves a clear crossing to observation.
     primitive("Núcleo de enfermería",(width*.025,depth*.045,.073),(width*.18,depth*.22,.025),ward_floor,room,col)
@@ -721,29 +751,37 @@ def emergency_pilot(room, col, width, depth, boxes):
             bed.parent=station
             bed.location=(-w*.20,d*.10,0)
         bed.rotation_euler.z=-pi/2 if i==2 else 0
-        bed_frame(bed,col)
-        primitive("Panel de gases y tomas",(-w*.2,d*.44,1.19),(.96,.09,.22),clinical_teal,station,col)
-        furniture("modern_wooden_cabinet","Columna cerrada de insumos",station,col,w*.33,d*.34,.53,.48,1.42,white)
-        equipment_point=bpy.data.objects.new("Carro de monitorización",None)
-        col.objects.link(equipment_point)
-        equipment_point.parent=station
-        equipment_point.location=(w*.12,d*.15,0)
-        equipment(equipment_point,"monitor",col)
-        if i!=2:
-            desk(station,col,w*.23,-d*.18)
+        clinical.stretcher(bed,col,('exam','transport','observation')[i])
+        clinical.service_rail(station,col,-w*.20,d*.46,length=1.39 if i==0 else 1.88)
+        clinical.bench(station,col,w*.30,d*.37,1.45 if i==0 else 1.83,wall=True)
+        if i==0:
+            clinical.sink(station,col,-w*.39,d*.34)
+            clinical.display(station,col,-w*.36,d*.42,1.49,.255,.199,False)
+            clinical.tube("Manguera de toma de presión",station,col,
+                          [(-w*.36,d*.38,1.39),(-w*.37,d*.33,1.14),(-w*.41,d*.31,1.28)],.012,'polymer')
+            desk(station,col,w*.22,-d*.18)
+        elif i==1:
+            clinical.monitor_cart(station,col,w*.015,d*.24)
+            clinical.iv(station,col,-w*.34,d*.21,with_pump=True)
+            clinical.crash_cart(station,col,w*.23,-d*.21)
+            clinical.sink(station,col,w*.376,d*.16)
+            clinical.curtain(station,col,-w*.325,-d*.395,d*.68)
+            clinical.bench(station,col,.34*w,-.055*d,1.05)
+            clinical.box("Cubeta clínica sobre carro auxiliar",station,col,(.34*w,-.055*d,.997),(.285,.22,.067),'steel')
+            clinical_door(room,col,left+w*.58-min(1.72,w*.61)/2,front,1.02,pi*.38)
         else:
-            furniture("modern_arm_chair_01","Sillón de observación",station,col,w*.27,-d*.19,.68,.66,.86,inside)
-        pipe("Canal de cortina",[(.024,-d*.29,1.84),(.024,d*.28,1.84)],.028,clinical_metal,station,col)
-        for fold in range(7):
-            primitive("Cortina sanitaria plegada",((.04 if fold%2 else -.04),-d*.26+fold*.093,1.29),
-                      (.13,.101,1.08),privacy,station,col,shape=rounded)
+            clinical.monitor_cart(station,col,w*.055,d*.279)
+            clinical.iv(station,col,-w*.324,d*.28)
+            clinical.curtain(station,col,-w*.366,-d*.40,d*.77)
+            furniture("modern_arm_chair_01","Sillón de observación",station,col,w*.30,-d*.22,.68,.66,.86,inside)
+            clinical.box("Mesa puente de observación",station,col,(-w*.130,-d*.20,.955),(.72,.39,.045),'white')
+            clinical.disc("Columna de mesa puente",station,col,(-w*.166,-d*.29,.49),.051,.90,'steel')
         pilot_sign(room,col,label,x,back-.091,color)
 
 
 def laboratory_pilot(room,col,width,depth):
     # Sample reception at the public edge feeds two enclosed analytical labs and a clean support room.
     spine=0
-    inner=depth*.415
     primitive("Circulación de muestras",(0,spine,.068),(width*.96,depth*.19,.028),resin,room,col)
     bar("Ruta de trazabilidad",(-width*.46,spine-.31),(width*.46,spine-.31),.087,.084,.017,diagnostic_blue,room,col)
     partition(room,col,(-width*.48,depth*.47),(width*.48,depth*.47),height=2.09)
@@ -772,23 +810,47 @@ def laboratory_pilot(room,col,width,depth):
             pilot_sign(room,col,label,mid,y1-.10,diagnostic_blue)
         else:
             pilot_sign(room,col,label,mid,axis-.083,diagnostic_blue)
-        for spacing in (-.23,.23):
-            x=mid+w*spacing
-            y=center+(y1-y0)*.19
-            primitive("Banco técnico",(x,y,.46),(w*.38,.62,.88),clinical_teal,room,col,shape=rounded)
-            primitive("Encimera técnica",(x,y,.92),(w*.40,.72,.076),white,room,col,shape=rounded)
-            staff_chair(room,col,x,center-.59)
-            if index in (0,1):
-                for shift in (-.22,.0,.22):
-                    primitive("Gradilla de muestras",(x+shift,y,.99),(.14,.16,.12),inside,room,col,shape=rounded)
-        if index==2:
-            furniture("modern_arm_chair_01","Butaca de flebotomía",room,col,mid,center-.55,.69,.66,.90,inside)
-        if index==3:
-            furniture("modern_wooden_cabinet","Almacén de material estéril",room,col,x1-.47,center,.67,.47,1.60,ivory_oak)
+        if index==0:
+            # Side wall wet bench, an analyzer island, and reagent preparation behind it.
+            clinical.sink(room,col,x0+.53,y1-.43)
+            clinical.bench(room,col,mid+.54,y1-.47,w*.72,wall=True)
+            clinical.bench(room,col,mid,center-.43,w*.53)
+            lab_device=anchor("analizador-lab",(mid-.28,center-.41,0),col,room)
+            clinical.analyzer(lab_device,col,'chemistry')
+            clinical.pipettes(room,col,mid+.81,y1-.55)
+            clinical.rack(room,col,mid-.32,y1-.54,columns=7)
+            clinical.centrifuge(room,col,mid+1.25,center-.45)
+            staff_chair(room,col,mid-.68,center-1.01)
+        elif index==1:
+            clinical.bench(room,col,mid,y1-.48,w*.85,wall=True)
+            hematology=clinical.group("Analizador hematológico de sobremesa",room,col,mid+.78,y1-.48)
+            clinical.analyzer(hematology,col,'hematology')
+            clinical.rack(room,col,mid-.43,y1-.54,columns=6)
+            clinical.bench(room,col,mid-.21,center-.52,w*.62)
+            clinical.microscope(room,col,mid-.75,center-.51,.16)
+            clinical.microscope(room,col,mid+.56,center-.48)
+            staff_chair(room,col,mid-.62,center-1.07)
+            staff_chair(room,col,mid+.62,center-1.07)
+            clinical.sink(room,col,x1-.55,y0+.76)
+        elif index==2:
+            for x in (x0+w*.22,x0+w*.72):
+                clinical.phlebotomy(room,col,x,center-.11,.16)
+            clinical.sink(room,col,x0+.48,y1-.43)
+            clinical.curtain(room,col,mid-.22,y0+.24,(y1-y0)*.57)
+            clinical.bench(room,col,x0+w*.65,y0+.53,w*.52,wall=True)
+        else:
+            clinical.sink(room,col,x1-.53,y1-.49)
+            clinical.bench(room,col,mid,y0+.54,w*.74,wall=True)
+            clinical.centrifuge(room,col,mid-.34,y0+.55)
+            clinical.box("Cámara compacta de esterilización",room,col,
+                         (mid+.57,y0+.50,1.19),(.58,.53,.44),'enamel')
+            clinical.disc("Escotilla de esterilización",room,col,
+                          (mid+.57,y0+.224,1.18),.29,.036,'steel',pitch=pi/2)
+            furniture("modern_wooden_cabinet","Almacén de material estéril",room,col,x1-.33,center,.62,.48,1.67,ivory_oak,pi/2)
+            clinical.box("Contenedor de residuos segregados",room,col,(mid-.72,center,.28),(.36,.31,.53),'yellow')
+            clinical.box("Tapa del contenedor clínico",room,col,(mid-.72,center,.552),(.38,.33,.07),'polymer')
     partition(room,col,(-width*.47,-depth*.47),(width*.12,-depth*.47),
               opening_center=width*.26,opening_width=1.45,height=.91)
-    lab_device=anchor("analizador-lab",(-width*.24,inner-.21,.082),col,room)
-    equipment(lab_device,"analizador-lab",col)
 
 
 def imaging_pilot(room,col,width,depth):
@@ -1284,7 +1346,14 @@ def detail_floor(obj):
 groups = defaultdict(list)
 for obj in bpy.context.scene.objects:
     if obj.type in {"MESH","FONT","CURVE"}:
-        groups[(obj.parent,obj.data.materials[0],bool(obj.get("exterior")),detail_floor(obj))].append(obj)
+        floor_id = detail_floor(obj)
+        parent = obj.parent
+        if floor_id:
+            # Export furniture groups relative to their nearest selectable anchor.
+            # Blender retains the editable hierarchy; the viewer attaches by spatialId.
+            while parent and not parent.get("spatialId"):
+                parent = parent.parent
+        groups[(parent,obj.data.materials[0],bool(obj.get("exterior")),floor_id)].append(obj)
 depsgraph = bpy.context.evaluated_depsgraph_get()
 export_batches = []
 for (parent,mat,exterior,floor_id),objects in groups.items():
@@ -1292,7 +1361,8 @@ for (parent,mat,exterior,floor_id),objects in groups.items():
     for obj in objects:
         evaluated = obj.evaluated_get(depsgraph) if obj.type != "MESH" or obj.modifiers else None
         mesh = evaluated.to_mesh() if evaluated else obj.data
-        matrix = obj.matrix_local
+        matrix = (parent.matrix_world.inverted_safe() @ obj.matrix_world
+                  if parent != obj.parent else obj.matrix_local)
         offset = len(vertices)
         vertices.extend(tuple(matrix @ v.co) for v in mesh.vertices)
         faces.extend(tuple(offset+i for i in polygon.vertices) for polygon in mesh.polygons)

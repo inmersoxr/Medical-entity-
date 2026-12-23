@@ -51,6 +51,7 @@ try {
     const views=[
       ['recepcion','entrada'],['consultorio','consulta-304'],['hospitalizacion','habitacion-demo-4-4-1'],
       ['cuidados-intensivos','uci'],['imagenologia','diagnostico'],['laboratorio','laboratorio-t3'],
+      ['emergencias','emergencias-pb'],
       ['farmacia','farmacia-t2'],['administracion','gestion'],['cafeteria','cafeteria-panoramica'],
       ['estacionamiento','parqueo-b1']
     ];
@@ -80,6 +81,20 @@ try {
   await page.screenshot({path:dest+'/monitoreo-deteccion.png',animations:'disabled'});
   await page.getByRole('button',{name:'Verificación presencial de acceso',exact:false}).last().click();
   await detail().getByRole('heading',{name:'Verificación presencial de acceso',exact:true}).waitFor();
+  await page.setViewportSize({width:390,height:844});
+  for (const [id,title] of [['emergencias-pb','Triaje y emergencias'],['laboratorio-t3','Laboratorio clínico']]) {
+    const route=new URL(base);
+    route.searchParams.set('app','direccion');
+    route.searchParams.set('vista','gemelo');
+    route.searchParams.set('ubicacion',id);
+    await page.goto(route.href);
+    await detail().getByRole('heading',{name:title,exact:true}).waitFor();
+    await floorReady();
+    const canvas=await page.locator('.canvas').boundingBox();
+    const sheet=await detail().boundingBox();
+    assert.ok(canvas&&sheet&&sheet.y>=canvas.y+canvas.height,'El detalle móvil no tapa el corte 3D');
+  }
+
   assert.deepEqual(failures,[]);
   console.log('PASS · carga por planta, selección de quirófano, cámaras del piso y detección anónima vinculada');
 } finally {

@@ -127,3 +127,11 @@ Cloudflare sigue fuera de publicación compartida. Wrangler confirmó que el ent
 La primera entrega de consolidación corresponde a `fb788d2`. La revisión posterior incorpora pacientes sintéticos por identidad, corrige la asociación a una cama en la migración y refina el piloto de Imagenología con áreas de espera, preparación y control. El registro de procedimientos y las imágenes usan únicamente datos simulados. La diferencia más visible respecto del objetivo gráfico sigue siendo el nivel de acabado arquitectónico de las plantas ajenas a los pilotos y la menor densidad de detalle constructivo.
 
 La última revisión de la planta diagnóstica sitúa la espera y los locales, las salas de imagen y el laboratorio frente a una galería común. En el laboratorio, toma de muestras, química, hematología y apoyo se organizan a ambos lados de una circulación propia. Se compararon los renderizados nativos con las referencias y se conservaron los identificadores de sala y equipo para la selección en Three.js.
+
+## Revisión de los cortes clínicos
+
+Emergencias diferencia la mesa de exploración de triaje, la camilla de traslado y el lecho de observación. Se modelaron ruedas y frenos, bastidores, barandas, monitores, soportes de infusión, cabeceros de gases, cortinas y carro de reanimación. El laboratorio utiliza mobiliario y equipos distintos por puesto, con analizadores, microscopios, centrífuga, tubos en gradillas, micropipetas, lavamanos y butacas de extracción.
+
+La exportación transforma las subpiezas de mobiliario al sistema de coordenadas de su ancla espacial más cercana. Así las piezas agrupadas en Blender aparecen también en el visor. Una prueba verifica que los dos archivos de planta contienen equipamiento conectado a anclas del campus. El visor encuadra el espacio seleccionado con las dimensiones de su geometría y orienta la cámara hacia su frente. Los cortes muestran una distribución representativa.
+
+En pantallas estrechas la ficha del espacio aparece debajo del lienzo. Los enlaces directos conservan el encuadre y dejan visible el corte en vez de cubrirlo con un panel. Las capturas publicadas en `media/isometricos/` proceden del archivo Blender y se renderizaron sin rótulos para revisar si el mobiliario distinguía los usos.

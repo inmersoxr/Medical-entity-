@@ -230,19 +230,40 @@ export function Twin({ world, selected, select, tower, floor, layer, overlays, s
     const overviewDistance=Math.max(168,150/Math.max(aspect(),.65));
     const center=new THREE.Vector3(0,3,14);
     const destination=new THREE.Vector3(-overviewDistance*.35,overviewDistance*.49,-overviewDistance*.89);
-    const fit=floor===interior.key&&interior.status==='ready'&&!leaf&&!separate&&interior.center;
+    const detailReady=floor===interior.key&&interior.status==='ready'&&!separate;
+    const fit=detailReady&&!leaf&&interior.center;
+    const offsetDirection=aerial?new THREE.Vector3(0,1.55,.004):
+      new THREE.Vector3(-.66,1.04,tower==='torre2'?1:-1);
     let spread=separate?61:floor?(leaf?11:fit?Math.max(18,interior.span*.86):26):46;
+    let roomHeight;
     if (!target) spread=85;
-    const camera=project(Boolean(isometric||aerial),spread*(fit?.60:.67));
     if (target) {
       if (fit) center.fromArray(interior.center);
       else target.getWorldPosition(center);
-      destination.copy(center).add(aerial?new THREE.Vector3(0,spread*1.55,.55):
-        new THREE.Vector3(-spread*.66,spread*1.04,tower==='torre2'?spread:-spread));
+      if (detailReady&&leaf&&anchor.type==='Room'&&(isometric||aerial)) {
+        const bounds=new THREE.Box3().setFromObject(target);
+        if (!bounds.isEmpty()) {
+          bounds.getCenter(center);
+          if (!aerial) {
+            offsetDirection.set(.62,1.13,1).applyQuaternion(target.getWorldQuaternion(new THREE.Quaternion()));
+          }
+          const forward=offsetDirection.clone().normalize();
+          const right=new THREE.Vector3(0,1,0).cross(forward).normalize();
+          const up=forward.clone().cross(right).normalize();
+          const size=bounds.getSize(new THREE.Vector3());
+          const projection=axis=>Math.abs(axis.x)*size.x+Math.abs(axis.y)*size.y+Math.abs(axis.z)*size.z;
+          const ratio=Math.max(aspect(),.01);
+          roomHeight=Math.max(projection(up)/Math.max(1,1/ratio),
+            projection(right)/Math.max(1,ratio))*.62;
+          spread=Math.max(spread,roomHeight*1.7);
+        }
+      }
+      destination.copy(center).addScaledVector(offsetDirection,spread);
     } else if (aerial) {
       center.set(0,0,8);
       destination.set(0,Math.max(268,overviewDistance+65),8.5);
     }
+    const camera=project(Boolean(isometric||aerial),roomHeight??spread*(fit?.60:.67));
     const startPosition=camera.position.clone();
     const startTarget=controls.target.clone();
     const motion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;

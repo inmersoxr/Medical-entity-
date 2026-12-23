@@ -154,6 +154,29 @@ test('todas las entidades espaciales tienen ancla en el GLB',() => {
 });
 
 
+test('el mobiliario clínico de ambos cortes conserva un ancla utilizable por el visor',() => {
+  const metadata=asset=>{
+    const glb=readFileSync(new URL('../web/public/media/'+asset,import.meta.url));
+    return JSON.parse(glb.subarray(20,20+glb.readUInt32LE(12)));
+  };
+  const campusIds=new Set(metadata('santa-ana.glb').nodes.map(node=>node.extras?.spatialId).filter(Boolean));
+  for (const [floor,unitIds] of [
+    ['p1-0',['emergencias-pb','box-urg-2','camilla-triaje']],
+    ['p3-0',['laboratorio-t3','analizador-lab']]
+  ]) {
+    const {nodes}=metadata('interiores/'+floor+'.glb');
+    const parents=new Map(nodes.flatMap(node=>(node.children||[]).map(index=>[index,node])));
+    const clinicalIds=new Set();
+    nodes.forEach((node,index)=>{
+      if (node.extras?.interiorFloor!==floor) return;
+      const id=parents.get(index)?.extras?.spatialId;
+      assert.ok(campusIds.has(id),`${floor}: ${node.name}`);
+      if (node.name.includes('Equipamiento clínico')) clinicalIds.add(id);
+    });
+    for (const id of unitIds) assert.ok(clinicalIds.has(id),`Falta el equipo de ${id}`);
+  }
+});
+
 test('la actualización geométrica conserva citas, eventos y recibos del ensayo',() => {
   const h = harness();
   h.act('paciente','reservar','franja-vega');
