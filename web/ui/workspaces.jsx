@@ -156,21 +156,24 @@ function DoctorHome({world,open,navigate}) {
   const admissions=activeItems(world,'Admission');
   const surgeries=activeItems(world,'Episode');
   const studies=activeItems(world,'DiagnosticOrder');
-  const orderVisit=appointments.find(item=>item.actions?.some(action=>/orden de (laboratorio|imagenología)/i.test(action.label)));
+  const day=world.clock?.at.slice(0,10);
+  const today=appointments.filter(item=>!item.attributes.date||item.attributes.date===day);
+  const agenda=today.length?today:appointments;
+  const orderVisit=today.find(item=>item.actions?.some(action=>/orden de (laboratorio|imagenología)/i.test(action.label)));
   return <div className="doctor-workbench">
     <section className="doctor-header">
       {world.key==='vega'?<img src={asset('elena-vega.webp')} alt=""/>:<span className="shortcut-icon"><Stethoscope size={24}/></span>}
       <div><strong>{world.label}</strong><small>{byType(world,'Professional')[0]?.attributes.specialty||'Práctica profesional'}</small></div>
       <span><CalendarDays size={17}/>{dateLabel(world)}</span>
     </section>
-    <Metrics figures={[[CalendarDays,appointments.length,'Citas hoy'],[BedDouble,admissions.length,'Hospitalizados'],[HeartPulse,surgeries.length,'Cirugías','alert'],[FileText,studies.length,'Estudios pendientes','desktop-extra']]}/>
+    <Metrics figures={[[CalendarDays,today.length,'Citas hoy'],[BedDouble,admissions.length,'Hospitalizados'],[HeartPulse,surgeries.length,'Cirugías','alert'],[FileText,studies.length,'Estudios pendientes','desktop-extra']]}/>
     <div className="doctor-body">
       <section className="panel work-list doctor-agenda">
-        <header><h2>Agenda del día</h2><button className="outline" onClick={()=>navigate(0)}>Ver agenda</button></header>
+        <header><h2>{today.length?'Agenda del día':'Próximas citas'}</h2><button className="outline" onClick={()=>navigate(0)}>Ver agenda</button></header>
         <div className="work-tabs" aria-label="Accesos clínicos">
           <button className="selected" onClick={()=>navigate(0)}>Agenda</button><button onClick={()=>navigate(0,'Episode')}>Pacientes</button><button onClick={()=>navigate(2,'DiagnosticOrder')}>Órdenes</button>
         </div>
-        {appointments.length?appointments.slice(0,8).map(item=><QueueRow key={item.key} {...{item,open}} time meta={item.attributes.patientName?item.attributes.name:statusText(item)}/>):<p className="empty">No hay consultas programadas.</p>}
+        {agenda.length?agenda.slice(0,8).map(item=><QueueRow key={item.key} {...{item,open}} time meta={today.length?item.attributes.name:[shortDate(item.attributes.date),item.attributes.name].filter(Boolean).join(' · ')}/>):<p className="empty">No hay consultas programadas.</p>}
       </section>
       <section className="panel work-list doctor-followup"><header><h2>Seguimiento asistencial</h2></header>
         {[...admissions,...surgeries,...studies].slice(0,5).map(item=><QueueRow key={item.key} {...{item,open}} icon={HeartPulse}/>)}
@@ -205,12 +208,14 @@ function ReceptionHome({world,open,navigate,chooseApp,shared}) {
 function NursingHome({world,open,navigate}) {
   const cases=[...activeItems(world,'Admission'),...activeItems(world,'Episode')];
   const tasks=[...activeItems(world,'NursingTask'),...activeItems(world,'CareTask')];
-  const controls=byType(world,'CareRecord').filter(item=>item.attributes.evidence).at(-1);
+  const records=byType(world,'CareRecord').filter(item=>item.attributes.evidence);
   const [tab,setTab]=useState('patients');
   const controlTask=[...tasks,...cases].find(item=>item.actions?.some(action=>/registrar (control|signos)/i.test(action.label)));
   const medicationTask=[...tasks,...cases].find(item=>item.actions?.some(action=>/medicaci|dosis|administrar/i.test(action.label)));
   const shift=byType(world,'Shift').find(item=>item.attributes.unit==='enfermeria'&&item.state.status==='activo');
-  const first=cases.find(item=>item.attributes.patientName==='Ana Martínez')||cases[0];
+  const first=cases.find(item=>item.attributes.patientName==='Ana Martínez')||
+    cases.find(item=>records.some(record=>record.attributes.patient===item.attributes.patient))||cases[0];
+  const controls=first?.attributes.patient&&records.findLast(item=>item.attributes.patient===first.attributes.patient);
   return <div className="nursing-workbench">
     <button className="nursing-shift" onClick={()=>navigate(1)}><Clock3 size={17}/>{shift?'Turno: '+shift.attributes.start+'–'+shift.attributes.end:'Turno de enfermería'} <ChevronRight size={16}/></button>
     <Metrics figures={[[BedDouble,cases.length,'Pacientes'],[ClipboardCheck,tasks.length,'Tareas'],[Activity,activeItems(world,'ServiceRequest').length,'Solicitudes','alert']]}/>
