@@ -625,6 +625,12 @@ def fixtures(parent, children, width, depth, col):
 
 clinical = ClinicalFixtures(primitive,material,pipe,(rounded,cylinder))
 
+# Isolated design review. Stop before building the towers or writing any web assets.
+if "--ward-review" in sys.argv:
+    from spatial.ward import review
+    review(sys.modules[__name__])
+    sys.exit(0)
+
 
 def clinical_door(room,col,x,y,width,angle):
     frame=clinical.group("Puerta clínica con visor y marco",room,col,x,y,angle=angle)
