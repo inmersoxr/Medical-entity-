@@ -56,11 +56,12 @@ try {
   await receptionPage.getByText('Consulta · Dra. Elena Vega',{exact:true}).waitFor();
   await patientPage.getByRole('button',{name:'Mis citas',exact:true}).click();
   await patientPage.getByRole('button',{name:'Simular pago',exact:true}).click();
-  await receptionPage.getByText('pagada',{exact:true}).last().waitFor();
-  await doctorPage.getByText('pagada',{exact:true}).waitFor();
+  const sharedVisit='Consulta · Dra. Elena Vega';
+  for (const participant of [receptionPage,doctorPage])
+    await participant.locator('tr').filter({hasText:sharedVisit}).getByText('pagada',{exact:true}).waitFor();
   await patientPage.getByRole('button',{name:'Consulta · Dra. Elena Vega',exact:true}).click();
   await patientPage.getByRole('img',{name:'Código QR de llegada'}).waitFor();
-  assert.equal((await request('world',{credential:separate.token})).entities.filter(e=>e.type==='Appointment').length,1);
+  assert.equal((await request('world',{credential:separate.token})).entities.filter(e=>e.type==='Appointment'&&!e.attributes.operationalFixture).length,1);
 
   const current=await request('world',{credential:patient.token});
   const body={id:'phase0-competing-slot',generation:current.generation,action:'reservar',key:'franja-mora-2'};
@@ -72,7 +73,7 @@ try {
   const clock=await request('control/chapter',{credential:presenter.token,body:{scene:4}});
   assert.equal(clock.clock.scene,4);
   assert.equal((await request('world',{credential:patient.token})).clock.scene,4);
-  assert.equal((await request('world',{credential:doctor.token})).entities.find(e=>e.type==='Appointment').state.status,'pagada');
+  assert.equal((await request('world',{credential:doctor.token})).entities.find(e=>e.type==='Appointment'&&e.attributes.patient==='paciente').state.status,'pagada');
   const checkpoint=await request('control/checkpoint',{credential:presenter.token,body:{label:'Antes de reset'}});
   await request('command',{credential:host.token,body:{id:'reset-test',generation:current.generation,key:'demo',action:'reset'}});
   assert.equal((await request('world',{credential:patient.token})).entities.filter(e=>e.type==='Appointment').length,0);

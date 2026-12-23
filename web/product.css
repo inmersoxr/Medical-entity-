@@ -273,3 +273,31 @@ a:focus-visible {outline:2px solid #0e9482;outline-offset:3px;}
   .role-limpieza[data-view="inicio"] .main-limpieza .heading {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
   .role-limpieza[data-view="inicio"] .operations-workbench {padding-top:8px;}
 }
+.department-admin {display:grid;gap:12px;}
+.department-admin > header {display:flex;gap:10px;align-items:center;justify-content:space-between;}
+.department-admin > header h2 {font-size:26px;}
+.department-admin .work-tabs button {font-size:clamp(10px,1.5vw,13px);}
+.department-rows small {display:block;}
+.department-measure {padding:8px 12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-size:13px;}
+.emergency-workbench {display:grid;gap:12px;}
+.emergency-workbench .work-link small {display:block;}
+.emergency-desk h2 {display:flex;gap:8px;align-items:center;}
+.emergency-desk > div {padding:10px 14px;}
+.emergency-desk .action-list form {max-width:100%;margin-bottom:6px;}
+.checkout {width:min(560px,100%);margin:auto;padding-bottom:15px;max-height:92dvh;overflow:auto;}
+.checkout-summary,.checkout-success,.checkout-notice,.checkout fieldset {margin:12px 15px;}
+.checkout-summary {background:#ebf6f3;border:1px solid #d4e8e0;border-radius:9px;padding:12px;}
+.checkout-summary span,.checkout-notice {display:flex;align-items:center;gap:8px;}
+.checkout-summary .work-link {width:auto;border:0;background:none;padding-left:0;}
+.checkout fieldset {border:1px solid var(--line);border-radius:8px;}
+.checkout fieldset label {margin-right:15px;}
+.checkout > .primary {margin-left:15px;}
+.checkout-success {display:grid;gap:9px;}
+.checkout-success svg {color:var(--teal);}
+.map-options {display:none;}
+@media(max-width:600px) {
+  .twin-panel .map-options {display:inline-flex;margin:4px 9px;}
+  .twin-panel .map-filters:not(.expanded) label:nth-child(n+3) {display:none;}
+  .twin-panel .map-filters {padding-block:6px;}
+  .twin-panel .spatial-breadcrumb {padding-block:4px;}
+}

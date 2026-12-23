@@ -3,6 +3,7 @@ export const layers = {
   Ocupación: ['Bed','Room','OperatingRoom'],
   'Pacientes autorizados': ['Patient','Episode','Admission'],
   'Actividad clínica': ['Appointment','DiagnosticOrder','DiagnosticResult','CareTask','CareRecord'],
+  Emergencias:['EmergencyBox','EmergencyVisit','EmergencyDesk'],
   Hospitalización: ['Bed','Admission','NursingTask','Episode','CareTask'],
   Quirófanos: ['OperatingRoom','SurgeryRequest','SurgerySchedule','Episode','SterileKit'],
   Personal: ['Staff','Shift','SurgicalTeam'],

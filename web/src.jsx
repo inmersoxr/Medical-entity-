@@ -12,12 +12,16 @@ import { PersonnelHome,StaffProfile } from './ui/Personnel.jsx';
 import { SecurityMonitor } from './ui/SpatialFeeds.jsx';
 import { SpatialContext } from './ui/SpatialContext.jsx';
 import { relatedAt, spatialAnchor, spatialPath, spatialWorld } from './ui/locations.js';
+import {EmergencyHome} from './ui/Emergency.jsx';
+import {Checkout} from './ui/Checkout.jsx';
+import {Department, departmentData, departmentKey, departments} from './ui/Department.jsx';
 import {AppPortal, appHref} from './ui/AppPortal.jsx';
 import './style.css';
 import './product.css';
 
 const Twin = lazy(() => import('./Twin.jsx').then(module => ({ default:module.Twin })));
 const types = {
+  EmergencyDesk:'Puesto de Emergencias', EmergencyVisit:'Atención urgente', EmergencyBox:'Box de Emergencias',
   Room:'Espacio', Floor:'Piso', Tower:'Torre', SiteFeature:'Campus y accesos', Bed:'Cama', Equipment:'Equipo', Camera:'Cámara', Sensor:'Sensor',
   Appointment:'Consulta', Slot:'Horario disponible', ProfessionalReference:'Especialista', Professional:'Profesional',
   DiagnosticOrder:'Orden diagnóstica', DiagnosticResult:'Resultado', Prescription:'Receta', PrivateAgenda:'Agenda privada',
@@ -51,7 +55,7 @@ const roleIcons = { presentador:Film, anestesia:Activity, intensivos:Activity, d
   finanzas:Activity, seguridad:Shield, logistica:Package, calidad:ClipboardCheck };
 const categories = [...new Set(Object.values(profiles).map(profile => profile.group))];
 const hospitalNav=[
-  ['Atención clínica',Stethoscope,['paciente','vega','recepcion']],
+  ['Atención clínica',Stethoscope,['paciente','vega','recepcion','urgencias']],
   ['Diagnóstico',Radio,['laboratorio','imagenologia']],
   ['Cirugía',Activity,['quirofano','anestesia','esterilizacion']],
   ['Hospitalización',BedDouble,['admisiones','enfermeria','intensivos']],
@@ -98,7 +102,7 @@ function recordMeta(item, world) {
     a.date, a.category, a.department && !['DiagnosticOrder','DiagnosticResult'].includes(item.type) ? a.department : null].filter(Boolean).join(' · ');
 }
 function Tile({ item, world, open, act, busy }) {
-  return <article className="tile" data-entity={item.key}>
+  return <article className="tile" data-entity={item.key} data-fixture={item.attributes.operationalFixture||undefined}>
     <div className="tile-head"><span className="tile-type">{types[item.type] || item.type}</span><Status value={item.state.status}/></div>
     <button className="record-link" onClick={() => open(item.key)}>{item.attributes.name}<ArrowUpRight size={15}/></button>
     {recordMeta(item,world) && <p>{recordMeta(item,world)}</p>}
@@ -149,7 +153,7 @@ function Actions({ item, act, busy }) {
 }
 function Table({ items, world, open, act, busy }) {
   return <div className="table-wrap"><table><thead><tr><th>Registro</th><th>Detalle</th><th>Estado</th><th>Operación</th></tr></thead>
-    <tbody>{items.map(item => <tr key={item.key} data-entity={item.key}>
+    <tbody>{items.map(item => <tr key={item.key} data-entity={item.key} data-fixture={item.attributes.operationalFixture||undefined}>
       <td><button className="record-link" onClick={() => open(item.key)}>{item.attributes.name}<ArrowUpRight size={14}/></button>
         <small>{types[item.type] || item.type}</small></td>
       <td>{recordMeta(item,world) || '—'}</td><td><Status value={item.state.status}/></td><td><Actions item={item} act={act} busy={busy}/></td>
@@ -162,7 +166,7 @@ function TaskBoard(props) {
     <section key={label}><h3>{label} <span>{items.length}</span></h3>{items.map(item => <Tile key={item.key} item={item} {...props}/>)}
       {!items.length && <p className="empty">Sin tareas en esta columna.</p>}</section>)}</div>;
 }
-function Specialists({ items, world, open, act, busy }) {
+function Specialists({ items, world, open, act, busy, checkout }) {
   const professionals = items.filter(item => item.type === 'ProfessionalReference').slice(0,12);
   return <div className="doctor-grid">{professionals.map(item => <article className="doctor-card" key={item.key} data-entity={item.key}>
     <div className="doctor-icon">{item.attributes.world==='vega'?
@@ -173,7 +177,8 @@ function Specialists({ items, world, open, act, busy }) {
     <h3>Próximos horarios</h3>
     {world.entities.filter(slot => slot.type === 'Slot' && slot.attributes.doctor === item.attributes.world).map(slot =>
       <div className="slot-line" key={slot.key} data-entity={slot.key}><span>{slot.attributes.time || '09:30'}</span>
-        {slot.actions.length ? <Actions item={slot} act={act} busy={busy}/> : <Status value={slot.state.status}/>}</div>)}
+        {slot.actions.length ? <><button className="outline checkout-pick" onClick={()=>checkout({doctor:item.key,slot:slot.key})}>Elegir horario</button>
+          <Actions item={slot} act={act} busy={busy}/></> : <Status value={slot.state.status}/>}</div>)}
   </article>)}</div>;
 }
 function useWideLayout() {
@@ -186,7 +191,7 @@ function useWideLayout() {
   },[]);
   return wide;
 }
-function Dashboard({world,chooseApp,navigate,open,locate}) {
+function Dashboard({world,navigate,open,locate,manage}) {
   const [days,setDays]=useState(1);
   const [selection,setSelection]=useState('sala');
   const [tower,setTower]=useState('');
@@ -219,7 +224,7 @@ function Dashboard({world,chooseApp,navigate,open,locate}) {
   const spatialIndex=new Map(world.entities.map(item=>[item.key,item]));
   const selected=spatialIndex.get(selection);
   const related=relatedAt(spatialIndex,selection).filter(item=>
-    ['Bed','CareTask','NursingTask','CleaningTask','Equipment','OperatingRoom','SurgerySchedule'].includes(item.type));
+    ['Bed','CareTask','NursingTask','CleaningTask','Equipment','OperatingRoom','SurgerySchedule','EmergencyBox','EmergencyVisit'].includes(item.type));
   const openIssues=[...data('Incident'),...data('AccessIncident'),...data('CleaningTask'),...data('WorkOrder')]
     .filter(item=>!['resuelto','completada','cerrada','realizada'].includes(item.state.status)).slice(-4).reverse();
   const staff=data('Staff');
@@ -250,7 +255,7 @@ function Dashboard({world,chooseApp,navigate,open,locate}) {
         ['occupied',BedDouble,occupied,'Ocupadas',percent(occupied)+' %'],
         ['available',BedDouble,availability,'Disponibles',percent(availability)+' %'],
         ['attention',Layers,others,'No disponibles','Reservas y preparación']
-      ].map(([tone,Icon,count,label,detail])=><button key={label} data-tone={tone} onClick={()=>activeMembership()?navigate(0):chooseApp('admisiones')}>
+      ].map(([tone,Icon,count,label,detail])=><button key={label} data-tone={tone} onClick={()=>manage('admisiones')}>
         <Icon size={26}/><span><strong>{count}</strong><span>{label}</span><small>{detail}</small></span>
       </button>)}
     </div>
@@ -291,7 +296,7 @@ function Dashboard({world,chooseApp,navigate,open,locate}) {
       <section className="panel hoc-list"><header><h2><CalendarDays size={18}/> Próximas intervenciones</h2></header>
         {surgeries.length?surgeries.map(item=><button key={item.key} onClick={()=>open(item.key)}><span>{item.attributes.name}<small>{item.attributes.date} · {item.attributes.time}</small></span><ChevronRight size={16}/></button>) :
           <p className="empty">Sin intervenciones programadas.</p>}
-        {!activeMembership()&&<button onClick={()=>chooseApp('quirofano')}><span>Abrir coordinación quirúrgica</span><ArrowRight size={16}/></button>}
+        {<button onClick={()=>manage('quirofano')}><span>Abrir gestión quirúrgica</span><ArrowRight size={16}/></button>}
       </section>
     </div>
     <section className="panel staffing-overview">
@@ -320,6 +325,7 @@ function Campus({ world, locate, selection, choose, tower, setTower, floor, setF
   const [department,setDepartment]=useState('');
   const [overlays,setOverlays]=useState([]);
   const [spaceQuery,setSpaceQuery]=useState('');
+  const [mapOptions,showMapOptions]=useState(false);
   const entities=new Map(world.entities.map(item=>[item.key,item]));
   const departments=Map.groupBy(world.spatial,room=>room[4]);
   const isCampusAnchor=item=>['Tower','Floor','SiteFeature'].includes(item.type);
@@ -352,7 +358,9 @@ function Campus({ world, locate, selection, choose, tower, setTower, floor, setF
       {floor&&<><ChevronRight size={14}/><button onClick={()=>choose(floor)}>{entities.get(floor)?.attributes.name}</button></>}
       {floor&&selection&&floor!==selection&&<><ChevronRight size={14}/><strong>{entities.get(selection)?.attributes.name}</strong></>}
     </nav>
-    <div className="filters">
+    <button className="outline map-options" aria-expanded={mapOptions} onClick={()=>showMapOptions(!mapOptions)}>
+      <Layers size={16}/> Opciones del mapa</button>
+    <div className={'filters map-filters'+(mapOptions?' expanded':'')}>
       <label>Torre<select aria-label="Torre" value={tower} onChange={event => {setTower(event.target.value);setFloor('');}}>
         <option value="">Campus completo</option>{world.entities.filter(e => e.type === 'Tower').map(e => <option key={e.key} value={e.key}>{e.attributes.name}</option>)}</select></label>
       <label>Piso<select aria-label="Piso" value={floor} disabled={!tower} onChange={event => setFloor(event.target.value)}>
@@ -398,7 +406,7 @@ function AppMenu({ current, choose, close }) {
     <header><div><h2>Aplicaciones de Santa Ana</h2><p>Elige quién opera en el escenario compartido.</p></div><button className="outline" onClick={close}>Cerrar</button></header>
     <label className="search"><Search size={18}/><input aria-label="Buscar aplicación" placeholder="Buscar aplicación" value={filter} onChange={event=>setFilter(event.target.value)}/></label>
     {categories.map(group => {
-      const apps=Object.entries(profiles).filter(([,p])=>p.group===group && !p.directoryOnly && p.label.toLowerCase().includes(filter.trim().toLowerCase()));
+      const apps=Object.entries(profiles).filter(([key,p])=>p.group===group && key!=='presentador' && !p.directoryOnly && p.label.toLowerCase().includes(filter.trim().toLowerCase()));
       return apps.length>0 && <section key={group}><h3>{group}</h3><div className="app-grid">
       {apps.map(([key,p]) => {
         const Icon = roleIcons[p.role] || Activity;
@@ -417,9 +425,10 @@ function App() {
   const [world,setWorld] = useState(null);
   const [view,setView] = useState(()=>{
     const value=new URLSearchParams(location.search).get('vista');
-    if (['gemelo','espacial','personal'].includes(value)) return value;
+    if (['gemelo','espacial','personal','gestion'].includes(value)) return value;
     return /^\d+$/.test(value??'') ? Number(value) : 'inicio';
   });
+  const [department,setDepartment]=useState(()=>new URLSearchParams(location.search).get('departamento')||'');
   const [kind,setKind]=useState('');
   const [pendingLocation,setPendingLocation]=useState(()=>new URLSearchParams(location.search).get('ubicacion') || '');
   const [monitorSource,setMonitorSource]=useState('');
@@ -431,6 +440,7 @@ function App() {
   const [query,setQuery] = useState('');
   const [notice,announce] = useState(null);
   const [busy,setBusy] = useState(false);
+  const [checkout,openCheckout]=useState(null);
   const [applications,showApps] = useState(false);
   const [resetDialog,showReset] = useState(false);
   const [sidebar,setSidebar] = useState(false);
@@ -453,7 +463,7 @@ function App() {
     return () => { current=false; };
   },[actor,selection,world?.revision,transport]);
   useEffect(() => {
-    const close = event => { if(event.key === 'Escape') { showApps(false);showReset(false);showSession(false);setSidebar(false);choose(''); } };
+    const close = event => { if(event.key === 'Escape') { showApps(false);showReset(false);showSession(false);setSidebar(false);choose('');openCheckout(null); } };
     window.addEventListener('keydown',close);
     return () => window.removeEventListener('keydown',close);
   },[]);
@@ -471,11 +481,21 @@ function App() {
   function navigate(next, type='') {
     const target=new URL(location.href);
     target.searchParams.delete('ubicacion');
+    target.searchParams.delete('departamento');
+    setDepartment('');
     if (next==='inicio') target.searchParams.delete('vista');
     else target.searchParams.set('vista',next);
     history.replaceState(null,'',target);
     setView(next);setQuery('');setKind(type);choose('');setSidebar(false);
     window.scrollTo(0,0);
+  }
+  function manage(name) {
+    if (!Object.hasOwn(departments,name)||actor!=='direccion') return;
+    navigate('gestion');
+    const target=new URL(location.href);
+    target.searchParams.set('departamento',name);
+    history.replaceState(null,'',target);
+    setDepartment(name);
   }
   function connect(value) {
     if (value) sessionStorage.setItem('santa-ana.membership',JSON.stringify(value));
@@ -524,11 +544,13 @@ function App() {
     announce(null);
     try {
       const confirmed=await transport.command(actor,{ id:crypto.randomUUID(), generation:world.generation, action:action.command,key:item.key,option });
-      setWorld(confirmed ?? await transport.world(actor));
+      const latest=confirmed ?? await transport.world(actor);
+      setWorld(latest);
       if (action.command === 'reset') { navigate('inicio');showReset(false); }
       const selectionName = action.alternatives?.find(item => item.key === option)?.name;
       const label = selectionName ? action.label + ' · ' + selectionName : action.label;
       announce({text:action.command === 'reset' ? 'Escenario restablecido' : 'Operación confirmada · ' + label});
+      return latest;
     } catch(error) {
       announce({error:true,text:error.message});
       transport.world(actor).then(setWorld).catch(()=>{});
@@ -556,6 +578,7 @@ function App() {
     .sort((a,b)=>Number(Boolean(b.actions?.length))-Number(Boolean(a.actions?.length))) : [];
   const useBoard = ['limpieza','enfermeria','esterilizacion','mantenimiento','logistica','calidad'].includes(role) && view === 0;
   const dashboard = role === 'direccion' && view === 'inicio';
+  const emergency=['urgencias','triaje','medicina-urgencias'].includes(role);
   const Icon = roleIcons[role] || Activity;
   const expansion = selected?.attributes.expansion;
   const selectedLocation = selected && spatialAnchor(spatialIndex,selected.key);
@@ -568,7 +591,7 @@ function App() {
     personal:['Directorio','Turnos'],direccion:['Indicadores','Alertas']};
   const mobileNav=role==='presentador' ? [] : primaryNav;
   const persona=role==='paciente'&&world.entities.find(item=>item.type==='Patient'&&item.key===actor);
-  const profileStaff=role==='enfermeria'?world.entities.find(item=>item.key==='enf-santos'):null;
+  const profileStaff=role==='enfermeria'?world.entities.find(item=>item.key===world.staffKey):null;
   const avatar=actor==='paciente'?'ana-martinez':actor==='vega'?'elena-vega':profileStaff?.attributes?.portrait?.replace(/\.webp$/,'');
   const roleCaption={paciente:'Mi Santa Ana',medico:'Portal Médico',enfermeria:'Enfermería',limpieza:'Operaciones',
     mantenimiento:'Operaciones',logistica:'Operaciones',direccion:'HOC · Dirección'}[role]||world.label;
@@ -585,6 +608,13 @@ function App() {
         {role==='paciente'&&selected.type==='Patient'&&<><button className="outline" onClick={()=>navigate(3)}><ClipboardCheck size={16}/> Mis documentos</button>
           <button className="outline" onClick={()=>setSidebar(!sidebar)}><Menu size={16}/> Navegación y sesión</button></>}
         <Actions item={selected} act={act} busy={busy}/>
+        {role==='paciente'&&selected.type==='ProfessionalReference'&&<section className="panel booking-times"><h3>Fechas y horarios disponibles</h3>
+          {world.entities.filter(item=>item.type==='Slot'&&item.attributes.doctor===selected.attributes.world&&item.state.status==='disponible').map(item=>
+            <button className="work-link" key={item.key} onClick={()=>openCheckout({doctor:selected.key,slot:item.key})}>
+              <CalendarDays size={16}/>{item.attributes.date||'2026-12-02'} · {item.attributes.time||'09:30'}<ChevronRight size={16}/>
+            </button>)}</section>}
+        {role==='paciente'&&selected.type==='Appointment'&&selected.state.status==='reservada'&&<button className="outline"
+          onClick={()=>openCheckout({appointment:selected.key,doctor:'prof-'+selected.attributes.doctor,slot:selected.attributes.slot})}><CalendarDays size={16}/> Revisar y pagar</button>}
         {role==='paciente'&&selected.state.code&&<QrCode code={selected.state.code} title={{Prescription:'Código QR de retiro',VisitGrant:'Código QR de visita'}[selected.type] || 'Código QR de llegada'}/>}
         {selected.state.payment==='rechazado'&&<p>El intento simulado fue rechazado. Puedes volver a pagar.</p>}
         {role === 'paciente' && ['Appointment','ProfessionalReference'].includes(selected.type) && <>
@@ -600,8 +630,8 @@ function App() {
         {selectedLocation && view!=='gemelo' && <button className="outline" onClick={() => locate(selected.key)}>
           <MapPin size={16}/> Ubicar en el gemelo</button>}
         {role === 'direccion' && ['Bed','OperatingRoom','Equipment','Camera','Sensor'].includes(selected.type) &&
-          <button className="outline" onClick={() => chooseApp(({Bed:'admisiones',OperatingRoom:'quirofano',Equipment:'mantenimiento'})[selected.type] || 'seguridad')}>
-            Abrir aplicación responsable <ArrowUpRight size={15}/></button>}
+          <button className="outline" onClick={() => manage(({Bed:'admisiones',OperatingRoom:'quirofano',Equipment:'mantenimiento'})[selected.type] || 'seguridad')}>
+            Consultar gestión responsable <ArrowUpRight size={15}/></button>}
         {selected.attributes.access && <p>Acceso: {selected.attributes.access}</p>}
         {selected.type === 'Tower' && <p>{selected.attributes.levels} plantas sobre rasante · {selected.attributes.basements} sótanos</p>}
         {selected.attributes.plotAreaM2 && <p>Terreno: {selected.attributes.plotAreaM2.toLocaleString('es-EC')} m² · Construcción registrada: {selected.attributes.registeredBuiltAreaM2.toLocaleString('es-EC')} m²</p>}
@@ -646,7 +676,6 @@ function App() {
       {membership?<button className="brand" onClick={()=>navigate('inicio')}><Mark size={30}/><span>Clínica Santa Ana<small>Entity Healthcare</small></span></button>:
         <a className="brand" href={appHref()} aria-label="Portal Santa Ana"><Mark size={34}/><span>Clínica<br/>Santa Ana<small>Entity Healthcare</small></span></a>}
       {!membership && <button className="switch-button" onClick={() => showApps(true)}><Grid2X2 size={17}/> Cambiar aplicación <ChevronRight size={15}/></button>}
-      {!membership && actor!=='presentador' && <button className="studio-link" onClick={()=>chooseApp('presentador')}><Film size={17}/> Presentation Studio</button>}
       <button className="switch-button" onClick={()=>{setInviteFor(undefined);showSession(true);}}>Sesión compartida <ChevronRight size={15}/></button>
       <div className="workspace-name"><Icon size={17}/>{world.label}</div>
       <nav className="nav-group" aria-label="Navegación de la aplicación">
@@ -661,9 +690,9 @@ function App() {
         {role!=='presentador' && <button className={view==='gemelo'?'nav-active':''} aria-current={view==='gemelo'?'page':undefined} onClick={()=>navigate('gemelo')}><Building2 size={16}/> Gemelo digital</button>}
         {['direccion','seguridad'].includes(role) && <button className={view === 'espacial' ? 'nav-active' : ''} onClick={() => navigate('espacial')}><Radio size={16}/> Spatial Intelligence</button>}
       </nav>
-      {role==='direccion' && !membership && <div className="hospital-nav">
+      {role==='direccion' && <div className="hospital-nav">
         {hospitalNav.map(([name,Icon,keys])=><details key={name}><summary><Icon size={16}/>{name}<ChevronRight size={13}/></summary>
-          {keys.map(key=><button key={key} onClick={()=>chooseApp(key)}>{profiles[key].label}</button>)}
+          {[...new Set(keys.map(departmentKey))].map(key=><button key={key} onClick={()=>manage(key)}>{departments[key]?.[0]}</button>)}
         </details>)}
       </div>}
       <div className="sidebar-bottom"><span><i/> {membership ? world.connected ? 'Sincronización activa' : 'Desconectado · lectura de última versión' : 'Ensayo local'}</span><small>{role === 'medico' ? 'Mundo profesional · ' + world.space : 'Mundo institucional · Santa Ana'}</small></div>
@@ -684,13 +713,16 @@ function App() {
       <div className="heading"><div><span className="eyebrow"><i/>{role === 'medico' ? 'PRÁCTICA PROFESIONAL' : profiles[actor].group.toUpperCase()}</span>
         <h1>{world.label}</h1><p>{roleCopy[role]}</p></div>
         {role==='direccion' && (!membership||membership.host) && <div className="heading-tools">
-          {!membership&&<button className="outline" onClick={()=>chooseApp('presentador')}><Film size={16}/> Abrir Presentation Studio</button>}
           <button className="outline" onClick={()=>showReset(true)}>Restablecer ensayo</button>
         </div>}</div>
       {notice && <div className={'notice ' + (notice.error ? 'error' : 'success')} role={notice.error ? 'alert' : 'status'}>{notice.text}</div>}
-      {dashboard && <Dashboard world={world} chooseApp={chooseApp} navigate={navigate} open={choose} locate={locate}/>}
+      {dashboard && <Dashboard {...{world,navigate,locate,manage}} open={choose}/>}
+      {role==='direccion'&&view==='gestion'&&Object.hasOwn(departments,department)&&<Department key={department}
+        data={departmentData(world,department)} open={choose} locate={locate} back={()=>navigate('inicio')}/>}
       {(role==='direccion'&&view==='personal'||role==='personal'&&['inicio',0].includes(view)) && <PersonnelHome world={world} open={choose}/>}
-      {view==='inicio' && !['direccion','presentador','seguridad','personal'].includes(role) && <WorkspaceHome {...{world,navigate,locate,chooseApp}} shared={Boolean(membership)} open={choose}/>}
+      {view==='inicio'&&emergency&&<EmergencyHome {...{world,navigate,locate,chooseApp}} shared={Boolean(membership)} open={choose}
+        actions={item=><Actions {...{item,act,busy}}/>}/>}
+      {view==='inicio' && !emergency && !['direccion','presentador','seguridad','personal'].includes(role) && <WorkspaceHome {...{world,navigate,locate,chooseApp}} shared={Boolean(membership)} open={choose}/>}
       {role === 'finanzas' && view === 0 && <FinanceSummary world={world}/>}
       {view === 'gemelo' && <div className={'spatial-layout'+(recordDetail?' with-context':'')}>
         <Campus world={campus} locate={locate} selection={selection} choose={choose} {...{tower,setTower,floor,setFloor,layer,setLayer}}/>
@@ -711,7 +743,7 @@ function App() {
           <label className="search"><Search size={16}/><input value={query} onChange={e => setQuery(e.target.value)}
             aria-label={role==='paciente' && view===0 ? 'Buscar especialista' : 'Buscar registros'} placeholder={role==='paciente' && view===0 ? 'Especialidad o nombre' : 'Buscar registros'}/></label></header>
         {rows.length===0 ? <p className="empty">No hay elementos que coincidan con la búsqueda.</p>
-          : role==='paciente' && view===0 ? <Specialists {...listProps}/>
+          : role==='paciente' && view===0 ? <Specialists {...listProps} checkout={openCheckout}/>
           : role==='admisiones' && view===0 && !q ? <BedCapacity items={rows} entities={world.entities}
               renderBeds={items=><RecordCollection key={items[0]?.attributes.parent} items={items} filter="" query="" sectionKey="camas"
                 render={group=><div className="tile-grid">{group.map(item=><Tile key={item.key} {...listProps} item={item}/>)}</div>}/>} />
@@ -738,6 +770,17 @@ function App() {
     {session}
     {applications && <AppMenu current={actor} choose={chooseApp} close={() => showApps(false)}/>}
     {view!=='gemelo' && recordDetail}
+    {checkout&&<Checkout value={checkout} {...{world,busy,notice,locate}} close={()=>openCheckout(null)} open={choose}
+      pay={(item,method)=>act(item,{command:'pagar',label:'Simular pago'},method)}
+      book={async(slot,method)=>{
+        if (!slot) return;
+        const latest=await act(slot,{command:'reservar',label:'Reservar cita'});
+        const appointment=latest?.entities.find(item=>item.type==='Appointment'&&item.attributes.slot===slot.key&&item.state.status==='reservada');
+        if (appointment) {
+          openCheckout({...checkout,appointment:appointment.key});
+          await act(appointment,{command:'pagar',label:'Simular pago'},method);
+        }
+      }}/>}
     {resetDialog && <div className="modal-backdrop"><section className="reset-dialog panel" role="dialog" aria-modal="true" aria-label="Restablecer escenario">
       <h2>Restablecer escenario</h2><p>Se cargarán de nuevo los datos ficticios iniciales de esta demostración en el navegador.</p>
       <div><button className="outline" onClick={() => showReset(false)}>Cancelar</button>

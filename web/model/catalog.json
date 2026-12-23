@@ -6065,6 +6065,45 @@
       },
       {
         "namespace": "healthcare",
+        "key": "box-urg-1",
+        "type": "EmergencyBox",
+        "attributes": {
+          "name": "Box 01 · Valoración",
+          "parent": "emergencias-pb",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "box-urg-2",
+        "type": "EmergencyBox",
+        "attributes": {
+          "name": "Box 02 · Atención",
+          "parent": "emergencias-pb",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
+        "key": "box-urg-3",
+        "type": "EmergencyBox",
+        "attributes": {
+          "name": "Box 03 · Observación",
+          "parent": "emergencias-pb",
+          "representative": true
+        },
+        "state": {
+          "status": "disponible"
+        }
+      },
+      {
+        "namespace": "healthcare",
         "key": "camara-ascensores",
         "type": "Camera",
         "attributes": {
@@ -7121,5 +7160,5 @@
       "enfermeria"
     ]
   ],
-  "topologyRevision": 6
+  "topologyRevision": 7
 }

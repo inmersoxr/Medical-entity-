@@ -16,7 +16,7 @@ const modes=[
   ['movil',{width:390,height:844}]
 ];
 const errors=[];
-const featured=['paciente','vega','recepcion','enfermeria','laboratorio','imagenologia','quirofano','farmacia',
+const featured=['paciente','vega','urgencias','recepcion','enfermeria','laboratorio','imagenologia','quirofano','farmacia',
   'limpieza','seguridad','personal','direccion','presentador'];
 const appURL=(actor,view)=>{
   const target=new URL(url);
@@ -63,8 +63,7 @@ try {
       await page.getByRole('img',{name:'Código QR de llegada'}).waitFor();
     }
     if (mode==='desktop') {
-      await open(page,'direccion');
-      await page.getByRole('button',{name:'Abrir Presentation Studio',exact:true}).click();
+      await open(page,'presentador');
       await page.getByRole('heading',{name:'Presentation Studio',level:1}).waitFor();
       assert.equal(await page.locator('.studio-chapters button').count(),11);
       await page.getByLabel('Nombre del punto de control').fill('Comienzo del ensayo');

@@ -1,4 +1,5 @@
 import { detectionFor } from './spatial-observations.js';
+import {emergencyRules} from './emergency.js';
 import { episodeRules } from './episode.js';
 
 function check(condition, message) {
@@ -42,11 +43,13 @@ function diagnostic(department) {
 function pay(ctx) {
   const { entity, add, send, read } = ctx;
   const { patient, doctor, time } = entity.attributes;
+  const method=ctx.option??'tarjeta';
+  check(['tarjeta','transferencia'].includes(method),'Selecciona tarjeta o transferencia simulada');
   const receipt = add('LedgerEntry', 'Ingreso · consulta simulada', 'registrado',
-    { amount:45, currency:'USD', classification:'ingreso', parent:'entrada', patient, appointment:entity.key, recordedAt:ctx.next.clock.at });
-  add('Invoice', 'Comprobante simulado de consulta', 'emitido', { patient, appointment:entity.key, subject:receipt.key, amount:45, currency:'USD' });
+    { amount:45, currency:'USD', method, classification:'ingreso', parent:'entrada', patient, appointment:entity.key, recordedAt:ctx.next.clock.at });
+  add('Invoice', 'Comprobante simulado de consulta', 'emitido', { patient, appointment:entity.key, subject:receipt.key, amount:45, currency:'USD', method });
   add('Reminder', 'Recordatorio · consulta a las ' + time, 'programado', { patient, appointment:entity.key, parent:entity.attributes.parent });
-  ctx.update(entity.key,{ code:crypto.randomUUID(), payment:'aprobado' });
+  ctx.update(entity.key,{ code:crypto.randomUUID(), payment:'aprobado',paymentMethod:method });
   add('Notification','Cita confirmada','nueva',{ patient,appointment:entity.key });
   add('ReceptionTurn', 'Turno de consulta · ' + time, 'pendiente', { patient, appointment:entity.key, parent:'entrada' });
   send(doctor, read(entity.key));
@@ -99,6 +102,7 @@ export function changeStock(ctx, key, delta, source, description) {
 function surgery(ctx) {
   const entity = ctx.read(ctx.entity.key);
   const room = ctx.read(entity.state.room);
+  if (!entity.attributes.doctor) return;
   ctx.send(entity.attributes.doctor, {
     ...entity, state:{ ...entity.state, roomLabel:room?.attributes.name }
   });
@@ -111,6 +115,7 @@ function requirePrepared(ctx) {
 
 export const rules = {
   ...episodeRules,
+  ...emergencyRules,
   reset: step('direccion','Scenario',undefined,undefined,'Restablecer ensayo'),
   reservar: step('paciente','Slot','disponible','reservada','Reservar cita', ctx => {
     const { doctor, parent, time = '09:30', date = '2026-12-02' } = ctx.entity.attributes;
@@ -185,7 +190,11 @@ export const rules = {
       check(!ctx.list('DiagnosticOrder').some(e => e.attributes.department === 'imagenologia' &&
         ['programada','presentada','en proceso'].includes(e.state.status) && e.key !== ctx.entity.key), 'El equipo ya está comprometido en esta franja');
     }
-    ctx.update(ctx.entity.key,{ date:'2026-12-02',time:ctx.actor.role === 'imagenologia' ? '11:00' : '10:45' });
+    const urgent=ctx.entity.attributes.emergency;
+    ctx.update(ctx.entity.key,{
+      date:urgent?ctx.next.clock.at.slice(0,10):'2026-12-02',
+      time:urgent?ctx.next.clock.at.slice(11,16):ctx.actor.role === 'imagenologia' ? '11:00' : '10:45'
+    });
   }),
   llegada_estudio: step('diagnostico','DiagnosticOrder','programada','presentada','Registrar llegada al examen',ctx=>{
     const reference=ctx.actor.role==='laboratorio' ? 'MUESTRA-'+ctx.entity.key.slice(0,8) : 'imagen';
@@ -199,16 +208,16 @@ export const rules = {
     ctx.update(ctx.entity.key,{ draft:'Estudio ficticio completado. Informe preparado para revisión.' });
   }),
   publicar_resultado: step('diagnostico','DiagnosticOrder','por validar','resultado publicado','Validar y publicar resultado', ctx => {
-    const { patient, doctor, encounter, department } = ctx.entity.attributes;
+    const { patient, doctor, encounter, department, emergency } = ctx.entity.attributes;
     ctx.update(ctx.entity.key,{publishedAt:ctx.next.clock.at});
     const result = ctx.add('DiagnosticResult', 'Resultado de ' + department + ' · ficticio', 'publicado',
-      { patient, doctor, encounter, department, order:ctx.entity.key, parent:ctx.entity.attributes.parent, summary:department==='laboratorio' ? 'Panel sintético de control preparado para revisión por la médica.' :
+      { patient, doctor, encounter, department, emergency, order:ctx.entity.key, parent:ctx.entity.attributes.parent, summary:department==='laboratorio' ? 'Panel sintético de control preparado para revisión por la médica.' :
         'Ejercicio de ecografía con hallazgo simulado para la segunda consulta.',
         evidence:department==='laboratorio' ? [['Marcador A','7.2 unidades demo'],['Marcador B','18 unidades demo']] :
           [['Estudio','Ecografía abdominal simulada'],['Hallazgo ficticio','Imagen de ejemplo para revisión profesional']],
         image:department==='imagenologia'?'eco-sintetica.png':undefined,reference:ctx.entity.state.reference });
     ctx.add('Notification','Resultado de '+department+' disponible','nueva',{patient,encounter});
-    ctx.send(doctor,result);
+    if (doctor) ctx.send(doctor,result);
   }),
   revisar_resultado: step('medico','DiagnosticResult','publicado','revisado','Revisar resultado'),
   recetar: step('medico','DiagnosticResult','revisado','receta emitida','Firmar receta ficticia', ctx => {
@@ -397,8 +406,8 @@ export function createActions(snapshot, actor, entity) {
     if (rule.eligible && !rule.eligible(entity)) return [];
     if (command === 'confirmar_cita' && entity.state.confirmed) return [];
     const alternatives = rule.options?.({ entities, entity });
-    const input = (command==='llegada' && entity.state.code || ['ingreso_quirurgico','verificar_acceso','preparar_alta'].includes(command)) ? {label:command==='verificar_acceso'?'Código de visita':command==='preparar_alta'?'Código de la receta':'Código de llegada',camera:true} :
-      ['registrar_clinica','nota_intervencion','autorizar_alta'].includes(command) ? {label:command==='autorizar_alta'?'Informe e instrucciones de recuperación':'Observaciones clínicas simuladas'} : undefined;
+    const input = rule.input ?? ((command==='llegada' && entity.state.code || ['ingreso_quirurgico','verificar_acceso','preparar_alta'].includes(command)) ? {label:command==='verificar_acceso'?'Código de visita':command==='preparar_alta'?'Código de la receta':'Código de llegada',camera:true} :
+      ['registrar_clinica','nota_intervencion','autorizar_alta'].includes(command) ? {label:command==='autorizar_alta'?'Informe e instrucciones de recuperación':'Observaciones clínicas simuladas'} : undefined);
     return [{ command, label:rule.label, ...(alternatives ? { alternatives } : {}), ...(input ? {input} : {}) }];
   });
 }

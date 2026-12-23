@@ -12,7 +12,11 @@ export const profiles = {
   mora: { role: 'medico', label: 'Dr. Mateo Mora', group: 'Atención', space: 'mora' },
   recepcion: { role: 'recepcion', label: 'Recepción', group: 'Atención' },
   admisiones: { role: 'admisiones', label: 'Admisiones y hospitalización', group: 'Atención' },
-  enfermeria: { role: 'enfermeria', label: 'Estación de enfermería', group: 'Atención' },
+  urgencias:{role:'urgencias',label:'Emergencias · Llegadas',group:'Atención'},
+  triaje:{role:'triaje',label:'Emergencias · Triaje',group:'Atención'},
+  'medicina-urgencias':{role:'medicina-urgencias',label:'Emergencias · Atención médica',group:'Atención'},
+  enfermeria: { role: 'enfermeria', label: 'Estación de enfermería', group: 'Atención', staffKey:'enf-santos', coordination:true },
+  'enfermeria-individual':{role:'enfermeria',label:'Enfermería · Turno individual',group:'Atención',staffKey:'personal-demo-198'},
   quirofano: { role: 'quirofano', label: 'Coordinación de quirófanos', group: 'Atención' },
   esterilizacion: { role: 'esterilizacion', label: 'Preparación y esterilización', group: 'Atención' },
   laboratorio: { role: 'laboratorio', label: 'Laboratorio', group: 'Diagnóstico y farmacia' },
@@ -29,7 +33,7 @@ export const profiles = {
   calidad: { role: 'calidad', label: 'Calidad', group: 'Operaciones' },
 };
 
-export const spatialTypes = ['Campus', 'Tower', 'Floor', 'Room', 'ConsultingOffice', 'Elevator', 'SiteFeature', 'Bed', 'OperatingRoom', 'Equipment', 'Camera', 'Sensor'];
+export const spatialTypes = ['Campus', 'Tower', 'Floor', 'Room', 'ConsultingOffice', 'Elevator', 'SiteFeature', 'Bed', 'OperatingRoom', 'Equipment', 'Camera', 'Sensor','EmergencyBox'];
 
 export const views = {
   presentador: [['Capítulos', []]],
@@ -49,6 +53,9 @@ export const views = {
   ],
   recepcion: [['Llegadas y turnos', ['Appointment', 'ReceptionTurn']], ['Confirmaciones y caja', ['Reminder', 'LedgerEntry']]],
   admisiones: [['Mapa de camas', ['Bed']], ['Estancias y traslados', ['Patient', 'Admission', 'Episode']]],
+  urgencias:[['Llegadas',['EmergencyDesk','EmergencyVisit']],['Boxes',['EmergencyBox']]],
+  triaje:[['Triaje y asignación',['EmergencyVisit','EmergencyBox']],['Cuidados',['CareRecord']]],
+  'medicina-urgencias':[['Atención y observación',['EmergencyVisit','EmergencyBox']],['Órdenes y resultados',['DiagnosticOrder','DiagnosticResult','CareRecord','Prescription']]],
   enfermeria: [['Rondas y cuidados', ['NursingTask', 'Admission','CareTask','CareRecord','Episode']], ['Camas y turnos', ['Bed', 'Shift']], ['Solicitudes internas', ['ServiceRequest']]],
   quirofano: [['Agenda quirúrgica', ['SurgeryRequest', 'SurgerySchedule', 'Episode']], ['Salas y franjas', ['OperatingRoom']], ['Equipos y personal', ['SurgicalTeam', 'Equipment', 'Shift']]],
   esterilizacion: [['Preparación de sala', ['SurgeryRequest', 'OperatingRoom','CareTask']], ['Instrumental', ['SterileKit']]],
@@ -63,9 +70,9 @@ export const views = {
   finanzas: [['Ingresos y facturación', ['LedgerEntry', 'Invoice','Episode']], ['Compras y egresos', ['Purchase', 'Supplier']]],
   seguridad: [['Centro espacial', ['Camera', 'Sensor', 'Observation']], ['Incidencias e intervenciones', ['Incident', 'AccessIncident','Intervention']]],
   logistica: [['Rutas y distribución', ['Purchase', 'StockMovement']], ['Lavandería y alimentación', ['ServiceRequest']]],
-  calidad: [['Inspecciones habilitantes', ['Bed', 'OperatingRoom', 'CleaningTask']], ['Protocolos y verificaciones', ['Protocol', 'Inspection', 'WorkOrder']]],
+  calidad: [['Inspecciones habilitantes', ['Bed', 'OperatingRoom', 'EmergencyBox', 'CleaningTask']], ['Protocolos y verificaciones', ['Protocol', 'Inspection', 'WorkOrder']]],
   direccion: [
-    ['Centro de operaciones', ['Appointment', 'Bed', 'OperatingRoom', 'SurgeryRequest', 'Inventory','Episode', 'Incident', 'Scenario']],
+    ['Centro de operaciones', ['Appointment', 'Bed', 'OperatingRoom', 'SurgeryRequest', 'Inventory','Episode', 'Incident','EmergencyDesk','EmergencyVisit','EmergencyBox', 'Scenario']],
     ['Actividad institucional', ['Admission', 'ProfessionalReference', 'Slot', 'NursingTask', 'CleaningTask', 'SurgicalTeam', 'Shift', 'OrganizationUnit', 'Staff','StaffTeam','StaffDocument', 'ServiceRequest', 'WorkOrder', 'Inspection', 'SurgerySchedule','CareTask']],
     ['Recursos y finanzas', ['Equipment', 'SterileKit', 'Inventory', 'Purchase', 'LedgerEntry', 'Invoice', 'StockMovement', 'Supplier']],
     ['Seguridad y cobertura', ['Camera', 'Sensor', 'Observation', 'Incident','AccessIncident', 'Intervention']]

@@ -1,6 +1,6 @@
 import catalog from '../model/catalog.json' with {type:'json'};
 
-const spatialTypes=['Campus','Tower','Floor','Room','ConsultingOffice','Elevator','SiteFeature','Bed','OperatingRoom','Equipment','Camera','Sensor'];
+const spatialTypes=['Campus','Tower','Floor','Room','ConsultingOffice','Elevator','SiteFeature','Bed','OperatingRoom','Equipment','Camera','Sensor','EmergencyBox'];
 const catalogue=new Map(catalog.worlds.santaana.filter(item=>spatialTypes.includes(item.type)).map(item=>[item.key,item]));
 const buildings=[...catalogue.values()].filter(item=>!['Bed','OperatingRoom','Equipment','Camera','Sensor'].includes(item.type));
 

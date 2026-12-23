@@ -66,6 +66,10 @@ lobby_floor = material("Terrazo claro de admisiones", (.68,.71,.67))
 ward_floor = material("Pavimento hospitalario continuo", (.51,.68,.70))
 floor_joint = material("Junta fina de terrazo", (.48,.56,.55))
 ivory_oak = material("Roble hospitalario claro", (.56,.40,.23))
+resin = material("Resina gris de vestíbulo", (.62,.68,.66))
+urgency = material("Código rojo de Emergencias", (.64,.055,.082))
+privacy = material("Tejido de separación clínica", (.245,.47,.49))
+diagnostic_blue = material("Señalética azul de Imagenología", (.039,.224,.36))
 clinical_metal = material("Acero de equipamiento", (.35,.415,.43), .23)
 screen = material("Pantalla y panel de control", (.018,.072,.091), .21, .23)
 
@@ -618,6 +622,174 @@ def fixtures(parent, children, width, depth, col):
             primitive("Óptica",(0,-.383,-.10),(.15,.045,.13),dark,obj,col,shape=rounded)
 
 
+def partition(room, col, a, b, opening_center=None, opening_width=1.32, height=1.62):
+    x0,y0=a
+    x1,y1=b
+    length=hypot(x1-x0,y1-y0)
+    direction=((x1-x0)/length,(y1-y0)/length)
+    if opening_center is None:
+        spans=((0,length),)
+    else:
+        gap_low=opening_center-opening_width/2
+        gap_high=opening_center+opening_width/2
+        spans=((0,gap_low),(gap_high,length))
+    for start,end in spans:
+        if end-start<.10:
+            continue
+        start_xy=(x0+direction[0]*start,y0+direction[1]*start)
+        end_xy=(x0+direction[0]*end,y0+direction[1]*end)
+        bar("Tabique clínico seccionado",start_xy,end_xy,height/2,.15,height,light,room,col)
+        bar("Zócalo sanitario soldado",start_xy,end_xy,.095,.168,.15,privacy,room,col)
+        bar("Remate de sección",start_xy,end_xy,height+.028,.17,.055,white,room,col)
+    if opening_center is not None:
+        for along in (opening_center-opening_width/2,opening_center+opening_width/2):
+            x,y=x0+direction[0]*along,y0+direction[1]*along
+            primitive("Jamba de paso antibacteriana",(x,y,.83),(.092,.092,1.66),clinical_metal,room,col)
+        x,y=x0+direction[0]*opening_center,y0+direction[1]*opening_center
+        primitive("Umbral enrasado",(x,y,.071),(opening_width,.19,.018),clinical_metal,room,col,
+                  atan2(direction[1],direction[0]))
+
+
+def pilot_sign(room,col,label,x,y,color):
+    sign_width=max(.85,.105*len(label)+.38)
+    primitive("Placa de orientación",(x,y,1.48),(sign_width,.068,.30),color,room,col,shape=rounded)
+    text("Rótulo integrado",label,(x,y-.044,1.43),.17,white,room,col,0)
+
+
+def emergency_pilot(room, col, width, depth, boxes):
+    # Front: public intake and ambulances. Rear: independent care rooms off a shared station.
+    edge_x,edge_y=width*.485,depth*.475
+    main_y=-depth*.075
+    primitive("Galería de Emergencias",(0,main_y,.067),(width*.95,depth*.17,.023),resin,room,col)
+    bar("Guía roja de Emergencias",(-width*.45,main_y-.30),(width*.45,main_y-.30),.086,.105,.020,urgency,room,col)
+    partition(room,col,(-edge_x,edge_y),(edge_x,edge_y),height=2.22)
+    partition(room,col,(-edge_x,-edge_y),(-edge_x,edge_y),height=1.52)
+    partition(room,col,(edge_x,-edge_y),(edge_x,edge_y),height=1.72)
+    partition(room,col,(-edge_x,-edge_y),(edge_x,-edge_y),opening_center=width*.22,opening_width=1.85,height=.81)
+    public_x=-width*.25
+    transfer_x=width*.34
+    primitive("Vestíbulo público",(public_x,-depth*.31,.073),(width*.43,depth*.31,.026),lobby_floor,room,col)
+    primitive("Transferencia de ambulancias",(transfer_x,-depth*.31,.073),(width*.27,depth*.32,.026),ward_floor,room,col)
+    partition(room,col,(width*.16,-edge_y),(width*.16,main_y-.33),opening_center=depth*.19,opening_width=1.45,height=1.67)
+    for x in (-width*.40,-width*.16):
+        furniture("sofa_02","Banca de espera",room,col,x,-depth*.37,min(1.9,width*.19),.62,.84,inside)
+    for x in (-width*.39,-width*.30,-width*.21):
+        staff_chair(room,col,x,-depth*.23)
+    for x in (-width*.39, width*.43):
+        furniture("potted_plant_01","Maceta de orientación",room,col,x,-depth*.42,.44,.44,.85,plant)
+    desk(room,col,public_x,-depth*.17)
+    primitive("Mostrador accesible de admisiones",(public_x,-depth*.215,.61),(width*.18,.88,1.14),
+              clinical_teal,room,col,shape=rounded)
+    primitive("Superficie de orientación",(public_x,-depth*.215,1.22),(width*.187,.96,.088),
+              ivory_oak,room,col,shape=rounded)
+    pilot_sign(room,col,"ADMISIONES",public_x,-depth*.211,diagnostic_blue)
+    pilot_sign(room,col,"TRANSFERENCIA",transfer_x,-depth*.39,urgency)
+    primitive("Banco de preparación de ambulancias",(transfer_x,-depth*.31,.49),(1.38,.63,.91),
+              white,room,col,shape=rounded)
+
+    # The staff core turns into the corridor and leaves a clear crossing to observation.
+    primitive("Núcleo de enfermería",(width*.025,depth*.045,.073),(width*.18,depth*.22,.025),ward_floor,room,col)
+    primitive("Isla de enfermería",(width*.005,depth*.053,.55),(width*.145,.79,1.06),clinical_teal,room,col,shape=rounded)
+    primitive("Retorno de estación",(width*.064,depth*.099,.56),(.78,depth*.095,1.09),clinical_teal,room,col,shape=rounded)
+    primitive("Mostrador de control",(width*.005,depth*.051,1.11),(width*.152,.91,.096),white,room,col,shape=rounded)
+    desk(room,col,width*.01,depth*.145)
+
+    # The triage exam, the larger treatment room and the observation room have unequal dimensions.
+    layouts=[
+        (-width*.315,depth*.115,width*.29,depth*.28,"TRIAJE",urgency),
+        (width*.269,depth*.245,width*.38,depth*.42,"ATENCIÓN",urgency),
+        (-width*.252,depth*.369,width*.42,depth*.205,"OBSERVACIÓN",diagnostic_blue),
+    ]
+    for i,(x,y,w,d,label,color) in enumerate(layouts):
+        left,right=x-w/2,x+w/2
+        front,back=y-d/2,y+d/2
+        station=anchor(boxes[i]["key"],(x,y,.075),col,room)
+        primitive("Piso del área asistencial",(0,0,.0),(w,d,.033),
+                  inside if i==1 else ward_floor,station,col)
+        partition(room,col,(left,front),(left,back),height=1.64)
+        partition(room,col,(right,front),(right,back),opening_center=d*.42,
+                  opening_width=min(1.52,d*.56),height=1.65)
+        partition(room,col,(left,back),(right,back),height=1.92)
+        if i==1:
+            partition(room,col,(left,front),(right,front),opening_center=w*.58,
+                      opening_width=min(1.72,w*.61),height=1.54)
+        if i==0 and "camilla-triaje" in entities:
+            bed=anchor("camilla-triaje",(-w*.19,d*.12,0),col,station)
+        else:
+            bed=bpy.data.objects.new("Bastidor de camilla",None)
+            col.objects.link(bed)
+            bed.parent=station
+            bed.location=(-w*.20,d*.10,0)
+        bed.rotation_euler.z=-pi/2 if i==2 else 0
+        bed_frame(bed,col)
+        primitive("Panel de gases y tomas",(-w*.2,d*.44,1.19),(.96,.09,.22),clinical_teal,station,col)
+        furniture("modern_wooden_cabinet","Columna cerrada de insumos",station,col,w*.33,d*.34,.53,.48,1.42,white)
+        equipment_point=bpy.data.objects.new("Carro de monitorización",None)
+        col.objects.link(equipment_point)
+        equipment_point.parent=station
+        equipment_point.location=(w*.12,d*.15,0)
+        equipment(equipment_point,"monitor",col)
+        if i!=2:
+            desk(station,col,w*.23,-d*.18)
+        else:
+            furniture("modern_arm_chair_01","Sillón de observación",station,col,w*.27,-d*.19,.68,.66,.86,inside)
+        pipe("Canal de cortina",[(.024,-d*.29,1.84),(.024,d*.28,1.84)],.028,clinical_metal,station,col)
+        for fold in range(7):
+            primitive("Cortina sanitaria plegada",((.04 if fold%2 else -.04),-d*.26+fold*.093,1.29),
+                      (.13,.101,1.08),privacy,station,col,shape=rounded)
+        pilot_sign(room,col,label,x,back-.091,color)
+
+
+def laboratory_pilot(room,col,width,depth):
+    spine=-depth*.30
+    primitive("Circulación de muestras",(0,spine,.068),(width*.97,depth*.30,.028),resin,room,col)
+    bar("Ruta de trazabilidad",(-width*.46,spine),(width*.46,spine),.087,.084,.017,diagnostic_blue,room,col)
+    partition(room,col,(-width*.48,depth*.47),(width*.48,depth*.47),height=2.09)
+    boundaries=[-.47,-.29,-.03,.23,.47]
+    labels=["TOMA DE MUESTRAS","QUÍMICA","HEMATOLOGÍA","MATERIAL Y ESTERILIZACIÓN"]
+    for index,(left,right) in enumerate(zip(boundaries,boundaries[1:])):
+        mid=(left+right)*width/2
+        bay_width=(right-left)*width
+        if index:
+            partition(room,col,(left*width,-depth*.13),(left*width,depth*.47),height=1.67)
+        partition(room,col,(left*width,-depth*.12),(right*width,-depth*.12),opening_center=bay_width*.52,height=1.49)
+        pilot_sign(room,col,labels[index],mid,depth*.46,diagnostic_blue)
+        for part in (-.28,.26):
+            x=mid+bay_width*part
+            primitive("Banco técnico", (x,depth*.32,.45),(bay_width*.40,.61,.86),clinical_teal,room,col,shape=rounded)
+            primitive("Encimera técnica", (x,depth*.32,.89),(bay_width*.41,.69,.078),white,room,col,shape=rounded)
+            staff_chair(room,col,x,depth*.113)
+            if index in (1,2):
+                for position in (-.24,0,.24):
+                    primitive("Módulo de muestras",(x+position,depth*.33,.965),(.13,.14,.125),inside,room,col,shape=rounded)
+        if index==0:
+            furniture("modern_arm_chair_01","Butaca de flebotomía",room,col,mid,depth*.09,.69,.68,.90,inside)
+        if index==3:
+            furniture("modern_wooden_cabinet","Almacén de material estéril",room,col,mid,depth*.29,.76,.52,1.58,ivory_oak)
+    lab_device=anchor("analizador-lab",(-width*.15,depth*.21,.083),col,room)
+    equipment(lab_device,"analizador-lab",col)
+
+def imaging_pilot(room,col,width,depth):
+    # A public waiting strip, staff control and a shielded diagnostic chamber.
+    divider=width*.095
+    full_depth=depth*.93
+    front=-full_depth/2
+    back=full_depth/2
+    primitive("Piso continuo de control",(-width*.22,0,.066),(width*.52,depth*.93,.021),lobby_floor,room,col)
+    partition(room,col,(divider,front),(divider,back),opening_center=full_depth*.29,
+              opening_width=min(1.25,full_depth*.24),height=1.69)
+    partition(room,col,(-width*.47,back),(width*.47,back),height=1.92)
+    partition(room,col,(-width*.47,depth*.076),(divider,depth*.076),
+              opening_center=width*.29,opening_width=min(1.20,width*.22),height=1.51)
+    pilot_sign(room,col,"IMAGENOLOGÍA",width*.27,back-.055,diagnostic_blue)
+    pilot_sign(room,col,"CONTROL", -width*.20,back-.055,diagnostic_blue)
+    desk(room,col,-width*.23,depth*.29)
+    if width>5.2:
+        furniture("sofa_02","Sala de espera diagnóstica",room,col,-width*.2,-depth*.30,
+                  min(width*.30,1.58),.61,.82,inside)
+    primitive("Isla de preparación del paciente",(width*.33,-depth*.31,.49),
+              (.61,.72,.93),ivory_oak,room,col,shape=rounded)
+    primitive("Ventana plomada de control",(divider,depth*.21,1.26),(.081,depth*.22,.49),glass_light,room,col)
 def room_interior(tower, item, origin, width, depth, parent, col, rotation=0):
     key = item["key"]
     layout = item["attributes"].get("layout","consulting")
@@ -634,6 +806,20 @@ def room_interior(tower, item, origin, width, depth, parent, col, rotation=0):
         for index in range(1,int(depth/.9)):
             y=index*.9-depth/2
             primitive("Junta de terrazo",(0,y,.061),(width,.012,.002),floor_joint,room,col)
+    if key=="emergencias-pb":
+        boxes=[entry for entry in entities.values() if entry["type"]=="EmergencyBox"]
+        emergency_pilot(room,col,width,depth,boxes)
+        return room
+    if key=="laboratorio-t3" and width>13:
+        laboratory_pilot(room,col,width,depth)
+        return room
+    if key=="diagnostico" and width>4 and depth>4:
+        imaging_pilot(room,col,width,depth)
+        for child in entities.values():
+            if child["attributes"].get("parent")==key and child["type"]=="Equipment":
+                device=anchor(child["key"],(width*.29,depth*.18,.08),col,room)
+                equipment(device,child["key"],col)
+        return room
     parking = key.startswith(("parqueo","recarga","servicios-b"))
     if parking:
         primitive("Carril de transferencia",(0,0,.082),(width*.95,depth*.22,.028),asphalt,room,col)

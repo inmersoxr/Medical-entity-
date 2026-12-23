@@ -67,6 +67,7 @@ async function spatialDetail(name,location,buttonName='Ubicar en el gemelo') {
 }
 async function app(actor,section) {
   if (sharedEndpoint) page=await connectActor(actor);
+  else if (actor==='presentador') await page.goto(new URL('?app=presentador',url).href);
   else {
     await button('Cambiar aplicación').filter({visible:true}).click();
     await button(profiles[actor].label,page.getByRole('dialog',{name:'Aplicaciones'})).click();
@@ -94,7 +95,7 @@ async function captureHome(actor,tag) {
 }
 async function run(name,{root=page,label,value}={}) {
   if (label) await root.getByLabel(label).fill(value);
-  await button(name,root).and(root.locator("button.action")).click();
+  await button(name,root).and(root.locator("button.action").filter({visible:true}).and(root.locator("button.action:not([data-fixture] button)"))).click();
   try { await status(name).waitFor(); }
   catch (error) {
     const alerts=await page.getByRole('alert').allTextContents();

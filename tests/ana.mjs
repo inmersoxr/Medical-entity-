@@ -8,7 +8,7 @@ function circuit() {
     snapshot=applyCommand(snapshot,actor,{id:crypto.randomUUID(),generation:snapshot.generation,action,key,option});
   };
   const read=(actor,id)=>readEntity(snapshot,actor,id).entity;
-  const list=(actor,type)=>readWorld(snapshot,actor).entities.filter(e=>e.type===type);
+  const list=(actor,type)=>readWorld(snapshot,actor).entities.filter(e=>e.type===type&&!e.attributes.operationalFixture);
   return {act,read,list,advance:scene=>{snapshot=setChapter(snapshot,scene);},snapshot:()=>snapshot};
 }
 function reserve(h) {

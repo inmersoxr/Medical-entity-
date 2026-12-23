@@ -7,7 +7,7 @@
     "build": "vite build web --base=./",
     "dev": "vite web",
     "preview": "vite preview web --host 127.0.0.1 --port 4173",
-    "test": "node --test tests/model.mjs tests/ana.mjs"
+    "test": "node --test tests/model.mjs tests/ana.mjs tests/emergency.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

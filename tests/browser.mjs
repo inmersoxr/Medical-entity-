@@ -19,8 +19,11 @@ const row=key => page.locator(`[data-entity="${key}"]`).first();
 const button=(name,root=page) => root.getByRole('button',{name,exact:true});
 const section=name => button(name,page.getByRole('navigation')).click();
 async function app(key,target=page) {
-  await button('Cambiar aplicación',target).filter({visible:true}).click();
-  await button(profiles[key].label,target.getByRole('dialog',{name:'Aplicaciones'})).click();
+  if (key==='presentador') await target.goto(new URL('?app=presentador',url).href);
+  else {
+    await button('Cambiar aplicación',target).filter({visible:true}).click();
+    await button(profiles[key].label,target.getByRole('dialog',{name:'Aplicaciones'})).click();
+  }
   await target.getByRole('heading',{name:profiles[key].label,exact:true,level:1}).waitFor();
   if (!['direccion','presentador'].includes(key)) {
     const navigation=target.getByRole('navigation',{name:'Navegación de la aplicación'});
@@ -30,7 +33,7 @@ async function app(key,target=page) {
   }
 }
 async function operate(name, root=page) {
-  await button(name,root).click();
+  await button(name,root).and(root.locator('button:not([data-fixture] button)')).click();
   await page.getByRole('status').filter({hasText:'Operación confirmada · ' + name}).waitFor();
 }
 try {
@@ -130,9 +133,11 @@ try {
   await app('logistica');
   await operate('Entregar al departamento');
   await app('finanzas');
+  await page.getByLabel('Buscar registros').fill('Egreso · adquisición de materiales');
   await page.getByText('Egreso · adquisición de materiales',{exact:true}).waitFor();
 
   await app('seguridad');
+  await page.getByLabel('Fuente espacial').selectOption('camara');
   await operate('Capturar conteo anónimo',page.locator('.spatial-panel'));
   await operate('Simular congestión',page.locator('.spatial-panel'));
   await section('Incidencias e intervenciones');

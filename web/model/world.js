@@ -1,4 +1,5 @@
 import catalog from './catalog.json' with { type: 'json' };
+import {operationsRevision,populateOperations} from './operations-seed.js';
 import { profiles, spatialTypes, views } from './profiles.js';
 import { rules, createActions, changeStock } from './commands.js';
 import { personnelRevision,seedPersonnel } from './personnel.js';
@@ -10,6 +11,7 @@ export const clinic = 'santaana';
 export const schemaVersion = 1;
 const at = () => new Date().toISOString();
 const relationshipFields = {
+  visit:'duranteEstancia',box:'asignadoA',
   parent: 'ubicadoEn', patient: 'concierneA', doctor: 'atiende', order: 'derivaDe', result: 'usaResultado',
   encounter: 'duranteConsulta', appointment: 'recuerda', bed: 'asignadoA', equipment: 'usaEquipo',
   professional:'representa', personnel:'identidadInstitucional', supervisor:'reportaA',
@@ -129,6 +131,10 @@ export function fresh() {
   store(worlds.centro, 'grant-vega', record('grant-vega', 'WorldGrant', 'Intercambio de disponibilidad con Dra. Vega', 'activo', { peer: 'vega' }));
   store(worlds.centro, 'grant-mora', record('grant-mora', 'WorldGrant', 'Intercambio de disponibilidad con Dr. Mora', 'activo', { peer: 'mora' }));
   const snapshot = { version: schemaVersion, topologyRevision: catalog.topologyRevision, universeRevision:1, generation: crypto.randomUUID(), revision: 0, clock:{scene:0,at:moment(0)}, worlds, receipts: {} };
+  populateOperations(snapshot,store,record);
+  snapshot.universeRevision=operationsRevision;
+  snapshot.personnelRevision=personnelRevision;
+  updateRoomCapacity(worlds[clinic]);
   publish(snapshot, clinic, 'mora', worlds[clinic].entities['cita-dia'], 'seed');
   for (const [space, world] of Object.entries(worlds)) {
     world.memory.createdAt = at();
@@ -140,7 +146,7 @@ export function fresh() {
 }
 // Add or update architectural records without resetting the rehearsal or its receipts.
 export function upgradeTopology(snapshot) {
-  if ((snapshot.topologyRevision ?? 0) >= catalog.topologyRevision && snapshot.universeRevision>=2 && snapshot.personnelRevision>=personnelRevision) return snapshot;
+  if ((snapshot.topologyRevision ?? 0) >= catalog.topologyRevision && snapshot.universeRevision>=operationsRevision && snapshot.personnelRevision>=personnelRevision) return snapshot;
   const next = structuredClone(snapshot);
   const world = next.worlds[clinic];
   for (const item of catalog.worlds[clinic]) {
@@ -161,9 +167,12 @@ export function upgradeTopology(snapshot) {
     world.entities.paciente.attributes.name='Ana Martínez';
     world.entities['prof-vega'].attributes.specialty='Cirugía general';
   }
+  if ((next.universeRevision??0)<operationsRevision) {
+    populateOperations(next,store,record);
+    next.universeRevision=operationsRevision;
+  }
   updateRoomCapacity(world);
   seedSecurityAgent(world);
-  next.universeRevision=2;
   if ((next.personnelRevision??0)<personnelRevision) {
     ensurePersonnel(world);
     next.personnelRevision=personnelRevision;
@@ -183,6 +192,10 @@ function professionalWorld(snapshot,key) {
     store(world,'profesional',record('profesional','Professional',profile.label,'activo'));
     store(world,'grant-santaana',record('grant-santaana','WorldGrant','Clínica Santa Ana','activo',{peer:clinic}));
     store(world,'agenda',record('agenda','PrivateAgenda','Agenda privada','disponible'));
+    const clinicRecords=Object.values(snapshot.worlds[clinic].entities).filter(item=>
+      item.attributes.doctor===key&&['Appointment','DiagnosticResult','ClinicalDocument'].includes(item.type));
+    for (const item of clinicRecords) store(world,item.key,{...item,attributes:{...item.attributes,institution:'Clínica Santa Ana'}});
+
   }
   return snapshot.worlds[key];
 }
@@ -215,15 +228,24 @@ function canSeeStaff(role,entity) {
   return ['enfermeria','intensivos','quirofano','anestesia','limpieza','mantenimiento','logistica','recepcion','admisiones',
     'laboratorio','imagenologia','farmacia'].includes(role)&&entity.attributes.unit===role;
 }
+
 function visible(entity, actor) {
   const attr = entity.attributes;
   const type = entity.type;
   if (attr.historical) return false;
   if (type==='Patient'&&actor.role==='paciente') return entity.key===actor.key;
+  if (actor.staffKey&&!actor.coordination) {
+    if (type==='Staff') return entity.key===actor.staffKey;
+    if (['Admission','CareTask','NursingTask','CareRecord','Episode','Shift','ServiceRequest'].includes(type)&&
+        ![attr.staffId,attr.nursing,entity.state.staffId].includes(actor.staffKey)) return false;
+  }
   if (type==='Staff') return canSeeStaff(actor.role,entity);
   if (type==='StaffDocument') return ['direccion','personal'].includes(actor.role);
   if (['Camera','Sensor'].includes(type)&&!['direccion','seguridad','mantenimiento'].includes(actor.role)) return false;
   if (!views[actor.role].some(([, types]) => types.includes(type)) && !spatialTypes.includes(type)) return false;
+  if (['triaje','medicina-urgencias'].includes(actor.role)&&type==='CareRecord') return attr.department==='urgencias';
+  if (actor.role==='medicina-urgencias'&&['DiagnosticOrder','DiagnosticResult','Prescription'].includes(type))
+    return Boolean(attr.emergency);
   if (['CareTask','CareRecord'].includes(type) && actor.role!=='medico' && actor.role!=='direccion' && attr.department!==actor.role) return false;
   if (actor.role === 'paciente' && attr.patient && attr.patient !== actor.key) return false;
   if (['laboratorio','imagenologia'].includes(actor.role) && ['Equipment','DiagnosticOrder','DiagnosticResult'].includes(type))
@@ -233,6 +255,10 @@ function visible(entity, actor) {
 function project(entity, actor) {
   const {code, ...state}=entity.state;
   if (code && actor.role!=='paciente') entity={...entity,state};
+  if (['Bed','EmergencyBox'].includes(entity.type)&&!['direccion','admisiones','enfermeria','intensivos','triaje','medicina-urgencias'].includes(actor.role)) {
+    const {patient,visit,episode,...resourceState}=entity.state;
+    return {...entity,state:resourceState};
+  }
   if (entity.type==='Staff'&&!['direccion','personal'].includes(actor.role)) {
     const {name,institutionalId,unit,department,departmentId,family,responsibility,parent,portrait}=entity.attributes;
     const allowed=actor.role==='seguridad'&&unit!=='seguridad'
@@ -292,10 +318,11 @@ export function readWorld(snapshot, key) {
       const within=date=>date&&date>=since&&date<=now;
       const history=all.filter(e=>e.type==='HistoricalActivity'&&within(e.attributes.date));
       const visits=all.filter(e=>e.type==='Appointment'&&within(dateOf(e,'date'))&&
-        ['en consulta','consulta abierta','revisión programada','revisión completada','cirugía solicitada'].includes(e.state.status));
+        ['en consulta','consulta abierta','consulta completada','revisión programada','revisión completada','cirugía solicitada'].includes(e.state.status));
       const studies=all.filter(e=>e.type==='DiagnosticOrder'&&within(dateOf(e,'publishedAt')));
       const episodes=all.filter(e=>e.type==='Episode');
       const activeSurgeries=episodes.filter(e=>within(dateOf(e,'endedAt')));
+      const historicalSurgeries=all.filter(e=>e.type==='SurgerySchedule'&&e.state.status==='finalizada'&&within(e.attributes.date));
       const waitTimes=visits.filter(e=>e.state.arrivedAt&&e.state.calledAt).map(e=>
         (Date.parse(e.state.calledAt)-Date.parse(e.state.arrivedAt))/60000);
       waitTimes.push(...history.filter(e=>e.attributes.kind==='consulta').map(e=>e.attributes.waitMinutes));
@@ -310,7 +337,7 @@ export function readWorld(snapshot, key) {
         patients:new Set([...history,...visits].map(e=>e.attributes.patient)).size,
         visits:count(history,e=>e.attributes.kind==='consulta')+visits.length,
         studies:count(history,e=>e.attributes.kind==='estudio')+studies.length,
-        surgeries:count(history,e=>e.attributes.kind==='cirugía')+activeSurgeries.length,
+        surgeries:count(history,e=>e.attributes.kind==='cirugía')+activeSurgeries.length+historicalSurgeries.length,
         admissions:count(episodes,e=>within(dateOf(e,'arrivedAt'))),
         discharges:count(episodes,e=>within(dateOf(e,'leftAt'))),
         wait:waitTimes.length ? Math.round(waitTimes.reduce((sum,value)=>sum+value,0)/waitTimes.length) : null,
@@ -356,7 +383,7 @@ function sendDueReminders(next) {
     store(world,key,record(key,'Notification',item.attributes.name,'nueva',{
       patient:item.attributes.patient,subject:item.attributes.subject,summary
     }));
-    event(next,clinic,'presentador','recordatorio.enviado',key);
+    event(next,clinic,'reloj-operativo','recordatorio.enviado',key);
   }
 }
 export function applyCommand(snapshot, actorKey, command) {
@@ -398,6 +425,10 @@ export function applyCommand(snapshot, actorKey, command) {
     event(next, actor.space, actor.key, 'entidad.creada', item.key, { kind, status });
     return item;
   };
+  if (action==='ingreso_quirurgico'&&entity.attributes.date) {
+    const scheduled=entity.attributes.date+'T'+(entity.attributes.arrival||'06:30')+':00-05:00';
+    if (Date.parse(next.clock.at)<Date.parse(scheduled)) next.clock={...next.clock,at:scheduled};
+  }
   if (rule.after) update(key, { status: rule.after });
   const context={
     next, world, entity, actor, option, read, update, add,

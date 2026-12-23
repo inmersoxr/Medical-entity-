@@ -78,6 +78,9 @@ def fit_out(entry):
             items.append(entry(f"ascensor-t{tower}-{number}", "Elevator",
                                f"Ascensor {number} · Torre {['I','II','III','IV'][tower-1]}",
                                "operativo", parent=f"p{tower}-0", unit="mantenimiento", representative=True))
+    for number, purpose in enumerate(("Valoración","Atención","Observación"),1):
+        items.append(entry(f"box-urg-{number}","EmergencyBox",f"Box {number:02d} · {purpose}",
+                           "disponible",parent="emergencias-pb",representative=True))
     items.extend([
         entry("camara-ascensores", "Camera", "Cámara de vestíbulo de ascensores", "activa",
               parent="vestibulo-ascensores-t3", capture="ascensores", baseline=1,

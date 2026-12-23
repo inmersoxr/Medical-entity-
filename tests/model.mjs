@@ -10,7 +10,7 @@ function harness() {
     world = applyCommand(world,actor,{ id:crypto.randomUUID(), generation:world.generation, action,key,option });
   };
   const read = (actor,key) => readEntity(world,actor,key).entity;
-  const list = (actor,type) => readWorld(world,actor).entities.filter(item => item.type === type);
+  const list = (actor,type) => readWorld(world,actor).entities.filter(item => item.type === type && !item.attributes.operationalFixture);
   function consultation() {
     act('paciente','reservar','franja-vega');
     const appointment = list('paciente','Appointment')[0].key;
