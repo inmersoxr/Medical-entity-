@@ -741,33 +741,55 @@ def emergency_pilot(room, col, width, depth, boxes):
 
 
 def laboratory_pilot(room,col,width,depth):
-    spine=-depth*.30
-    primitive("Circulación de muestras",(0,spine,.068),(width*.97,depth*.30,.028),resin,room,col)
-    bar("Ruta de trazabilidad",(-width*.46,spine),(width*.46,spine),.087,.084,.017,diagnostic_blue,room,col)
+    # Sample reception at the public edge feeds two enclosed analytical labs and a clean support room.
+    spine=0
+    inner=depth*.415
+    primitive("Circulación de muestras",(0,spine,.068),(width*.96,depth*.19,.028),resin,room,col)
+    bar("Ruta de trazabilidad",(-width*.46,spine-.31),(width*.46,spine-.31),.087,.084,.017,diagnostic_blue,room,col)
     partition(room,col,(-width*.48,depth*.47),(width*.48,depth*.47),height=2.09)
-    boundaries=[-.47,-.29,-.03,.23,.47]
-    labels=["TOMA DE MUESTRAS","QUÍMICA","HEMATOLOGÍA","MATERIAL Y ESTERILIZACIÓN"]
-    for index,(left,right) in enumerate(zip(boundaries,boundaries[1:])):
-        mid=(left+right)*width/2
-        bay_width=(right-left)*width
-        if index:
-            partition(room,col,(left*width,-depth*.13),(left*width,depth*.47),height=1.67)
-        partition(room,col,(left*width,-depth*.12),(right*width,-depth*.12),opening_center=bay_width*.52,height=1.49)
-        pilot_sign(room,col,labels[index],mid,depth*.46,diagnostic_blue)
-        for part in (-.28,.26):
-            x=mid+bay_width*part
-            primitive("Banco técnico", (x,depth*.32,.45),(bay_width*.40,.61,.86),clinical_teal,room,col,shape=rounded)
-            primitive("Encimera técnica", (x,depth*.32,.89),(bay_width*.41,.69,.078),white,room,col,shape=rounded)
-            staff_chair(room,col,x,depth*.113)
-            if index in (1,2):
-                for position in (-.24,0,.24):
-                    primitive("Módulo de muestras",(x+position,depth*.33,.965),(.13,.14,.125),inside,room,col,shape=rounded)
-        if index==0:
-            furniture("modern_arm_chair_01","Butaca de flebotomía",room,col,mid,depth*.09,.69,.68,.90,inside)
+    partition(room,col,(-width*.47,-depth*.47),(-width*.47,depth*.47),height=1.61)
+    partition(room,col,(width*.47,-depth*.47),(width*.47,depth*.47),height=1.79)
+    sections=[
+        (-.47,.05,.12,.47,"QUÍMICA",.57),
+        (.05,.47,.12,.47,"HEMATOLOGÍA",.53),
+        (-.47,.12,-.45,-.12,"TOMA DE MUESTRAS",.37),
+        (.12,.47,-.45,-.12,"APOYO Y ESTERILIZACIÓN",.50),
+    ]
+    for index,(left,right,lower,upper,label,gap) in enumerate(sections):
+        x0,x1=left*width,right*width
+        y0,y1=lower*depth,upper*depth
+        w=x1-x0
+        mid=(x0+x1)/2
+        center=(y0+y1)/2
+        axis=y0 if index<2 else y1
+        partition(room,col,(x0,axis),(x1,axis),opening_center=w*gap,opening_width=min(1.32,w*.30),height=1.51)
+        partition(room,col,(x0,y0),(x0,y1),height=1.67)
         if index==3:
-            furniture("modern_wooden_cabinet","Almacén de material estéril",room,col,mid,depth*.29,.76,.52,1.58,ivory_oak)
-    lab_device=anchor("analizador-lab",(-width*.15,depth*.21,.083),col,room)
+            partition(room,col,(x0,y0),(x1,y0),height=1.82)
+        primitive("Zona de trabajo",(mid,center,.064),(w-.16,y1-y0-.16,.018),
+                  ward_floor if index<2 else lobby_floor,room,col)
+        if index<2:
+            pilot_sign(room,col,label,mid,y1-.10,diagnostic_blue)
+        else:
+            pilot_sign(room,col,label,mid,axis-.083,diagnostic_blue)
+        for spacing in (-.23,.23):
+            x=mid+w*spacing
+            y=center+(y1-y0)*.19
+            primitive("Banco técnico",(x,y,.46),(w*.38,.62,.88),clinical_teal,room,col,shape=rounded)
+            primitive("Encimera técnica",(x,y,.92),(w*.40,.72,.076),white,room,col,shape=rounded)
+            staff_chair(room,col,x,center-.59)
+            if index in (0,1):
+                for shift in (-.22,.0,.22):
+                    primitive("Gradilla de muestras",(x+shift,y,.99),(.14,.16,.12),inside,room,col,shape=rounded)
+        if index==2:
+            furniture("modern_arm_chair_01","Butaca de flebotomía",room,col,mid,center-.55,.69,.66,.90,inside)
+        if index==3:
+            furniture("modern_wooden_cabinet","Almacén de material estéril",room,col,x1-.47,center,.67,.47,1.60,ivory_oak)
+    partition(room,col,(-width*.47,-depth*.47),(width*.12,-depth*.47),
+              opening_center=width*.26,opening_width=1.45,height=.91)
+    lab_device=anchor("analizador-lab",(-width*.24,inner-.21,.082),col,room)
     equipment(lab_device,"analizador-lab",col)
+
 
 def imaging_pilot(room,col,width,depth):
     # Public waiting opens to a screened preparation zone. Staff overlook the diagnostic room from control.
@@ -1089,6 +1111,21 @@ def interior_layout(boundary, level_rooms, slab, col, tower):
             space(item,0,(depth-room_depth)/4,room_width,room_depth)
             if depth-room_depth>1:
                 passage("Atrio de acceso",0,-depth/2+(depth-room_depth)/4,room_width,(depth-room_depth)/2)
+        return
+
+    diagnostic_floor = {item["key"]:item for item in level_rooms}
+    if {"diagnostico","laboratorio-t3","locales"} <= diagnostic_floor.keys():
+        # Ground-floor pilot: one public gallery serves the waiting, diagnostic and analytical wings.
+        concourse=depth*.18
+        clinical_depth=depth-concourse
+        center_y=concourse/2
+        passage("Galería pública de diagnóstico",0,-clinical_depth/2,width,concourse)
+        passage("Línea de orientación al laboratorio",0,-clinical_depth/2+.38,width,.114,True)
+        widths=(width*.19,width*.37,width*.44)
+        edge=-width/2
+        for key,span in zip(("locales","diagnostico","laboratorio-t3"),widths):
+            space(diagnostic_floor[key],edge+span/2,center_y,span,clinical_depth)
+            edge+=span
         return
 
     kinds=[item["attributes"].get("layout","consulting") for item in level_rooms]
