@@ -135,3 +135,11 @@ Emergencias diferencia la mesa de exploración de triaje, la camilla de traslado
 La exportación transforma las subpiezas de mobiliario al sistema de coordenadas de su ancla espacial más cercana. Así las piezas agrupadas en Blender aparecen también en el visor. Una prueba verifica que los dos archivos de planta contienen equipamiento conectado a anclas del campus. El visor encuadra el espacio seleccionado con las dimensiones de su geometría y orienta la cámara hacia su frente. Los cortes muestran una distribución representativa.
 
 En pantallas estrechas la ficha del espacio aparece debajo del lienzo. Los enlaces directos conservan el encuadre y dejan visible el corte en vez de cubrirlo con un panel. Las capturas publicadas en `media/isometricos/` proceden del archivo Blender y se renderizaron sin rótulos para revisar si el mobiliario distinguía los usos.
+
+## Revisión en Blender de Hospitalización · fa92c53
+
+[Render isométrico](revision/hospitalizacion.png) · [Planta completa](revision/planta.png) · [Modelo y verificación](revision/README.md)
+
+Piloto de la habitación 301, Torre I. Distribución demostrativa de cuatro camas con vínculos al catálogo. Se revisaron el encuentro del mostrador con el tabique, una cabecera sobre vidrio, la orientación de las sillas, las puertas, los pasamanos y la visibilidad del mobiliario al ocultar la fachada. La vista cenital conserva todos los muros.
+
+Blender 4.3.2, Cycles, 1600 × 1600. La comprobación de 1275 objetos geométricos pasó con los límites descritos en la revisión. Se verificó acceso peatonal a cuatro camas y npm test pasó 24 pruebas. La comparación visual con la imagen del chat aún muestra diferencias en el perfil exterior, el control central, las mamparas y el detalle del equipamiento. No se generó una lámina lado a lado con el original. Pendiente de aceptación visual y extensión a los demás servicios. Sin exportación GLB ni cambio en la aplicación publicada.
