@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 import { profiles,views } from '../web/model/profiles.js';
 import { moment } from '../web/model/scenes.js';
@@ -74,6 +75,23 @@ async function app(actor,section) {
   const destination=section??(!['presentador','direccion'].includes(actor) ? views[profiles[actor].role][0][0] : undefined);
   if (destination) await button(destination,page.getByRole('navigation',{name:'Navegación de la aplicación'})).click();
 }
+async function captureHome(actor,tag) {
+  const directory=process.env.SANTA_ANA_CAPTURES;
+  if (!directory||sharedEndpoint) return;
+  await mkdir(directory,{recursive:true});
+  const preview=observe(await context.newPage());
+  const route=new URL(url);
+  route.searchParams.set('app',actor);
+  try {
+    for (const [device,viewport] of [['desktop',testViewport],['tablet',{width:834,height:1080}],['movil',{width:390,height:844}]]) {
+      await preview.setViewportSize(viewport);
+      await preview.goto(route.href);
+      await preview.getByRole('heading',{name:profiles[actor].label,level:1,exact:true}).waitFor();
+      await preview.evaluate(()=>document.fonts.ready);
+      await preview.screenshot({path:directory+'/'+tag+'-'+device+'.png',animations:'disabled'});
+    }
+  } finally {await preview.close();}
+}
 async function run(name,{root=page,label,value}={}) {
   if (label) await root.getByLabel(label).fill(value);
   await button(name,root).and(root.locator("button.action")).click();
@@ -103,7 +121,7 @@ const episode='Episodio quirúrgico · Ana Martínez';
 const visit='Consulta · Dra. Elena Vega';
 
 try {
-  const response=await page.goto(url);
+  const response=await page.goto(new URL('?app=direccion',url).href);
   assert.ok(response.ok());
   await page.getByRole('heading',{name:profiles.direccion.label,level:1}).waitFor();
   if (process.env.SANTA_ANA_COMMIT) {
@@ -115,6 +133,7 @@ try {
   await button('Mis citas',page.getByRole('navigation')).click();
   await run('Simular pago');
   const appointmentCode=await code(visit);
+  await captureHome('paciente','paciente-cita');
   await spatialDetail(visit,'Torre I.*Piso 3','Ver consultorio digital');
 
   await chapter(1);
@@ -122,12 +141,15 @@ try {
   await run('Confirmar llegada',{root:page.locator('tr').filter({hasText:visit}),label:'Código de llegada',value:appointmentCode});
   await app('vega');
   for (const action of ['Llamar a paciente','Abrir consulta','Firmar orden de laboratorio','Firmar orden de imagenología']) await run(action);
+  await captureHome('vega','portal-medico-activo');
+  await captureHome('recepcion','recepcion-activa');
   await run('Registrar antecedentes y síntomas',{label:'Observaciones clínicas simuladas',value:'Caso completamente sintético para la demostración.'});
 
   await chapter(2);
   for (const role of ['laboratorio','imagenologia']) {
     await app(role);
     for (const action of ['Programar examen','Registrar llegada al examen','Iniciar examen','Registrar resultado ficticio','Validar y publicar resultado']) await run(action);
+    await captureHome(role,role+'-activo');
   }
   await app('paciente','Mis estudios');
   await button('Resultado de imagenologia · ficticio').click();
@@ -159,6 +181,8 @@ try {
   await app('paciente','Mis citas');
   await page.getByText('Indicaciones preoperatorias',{exact:true}).first().waitFor();
   const surgeryCode=await code(episode);
+  await captureHome('paciente','paciente-cirugia');
+  await captureHome('quirofano','quirofano-activo');
   await chapter(5);
   await app('admisiones','Estancias y traslados');
   await run('Confirmar ingreso quirúrgico',{label:'Código de llegada',value:surgeryCode});
@@ -180,6 +204,7 @@ try {
   await chapter(7);
   await app('quirofano');
   await run('Concluir y autorizar traslado a UCI');
+  await captureHome('limpieza','operaciones-activas');
   await app('limpieza');
   await run('Iniciar acondicionamiento');
   await run('Confirmar limpieza');
@@ -191,6 +216,7 @@ try {
   await spatialDetail(episode,'Cuidados intensivos');
   await app('vega');
   await run('Firmar orden de cuidado y farmacia');
+  await captureHome('farmacia','farmacia-activa');
   await app('farmacia');
   await run('Entregar suministro a UCI');
   await app('intensivos');
@@ -222,6 +248,7 @@ try {
   await run('Verificar visita presencialmente',{label:'Código de visita',value:familyVisit});
   await run('Cerrar intervención de acceso');
 
+  await captureHome('enfermeria','enfermeria-activa');
   await chapter(9);
   await app('vega');
   await run('Firmar alta y continuidad de cuidados',{

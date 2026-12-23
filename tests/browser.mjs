@@ -36,6 +36,11 @@ async function operate(name, root=page) {
 try {
   const response=await page.goto(url);
   assert.ok(response.ok());
+  await page.getByRole('heading',{name:'Ecosistema hospitalario',level:1}).waitFor();
+  const portalLinks=page.locator('.portal-entry');
+  assert.equal(await portalLinks.count(),13);
+  assert.equal(new Set(await portalLinks.evaluateAll(links=>links.map(link=>link.href))).size,13);
+  await portalLinks.filter({hasText:'Hospital Operations Center'}).click();
   await page.getByRole('heading',{ name:'Hospital Operations Center',level:1 }).waitFor();
   if (process.env.SANTA_ANA_COMMIT) {
     const build=await context.request.get(new URL('deployment.json',url).href);
@@ -46,7 +51,7 @@ try {
   await page.getByLabel('Buscar especialista').fill('cirugía general');
   assert.equal(await page.getByRole('button',{name:'Dr. Mateo Mora',exact:true}).count(),0);
   const secondTab=await context.newPage();
-  await secondTab.goto(url);
+  await secondTab.goto(new URL('?app=recepcion',url).href);
   await app('recepcion',secondTab);
   await operate('Reservar cita',row('franja-vega'));
   await secondTab.getByText('Consulta · Dra. Elena Vega',{exact:true}).waitFor();
@@ -164,7 +169,7 @@ try {
   await page.getByLabel('Capa',{exact:true}).selectOption('Cámaras y sensores');
 
   const mobile=await browser.newPage({ viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2 });
-  await mobile.goto(url);
+  await mobile.goto(new URL('?app=paciente',url).href);
   await app('paciente',mobile);
   assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth),true);
   await button('Reservar cita',mobile.locator('[data-entity="franja-vega"]')).click();

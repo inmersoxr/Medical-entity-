@@ -2,6 +2,7 @@
 from collections import defaultdict
 from math import atan2, ceil, cos, hypot, pi, radians, sin, sqrt
 from pathlib import Path
+from functools import lru_cache
 import os
 from random import Random
 import sys
@@ -60,7 +61,11 @@ orange = material("Ascensores y orientación", (.616,.339,.106))
 clinical_teal = material("Vinilo verde institucional", (.046,.328,.277))
 corridor_floor = material("Pavimento de circulación", (.77,.793,.735))
 room_floor = material("Pavimento de consultorio", (.60,.73,.76))
-sterile_floor = material("Pavimento de área estéril", (.43,.61,.65))
+sterile_floor = material("Pavimento de área estéril", (.35,.53,.60))
+lobby_floor = material("Terrazo claro de admisiones", (.68,.71,.67))
+ward_floor = material("Pavimento hospitalario continuo", (.51,.68,.70))
+floor_joint = material("Junta fina de terrazo", (.48,.56,.55))
+ivory_oak = material("Roble hospitalario claro", (.56,.40,.23))
 clinical_metal = material("Acero de equipamiento", (.35,.415,.43), .23)
 screen = material("Pantalla y panel de control", (.018,.072,.091), .21, .23)
 
@@ -108,7 +113,7 @@ bpy.data.objects.remove(round_template, do_unlink=True)
 
 components_path = ROOT / "spatial/Components.blend"
 with bpy.data.libraries.load(str(components_path), link=False) as (source, destination):
-    destination.meshes = [name for name in source.meshes if name in {"wheelchair_01", "metal_office_desk"}]
+    destination.meshes = [name for name in source.meshes if name in {"wheelchair_01", "metal_office_desk", "dining_chair_02", "modern_arm_chair_01", "modern_wooden_cabinet", "potted_plant_01", "sofa_02"}]
 components = {mesh.name: mesh for mesh in destination.meshes}
 
 library = {}
@@ -453,12 +458,55 @@ def frontage(tower, level, height, center, parent, col):
                       glass,parent,col,exterior=True)
 
 
+@lru_cache(maxsize=None)
+def component_dimensions(key):
+    mesh = components[key]
+    return tuple(max(vertex.co[k] for vertex in mesh.vertices) - min(vertex.co[k] for vertex in mesh.vertices)
+                 for k in range(3))
+
+
+def furniture(key, name, parent, col, x, y, width=None, depth=None, height=None, mat=None, angle=0):
+    mesh = components[key]
+    extents = component_dimensions(key)
+    scale = tuple(value / size if value else 1 for value, size in zip((width, depth, height), extents))
+    return primitive(name, (x, y, 0), scale, mat or clinical_teal, parent, col, angle, shape=mesh)
+
+
 def staff_chair(room, col, x, y):
-    primitive("Asiento tapizado", (x,y,.46),(.49,.47,.12),clinical_teal,room,col,shape=rounded)
-    primitive("Respaldo", (x,y+.20,.71),(.46,.10,.42),clinical_teal,room,col,shape=rounded)
-    primitive("Pie central", (x,y,.23),(.17,.17,.4),clinical_metal,room,col,shape=cylinder)
-    for dx,dy in ((.23,0),(-.23,0),(0,.23),(0,-.23)):
-        bar("Base radial",(x,y),(x+dx,y+dy),.10,.053,.06,dark,room,col)
+    furniture("dining_chair_02", "Silla clínica tapizada", room, col, x, y, .49, .53, .84, angle=pi)
+
+
+def pipe(name, coordinates, size, mat, parent, col):
+    curve = bpy.data.curves.new(name, "CURVE")
+    curve.dimensions = "3D"
+    curve.bevel_depth, curve.bevel_resolution, curve.resolution_u = size, 2, 5
+    curve.use_fill_caps = True
+    spline = curve.splines.new("BEZIER")
+    spline.bezier_points.add(len(coordinates)-1)
+    for point, xyz in zip(spline.bezier_points, coordinates):
+        point.co = xyz
+        point.handle_left_type = point.handle_right_type = "AUTO"
+    curve.materials.append(mat)
+    obj = bpy.data.objects.new(name, curve)
+    obj.parent = parent
+    col.objects.link(obj)
+
+
+def inset_panel(name, points, width, thickness, mat, parent, col):
+    # Bevel a clinical panel from its silhouette so corners catch highlights in the cutaway.
+    vertices = [(x,y,z) for y in (-width/2,width/2) for x,z in points]
+    count = len(points)
+    faces = [tuple(reversed(range(count))), tuple(range(count,count*2))]
+    faces += [(i,(i+1)%count,(i+1)%count+count,i+count) for i in range(count)]
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(vertices,[],faces)
+    obj = bpy.data.objects.new(name,mesh)
+    obj.parent = parent
+    col.objects.link(obj)
+    mesh.materials.append(mat)
+    bevel = obj.modifiers.new("Borde de contacto", "BEVEL")
+    bevel.width, bevel.segments = thickness, 2
+    return obj
 
 
 def desk(room, col, x, y):
@@ -469,21 +517,30 @@ def desk(room, col, x, y):
 
 
 def bed_frame(obj, col):
-    for x in (-.43,.43):
-        bar("Riel de la camilla",(x,-.83),(x,.83),.23,.07,.10,clinical_metal,obj,col)
-        for y in (-.72,.72):
-            primitive("Rueda",(x,y,.11),(.17,.17,.20),dark,obj,col,shape=rounded)
-            primitive("Columna de cama",(x,y,.33),(.075,.075,.39),clinical_metal,obj,col)
-    primitive("Bastidor clínico",(0,0,.47),(1.07,2.12,.18),white,obj,col,shape=rounded)
-    primitive("Colchón",(0,0,.62),(.99,1.98,.18),white,obj,col,shape=rounded)
-    primitive("Sábana",(0,-.28,.72),(.98,1.37,.06),linen,obj,col,shape=rounded)
-    primitive("Almohada",(0,.61,.75),(.63,.38,.12),light,obj,col,shape=rounded)
-    for y in (-1.03,1.03):
-        primitive("Cabecero y piecera",(0,y,.57),(1.07,.12,.58),clinical_teal,obj,col,shape=rounded)
-    for x in (-.51,.51):
-        for y in (-.37,.37):
-            primitive("Soporte de baranda",(x,y,.73),(.055,.055,.28),clinical_metal,obj,col)
-        bar("Baranda abatible",(x,-.47),(x,.48),.91,.064,.07,clinical_teal,obj,col)
+    for x in (-.36,.36):
+        pipe("Bastidor curvado del carro", [(x,-.80,.14),(x,-.63,.23),(x,.58,.23),(x,.77,.14)],.032,clinical_metal,obj,col)
+        pipe("Actuador del somier", [(x,-.52,.24),(x,-.23,.31),(x,.25,.55)],.036,clinical_metal,obj,col)
+        for y in (-.71,.68):
+            wheel = primitive("Rueda con freno",(x,y,.095),(.15,.15,.078),dark,obj,col,shape=cylinder)
+            wheel.rotation_euler.y = pi/2
+    primitive("Somier articulado",(0,0,.51),(1,2.03,.115),clinical_metal,obj,col,shape=rounded)
+    primitive("Colchón",(0,-.34,.63),(.92,1.28,.16),white,obj,col,shape=rounded)
+    raised = primitive("Sección articulada",(0,.59,.715),(.92,.71,.15),white,obj,col,shape=rounded)
+    raised.rotation_euler.x = .29
+    for y in (-.84,-.39,.06):
+        primitive("Funda clínica acolchada",(0,y,.73),(.92,.46,.061),linen,obj,col,shape=rounded)
+    pillow = primitive("Almohada",(0,.66,.83),(.59,.35,.11),light,obj,col,shape=rounded)
+    pillow.rotation_euler.x = .26
+    for y,height in ((-1.01,.91),(1.01,1.05)):
+        panel=inset_panel("Panel envolvente de cama",
+                  [(-.50,.44),(.50,.44),(.51,height-.15),(.41,height),(-.41,height),(-.51,height-.15)],
+                  .10,.035,clinical_teal,obj,col)
+        panel.location.y=y
+        pipe("Asidero de cabecero", [(-.31,y,height+.01),(-.24,y,height+.07),(.24,y,height+.07),(.31,y,height+.01)],.027,clinical_metal,obj,col)
+    for x in (-.5,.5):
+        for y in (-.10,.49):
+            pipe("Baranda abatible moldeada", [(x,y-.23,.59),(x,y-.22,.80),(x,y-.14,.89),
+                   (x,y+.13,.88),(x,y+.22,.79),(x,y+.24,.60)],.029,clinical_metal,obj,col)
 
 
 def equipment(obj, kind, col):
@@ -530,8 +587,18 @@ def fixtures(parent, children, width, depth, col):
             primitive("Área sellada del quirófano",(0,0,.048),(cell_width*.95,min(3.8,depth*.45),.035),sterile_floor,obj,col)
             primitive("Mesa quirúrgica",(0,0,.81),(.69,1.94,.15),linen,obj,col,shape=rounded)
             primitive("Columna de mesa",(0,0,.39),(.47,.62,.68),clinical_metal,obj,col,shape=rounded)
-            primitive("Luminaria quirúrgica",(-.44,.34,2.31),(.56,.56,.13),white,obj,col,shape=cylinder)
-            primitive("Brazo de luminaria",(-.61,.38,2.49),(.46,.09,.08),clinical_metal,obj,col)
+            for x,y,z in ((-.43,.26,2.14),(.42,.09,2.30)):
+                mount = (-.52,.42,2.43) if x<0 else (.49,.47,2.52)
+                pipe("Suspensión articulada de luminaria", [mount,(x,y+.17,z+.18),(x,y,z+.07)],.041,clinical_metal,obj,col)
+                for position in range(5):
+                    phase=position*2*pi/5
+                    lens_x,lens_y=x+cos(phase)*.143,y+sin(phase)*.143
+                    primitive("Reflector óptico LED",(lens_x,lens_y,z),(.222,.222,.13),white,obj,col,shape=cylinder)
+                    primitive("Lente quirúrgica",(lens_x,lens_y,z-.07),(.131,.131,.038),glass_light,obj,col,shape=cylinder)
+                primitive("Empuñadura estéril",(x,y,z-.105),(.086,.086,.20),clinical_teal,obj,col,shape=cylinder)
+            if cell_width>3.1:
+                for x in (-cell_width*.46,cell_width*.46):
+                    primitive("Pantalla clínica seccionada",(x,0,.72),(.12,min(3.7,depth*.41),1.41),light,obj,col)
             primitive("Carro de instrumental",(cell_width*.29,-.48,.52),(.54,.66,1.02),white,obj,col,shape=rounded)
             fixtures(obj,[e for e in entities.values() if e["attributes"].get("parent")==key],cell_width,depth,col)
         elif kind == "Equipment":
@@ -557,7 +624,16 @@ def room_interior(tower, item, origin, width, depth, parent, col, rotation=0):
     room = anchor(key,(*origin,.17),col,parent)
     room.rotation_euler.z=rotation
     is_sterile = layout in {"theatre","sterile","imaging","lab"}
-    primitive("Piso interior",(0,0,.030),(width,depth,.06),sterile_floor if is_sterile else room_floor,room,col)
+    surface = sterile_floor if is_sterile else ward_floor if layout in {"ward","icu","nursing"} else (
+        lobby_floor if layout in {"reception","cafe","office","lift"} else room_floor)
+    primitive("Piso interior",(0,0,.030),(width,depth,.06),surface,room,col)
+    if layout in {"reception","lift","cafe"}:
+        for index in range(1,int(width/.9)):
+            x=index*.9-width/2
+            primitive("Junta de terrazo",(x,0,.061),(.012,depth,.002),floor_joint,room,col)
+        for index in range(1,int(depth/.9)):
+            y=index*.9-depth/2
+            primitive("Junta de terrazo",(0,y,.061),(width,.012,.002),floor_joint,room,col)
     parking = key.startswith(("parqueo","recarga","servicios-b"))
     if parking:
         primitive("Carril de transferencia",(0,0,.082),(width*.95,depth*.22,.028),asphalt,room,col)
@@ -595,17 +671,47 @@ def room_interior(tower, item, origin, width, depth, parent, col, rotation=0):
             primitive("Listón",((i/10-.5)*width,0,3.04),(.12,depth*.94,.27),wood,room,col)
     else:
         # Sections use low walls on the open sides so that fixtures are readable from above.
-        primitive("Tabique lateral",(width/2-.06,0,.55),(.12,depth,1.10),light,room,col)
-        primitive("Tabique posterior",(0,depth/2-.06,.67),(width,.12,1.34),light,room,col)
+        primitive("Tabique lateral",(width/2-.078,0,.58),(.15,depth,1.16),light,room,col)
+        primitive("Tabique posterior",(0,depth/2-.078,.77),(width,.15,1.54),light,room,col)
+        primitive("Pasamanos interior",(width/2-.18,0,.58),(.047,depth*.88,.064),inside,room,col,shape=rounded)
+        if layout not in {"theatre","nursing","lift","reception"} and width>2.7:
+            partition_width=width*.57
+            primitive("Tabique seccionado hacia circulación",(-width*.5+partition_width/2,-depth/2+.10,.39),
+                      (partition_width,.15,.78),light,room,col)
+            primitive("Frente de color de acceso",(-width*.5+partition_width/2,-depth/2+.018,.31),
+                      (partition_width*.83,.035,.27),inside,room,col)
         if layout in {"ward","icu","consulting","lab","imaging","theatre","emergency","nursing"}:
             primitive("Zócalo mural clínico",(0,depth/2-.13,.41),(width,.11,.65),inside,room,col)
             if width>3.7 and depth>4:
                 primitive("Paño acristalado de observación",(width*.32,depth/2-.16,1.21),(width*.28,.10,.62),glass_light,room,col)
+        if width>4.5 and depth>5.3 and layout in {"reception","office","consulting","cafe","nursing"}:
+            furniture("potted_plant_01","Maceta interior",room,col,width*.42,depth*.36,.39,.41,.72,plant)
         if layout not in {"nursing","lift","reception","theatre"}:
             primitive("Marco lateral de acceso",(-width*.38,-depth*.49,.60),(.12,.15,1.20),clinical_teal,room,col)
             primitive("Zócalo de acceso",(width*.23,-depth*.49,.073),(width*.49,.11,.11),white,room,col)
+            if width>3.1:
+                primitive("Hoja abierta",(width*.13,-depth*.43,.57),(.056,.77,1.16),
+                          clinical_teal,room,col,pi/4)
+                primitive("Carril de acceso individual",(-width*.19,-depth*.47,.096),(.86,.15,.014),
+                          inside,room,col)
         if layout in {"consulting","office"}:
             desk(room,col,-width*.19,-depth*.11)
+            if layout=="office" and width>5 and depth>5:
+                department_columns=(-width*.24,width*.25) if width>7 else (width*.16,)
+                station_rows=(depth*.28,-depth*.26) if depth>8 else (depth*.23,)
+                for x in department_columns:
+                    for y in station_rows:
+                        desk(room,col,x,y)
+                primitive("Separación baja de trabajo",(0,depth*.24,.64),(.091,depth*.42,1.25),
+                          light,room,col)
+                furniture("modern_wooden_cabinet","Archivo de administración",room,col,
+                          width*.36,depth*.42,1.08,.41,1.36,ivory_oak)
+                if width>8 and depth>8:
+                    primitive("Mesa de reuniones",(width*.22,0,.77),
+                              (1.9,1.03,.11),ivory_oak,room,col,shape=rounded)
+                    for x in (width*.22-.56,width*.22+.56):
+                        for y in (-.72,.72):
+                            staff_chair(room,col,x,y)
             if layout=="consulting":
                 primitive("Camilla de examen",(width*.25,depth*.19,.58),(.65,1.73,.22),linen,room,col,shape=rounded)
                 primitive("Soporte de camilla",(width*.25,depth*.19,.29),(.46,1.24,.52),white,room,col)
@@ -615,14 +721,39 @@ def room_interior(tower, item, origin, width, depth, parent, col, rotation=0):
             primitive("Encimera de mostrador",(-width*.22,depth*.18,1.10),(min(2.5,width*.50),.84,.10),white,room,col,shape=rounded)
             for j in range(min(3,int(width/.84))):
                 staff_chair(room,col,(j-1)*.62,-depth*.25)
+            if layout=="reception" and width>4.1 and depth>4:
+                for x in (width*.23,width*.39) if width>7 else (width*.23,):
+                    for y in (-depth*.30,-depth*.03) if depth>5 else (-depth*.32,):
+                        furniture("sofa_02","Banca de espera",room,col,x,y,
+                                  min(1.80,width*.41),.69,.87,inside,pi/2)
+                primitive("Isla de orientación",(-width*.19,-depth*.30,.43),
+                          (.58,.40,.86),ivory_oak,room,col,shape=rounded)
+            if layout=="emergency" and width>5:
+                pipe("Riel de cortina de triaje",[(width*.07,-depth*.3,1.92),(width*.06,0,1.92),
+                     (width*.08,depth*.30,1.92)],.027,clinical_metal,room,col)
+                for j in range(10):
+                    primitive("Separador plegado de triaje",(width*.06+(.065 if j%2 else -.065),
+                              (j-4.5)*min(.22,depth*.051),1.24),(.09,.17,1.25),inside,room,col)
+            if layout=="nursing" and width>4:
+                primitive("Ala de trabajo de estación",(-width*.38,depth*.01,.53),(.72,min(2.0,depth*.31),1.03),
+                          clinical_teal,room,col,shape=rounded)
+                primitive("Encimera auxiliar",(-width*.38,depth*.01,1.08),(.78,min(2.0,depth*.32),.10),
+                          white,room,col,shape=rounded)
+            if width>4.2:
+                desk(room,col,-width*.22,depth*.36)
             if layout in {"reception","emergency"} and width>4:
                 primitive("Silla de ruedas · Poly Haven CC0",(width*.34,depth*.07,0),(.88,.88,.88),clinical_metal,room,col,shape=components["wheelchair_01"])
         elif layout in {"ward","icu"}:
             for side in (-1,1):
-                primitive("Armario de hospitalización",(side*width*.4,depth*.38,.72),(.51,.48,1.36),white,room,col,shape=rounded)
+                furniture("modern_wooden_cabinet","Guardarropa de paciente",room,col,
+                          side*width*.39,depth*.38,.47,.46,1.25,white)
                 primitive("Panel de gases",(side*width*.28,depth*.44,1.17),(.60,.15,.16),clinical_teal,room,col)
             if width>4.7:
-                staff_chair(room,col,-width*.40,-depth*.24)
+                if depth>4.3:
+                    primitive("Frente clínico de cabecera",(0,depth*.45,.63),(width*.60,.068,1.16),
+                              ivory_oak,room,col)
+                furniture("modern_arm_chair_01","Sillón de acompañante",room,col,
+                          -width*.39,-depth*.24,.66,.66,.81,inside,pi/2)
                 primitive("Mesa de noche",(width*.40,-depth*.28,.35),(.41,.41,.61),wood,room,col,shape=rounded)
             if layout=="icu":
                 staff_chair(room,col,-width*.33,-depth*.28)
@@ -636,17 +767,43 @@ def room_interior(tower, item, origin, width, depth, parent, col, rotation=0):
                     if layout in {"pharmacy","logistics","sterile"}:
                         for bin in range(3):
                             primitive("Caja clasificada",(x,depth*(.14+bin*.14),z+.105),(.34,.27,.16),clinical_teal if (bin+shelf)%2 else white,room,col,shape=rounded)
-            if layout=="lab":
+            if layout=="lab" and width>4 and depth>4:
+                for x in (-width*.18,width*.15):
+                    primitive("Isla de preparación",(x,-depth*.16,.44),(.55,depth*.37,.86),clinical_teal,room,col,shape=rounded)
+                    primitive("Superficie de laboratorio",(x,-depth*.16,.88),(.73,depth*.38,.091),white,room,col)
+                    for y in (-depth*.22,-depth*.10):
+                        primitive("Soporte para muestras",(x,y,.96),(.29,.28,.066),clinical_metal,room,col)
+                        for slot in (-.075,0,.075):
+                            primitive("Vial con tapa",(x+slot,y,1.02),(.034,.034,.15),inside,room,col,shape=cylinder)
                 primitive("Analizador clínico",(width*.29,.45,1.24),(.61,.51,.48),white,room,col,shape=rounded)
                 primitive("Panel de analizador",(width*.29,.172,1.35),(.35,.045,.18),screen,room,col)
+        elif layout=="imaging" and width>4:
+            primitive("Consola de control del técnico",(-width*.28,depth*.18,.56),(1.36,.73,1.12),
+                      white,room,col,shape=rounded)
+            primitive("Cristal de observación",(-width*.24,depth*.04,1.38),(width*.36,.095,1.28),
+                      glass_light,room,col)
+            staff_chair(room,col,-width*.28,depth*.30)
         elif layout == "lift":
             for x in (-width*.21,width*.21):
                 primitive("Puerta de ascensor",(x,depth*.42,.93),(1.18,.16,1.86),clinical_metal,room,col,shape=rounded)
                 primitive("Junta central",(x,depth*.325,.93),(.02,.04,1.71),dark,room,col)
         elif layout == "cafe":
-            for x in (-width*.22,width*.22):
-                primitive("Mesa",(x,0,.68),(.91,.81,.11),wood,room,col,shape=rounded)
-                staff_chair(room,col,x,-.67)
+            if width>5 and depth>5:
+                primitive("Barra de cafetería",(-width*.22,depth*.34,.57),
+                          (min(3.4,width*.43),.83,1.09),ivory_oak,room,col,shape=rounded)
+                primitive("Cubierta de barra",(-width*.22,depth*.34,1.14),
+                          (min(3.5,width*.45),.91,.07),white,room,col,shape=rounded)
+            rows=(-depth*.31,-depth*.06,depth*.19) if depth>8.4 else (0,)
+            for x in (-width*.24,width*.23):
+                for y in rows:
+                    primitive("Mesa de cafetería",(x,y,.73),(.94,.83,.09),ivory_oak,room,col,shape=rounded)
+                    primitive("Pie de mesa",(x,y,.34),(.14,.14,.68),clinical_metal,room,col,shape=cylinder)
+                    staff_chair(room,col,x,y-.68)
+                    if depth>6:
+                        furniture("dining_chair_02","Silla de cafetería",room,col,x,y+.68,.48,.52,.83,inside)
+            if width>6 and depth>6:
+                furniture("sofa_02","Banco social tapizado",room,col,width*.35,depth*.37,
+                          1.60,.61,.82,inside)
     children = [item for item in entities.values() if item["attributes"].get("parent") == key]
     fixtures(room,children,width,depth,col)
     return room
@@ -698,24 +855,92 @@ def interior_layout(boundary, level_rooms, slab, col, tower):
     def position(x,y):
         rx,ry=(x+center[0],y+center[1])
         return rx*ca-ry*sa,rx*sa+ry*ca
-    across = min(6,max(2,2*ceil(sqrt(len(level_rooms)*width/max(depth,1))/2)))
+    def passage(name, x, y, w, d, stripe=False):
+        route = primitive(name,(*position(x,y),.197),(w,d,.055),
+                          inside if stripe else corridor_floor,slab,col,angle)
+        route["interiorDetail"] = True
+
+    def space(item,x,y,w,d,turn=0):
+        room_interior(tower,item,position(x,y),w-.09,d-.09,slab,col,angle+turn)
+
+    def row(items,y,width,depth,turn=0,offset=0):
+        if not items:
+            return
+        weights=[1.42 if item["attributes"].get("layout") in {"reception","imaging","theatre","lab","emergency"} else 1
+                 for item in items]
+        scale=width/sum(weights)
+        left=offset-width/2
+        for item,weight in zip(items,weights):
+            span=weight*scale
+            space(item,left+span/2,y,span,depth,turn)
+            left+=span
+
     if len(level_rooms)==1:
-        room_interior(tower,level_rooms[0],position(0,0),min(width,15),min(depth,14),slab,col,angle)
+        item=level_rooms[0]
+        if item["attributes"].get("layout") in {"parking","cafe","theatre","ward","icu","lab","imaging"}:
+            space(item,0,0,width,depth)
+        else:
+            room_width,room_depth=min(width,13),min(depth,12)
+            space(item,0,(depth-room_depth)/4,room_width,room_depth)
+            if depth-room_depth>1:
+                passage("Atrio de acceso",0,-depth/2+(depth-room_depth)/4,room_width,(depth-room_depth)/2)
         return
-    down=ceil(len(level_rooms)/across)
-    lane=2.20
-    pitch_x,pitch_y=(width-lane)/across,depth/down
-    route=primitive("Corredor de circulación",(*position(0,0),.167),(lane,depth,.067),corridor_floor,slab,col,angle)
-    route["interiorDetail"]=True
-    for row in range(down+1):
-        walk=primitive("Cruce del corredor",(*position(0,(row-down/2)*pitch_y),.168),(width,.65,.066),corridor_floor,slab,col,angle)
-        walk["interiorDetail"]=True
-    for i,item in enumerate(level_rooms):
-        column,row=i%across,i//across
-        wing=-1 if column<across/2 else 1
-        x=(column-(across-1)/2)*pitch_x+wing*lane/2
-        y=(row-(down-1)/2)*pitch_y
-        room_interior(tower,item,position(x,y),pitch_x-.12,pitch_y-.65,slab,col,angle)
+
+    kinds=[item["attributes"].get("layout","consulting") for item in level_rooms]
+    priority={"reception":0,"nursing":0,"theatre":0,"emergency":1,"imaging":1,"icu":1,"lab":1,"lift":2}
+    clinical_order=sorted(level_rooms,key=lambda item:priority.get(item["attributes"].get("layout"),3))
+    if len(level_rooms)<=8 and any(kind in kinds for kind in ("reception","theatre","imaging","emergency","lab","icu")):
+        # Public and restricted services occupy unequal sides of a common concourse.
+        spine = min(2.65,depth*.16)
+        rear = (depth-spine)*.58
+        front = depth-spine-rear
+        split = ceil(len(clinical_order)/2)
+        axis_y=(front-rear)/2
+        passage("Galería de acceso clínico",0,axis_y,width,spine)
+        passage("Banda de orientación clínica",0,axis_y-spine*.32,width,.115,True)
+        row(clinical_order[:split],depth/2-rear/2,width,rear)
+        row(clinical_order[split:],-depth/2+front/2,width,front,pi)
+        return
+
+    ward_spaces=[item for item in level_rooms if item["attributes"].get("layout") in {"ward","icu"}]
+    if len(ward_spaces)>=3 and len(level_rooms)<=12:
+        # A ward wraps around its central team hub with adjoining patient banks.
+        station=[item for item in level_rooms if item not in ward_spaces]
+        lane=min(2.45,depth*.15)
+        band=(depth-lane)/2
+        hub=min(4.8,width*.28) if station else 0
+        passage("Corredor de habitaciones",0,0,width,lane)
+        passage("Guía de circulación hospitalaria",0,-lane*.26,width,.095,True)
+        north=ward_spaces[::2]
+        south=ward_spaces[1::2]
+        row(north,depth/2-band/2,width-hub,band,offset=hub/2)
+        row(south,-depth/2+band/2,width,band,pi)
+        if station:
+            row(station,depth/2-band/2,hub,band,offset=(hub-width)/2)
+        return
+
+    # Clinic suites are arranged in paired banks. The transverse axis links their waiting galleries.
+    mixed=[item for item in clinical_order if item["attributes"].get("layout") not in ("consulting",None)]
+    offices=[item for item in clinical_order if item not in mixed]
+    capacity=max(2,int(width//3.5))
+    number_banks=max(2,ceil(len(level_rooms)/capacity))
+    number_banks+=number_banks%2
+    capacity=ceil(len(level_rooms)/number_banks)
+    current=0
+    ordered=mixed+offices
+    lane=min(1.95,depth/(number_banks+1)*.39)
+    bank=(depth-lane*(number_banks//2))/number_banks
+    level=-depth/2
+    for index in range(number_banks):
+        rooms=ordered[current:current+capacity]
+        current+=capacity
+        if rooms:
+            row(rooms,level+bank/2,width,bank,pi if index%2==0 else 0)
+        level+=bank
+        if index%2==0:
+            passage("Galería de consultorios",0,level+lane/2,width,lane)
+            passage("Guía de consulta externa",0,level+lane*.21,width,.10,True)
+            level+=lane
 
 
 for tower,spec in TOWERS.items():
@@ -816,26 +1041,28 @@ def detail_floor(obj):
 
 groups = defaultdict(list)
 for obj in bpy.context.scene.objects:
-    if obj.type in {"MESH","FONT"}:
+    if obj.type in {"MESH","FONT","CURVE"}:
         groups[(obj.parent,obj.data.materials[0],bool(obj.get("exterior")),detail_floor(obj))].append(obj)
 depsgraph = bpy.context.evaluated_depsgraph_get()
 export_batches = []
 for (parent,mat,exterior,floor_id),objects in groups.items():
-    vertices,faces = [],[]
+    vertices,faces,smooth = [],[],[]
     for obj in objects:
-        evaluated = obj.evaluated_get(depsgraph) if obj.type == "FONT" else None
+        evaluated = obj.evaluated_get(depsgraph) if obj.type != "MESH" or obj.modifiers else None
         mesh = evaluated.to_mesh() if evaluated else obj.data
         matrix = obj.matrix_local
         offset = len(vertices)
         vertices.extend(tuple(matrix @ v.co) for v in mesh.vertices)
         faces.extend(tuple(offset+i for i in polygon.vertices) for polygon in mesh.polygons)
+        smooth.extend(polygon.use_smooth for polygon in mesh.polygons)
         if evaluated:
             evaluated.to_mesh_clear()
-    export_batches.append((parent,mat,exterior,floor_id,objects[0].users_collection[0],vertices,faces))
+    export_batches.append((parent,mat,exterior,floor_id,objects[0].users_collection[0],vertices,faces,smooth))
 bpy.data.batch_remove(ids=[obj for objects in groups.values() for obj in objects])
-for parent,mat,exterior,floor_id,col,vertices,faces in export_batches:
+for parent,mat,exterior,floor_id,col,vertices,faces,smooth in export_batches:
     merged = bpy.data.meshes.new(mat.name)
     merged.from_pydata(vertices,[],faces)
+    merged.polygons.foreach_set("use_smooth",smooth)
     merged.materials.append(mat)
     node = bpy.data.objects.new(("Exterior · " if exterior else "")+mat.name,merged)
     node.parent = parent

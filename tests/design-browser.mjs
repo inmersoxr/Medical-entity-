@@ -16,6 +16,8 @@ const modes=[
   ['movil',{width:390,height:844}]
 ];
 const errors=[];
+const featured=['paciente','vega','recepcion','enfermeria','laboratorio','imagenologia','quirofano','farmacia',
+  'limpieza','seguridad','personal','direccion','presentador'];
 const appURL=(actor,view)=>{
   const target=new URL(url);
   target.searchParams.set('app',actor);
@@ -34,6 +36,9 @@ try {
     const context=await browser.newContext({viewport,isMobile:mode==='movil',hasTouch:mode!=='desktop'});
     const page=await context.newPage();
     page.on('pageerror',error=>errors.push(error.message));
+    await page.goto(url);
+    await page.getByRole('heading',{name:'Ecosistema hospitalario',level:1}).waitFor();
+    await shot(page,'portal-'+mode);
     for (const [actor,profile] of Object.entries(profiles).filter(([,profile])=>!profile.directoryOnly)) {
       await open(page,actor);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),mode+' · '+profile.label);
@@ -42,9 +47,7 @@ try {
         await page.locator('.canvas-message').waitFor({state:'hidden'});
         await shot(page,'direccion-desktop');
       }
-      if (actor==='enfermeria'&&mode==='tablet') await shot(page,'enfermeria-tablet');
-      if (actor==='seguridad'&&mode==='desktop') await shot(page,'seguridad-desktop');
-      if (actor==='quirofano'&&mode==='desktop') await shot(page,'quirofanos-desktop');
+      if (featured.includes(actor)) await shot(page,actor+'-'+mode);
     }
     if (mode==='movil') {
       await open(page,'paciente',0);
@@ -55,7 +58,7 @@ try {
       await page.getByText('Operación confirmada · Simular pago').waitFor();
       await open(page,'paciente');
       await page.getByRole('button',{name:'Mi código de llegada'}).waitFor();
-      await shot(page,'paciente-movil');
+      await shot(page,'paciente-cita-movil');
       await page.getByRole('button',{name:'Mi código de llegada'}).click();
       await page.getByRole('img',{name:'Código QR de llegada'}).waitFor();
     }

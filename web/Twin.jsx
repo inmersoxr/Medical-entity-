@@ -231,9 +231,9 @@ export function Twin({ world, selected, select, tower, floor, layer, overlays, s
     const center=new THREE.Vector3(0,3,14);
     const destination=new THREE.Vector3(-overviewDistance*.35,overviewDistance*.49,-overviewDistance*.89);
     const fit=floor===interior.key&&interior.status==='ready'&&!leaf&&!separate&&interior.center;
-    let spread=separate?61:floor?(leaf?11:fit?Math.max(21,interior.span*1.06):26):46;
+    let spread=separate?61:floor?(leaf?11:fit?Math.max(18,interior.span*.86):26):46;
     if (!target) spread=85;
-    const camera=project(Boolean(isometric||aerial),spread*.67);
+    const camera=project(Boolean(isometric||aerial),spread*(fit?.60:.67));
     if (target) {
       if (fit) center.fromArray(interior.center);
       else target.getWorldPosition(center);

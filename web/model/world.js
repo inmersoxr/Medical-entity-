@@ -219,6 +219,7 @@ function visible(entity, actor) {
   const attr = entity.attributes;
   const type = entity.type;
   if (attr.historical) return false;
+  if (type==='Patient'&&actor.role==='paciente') return entity.key===actor.key;
   if (type==='Staff') return canSeeStaff(actor.role,entity);
   if (type==='StaffDocument') return ['direccion','personal'].includes(actor.role);
   if (['Camera','Sensor'].includes(type)&&!['direccion','seguridad','mantenimiento'].includes(actor.role)) return false;
@@ -263,8 +264,8 @@ export function readWorld(snapshot, key) {
   }));
   if (actor.role === 'medico') {
     const identity=entities.find(item=>item.type==='Professional');
-    const office=snapshot.worlds[clinic].entities['prof-'+actor.key]?.attributes.parent;
-    if (identity&&office) identity.attributes={...identity.attributes,office};
+    const reference=snapshot.worlds[clinic].entities['prof-'+actor.key]?.attributes;
+    if (identity&&reference?.parent) identity.attributes={...identity.attributes,office:reference.parent,specialty:reference.specialty||identity.attributes.specialty};
     const availability = snapshot.worlds.centro.entities['availability-' + actor.key];
     if (availability) entities.push({ ...availability, type: 'WorldExchange', actions: [] });
   }

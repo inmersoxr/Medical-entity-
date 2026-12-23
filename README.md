@@ -1,6 +1,6 @@
 # Entity Healthcare · Clínica Santa Ana
 
-Demo navegable de un hospital con 21 perfiles, cuatro torres y un universo de datos sintéticos. La interfaz pública funciona como un sitio estático. Los roles representan capacidades del escenario, con filtros y validación de comandos, y pueden alternarse desde **Cambiar aplicación**.
+Demo navegable de un hospital con 21 perfiles, cuatro torres y un universo de datos sintéticos. La interfaz pública funciona como un sitio estático. Los roles representan capacidades del escenario, con filtros y validación de comandos, y pueden abrirse desde el portal inicial o desde **Cambiar aplicación**. Cada aplicación tiene un enlace estable con el parámetro `app`; una invitación de ensayo compartido mantiene fija la identidad asignada.
 
 ## Arranque y verificación
 
@@ -80,3 +80,10 @@ La envolvente y las anclas se sirven en `media/santa-ana.glb`. Los interiores se
 La Torre II conserva farmacia y recepción en planta baja y consultorios en sus plantas altas. El tercer piso incorpora los espacios documentados 301, 302 y sala de espera. Las distribuciones restantes y la asignación de recursos representan el hospital demostrativo, manteniendo la implantación exterior y las ubicaciones del circuito de Ana. [Resolución municipal](https://www.cuenca.gob.ec/node/6729) · [Levantamiento de la tercera planta](https://dspace.uazuay.edu.ec/bitstream/datos/15640/1/21156.pdf#page=26)
 
 En Seguridad, selecciona una torre, un piso y su cámara. La captura, las observaciones normalizadas y sus posiciones locales son sintéticas. Los recuadros, marcadores e incidencias se construyen sobre registros de Entity. Para verificar el sitio compilado ejecuta `node tests/twin-browser.mjs` y `node tests/ana-browser.mjs`. `tests/design-browser.mjs` guarda capturas en `.runtime/design`.
+
+
+### Revisión visual y biblioteca de interiores
+
+`node tests/design-browser.mjs` captura el portal y las trece aplicaciones principales en escritorio, tableta y móvil. Con `SANTA_ANA_CAPTURES=.runtime/design`, `node tests/ana-browser.mjs` también captura las aplicaciones con registros creados durante el ensayo. Para capturar las tipologías adicionales en el visor, ejecuta `SANTA_ANA_TYPOLOGIES=1 node tests/twin-browser.mjs`.
+
+`spatial/Components.blend` incorpora además cinco mallas adaptadas de Poly Haven en CC0 1.0. Se simplificaron y se acabaron con materiales de la clínica. [Silla de consulta](https://polyhaven.com/a/dining_chair_02) · [Sillón de acompañamiento](https://polyhaven.com/a/modern_arm_chair_01) · [Armario](https://polyhaven.com/a/modern_wooden_cabinet) · [Maceta](https://polyhaven.com/a/potted_plant_01) · [Sofá de sala de espera](https://polyhaven.com/a/sofa_02)

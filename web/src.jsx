@@ -1,7 +1,7 @@
 import QRCode from 'qrcode';
 import React, { lazy, Suspense, useEffect, useMemo, useState } from 'react';
-import { Activity, ArrowLeft, ArrowRight, ArrowUpRight, BedDouble, Building2, CalendarDays, ChevronRight, CircleDot,
-  ClipboardCheck, Cross, Film, Grid2X2, House, Layers, MapPin, Menu, Package, Radio, Search, Shield, Stethoscope, Users } from 'lucide-react';
+import { Activity, ArrowLeft, ArrowRight, ArrowUpRight, BedDouble, Bell, Building2, CalendarDays, ChevronRight, CircleDot,
+  ClipboardCheck, Cross, Film, Grid2X2, Heart, House, Layers, MapPin, Menu, Package, Radio, Search, Shield, Stethoscope, UserRound, Users } from 'lucide-react';
 import { localTransport } from './model/transport.js';
 import { sharedTransport } from './model/shared-transport.js';
 import { activeMembership, startingApp, SessionPanel, Presentation } from './Session.jsx';
@@ -12,7 +12,9 @@ import { PersonnelHome,StaffProfile } from './ui/Personnel.jsx';
 import { SecurityMonitor } from './ui/SpatialFeeds.jsx';
 import { SpatialContext } from './ui/SpatialContext.jsx';
 import { relatedAt, spatialAnchor, spatialPath, spatialWorld } from './ui/locations.js';
+import {AppPortal, appHref} from './ui/AppPortal.jsx';
 import './style.css';
+import './product.css';
 
 const Twin = lazy(() => import('./Twin.jsx').then(module => ({ default:module.Twin })));
 const types = {
@@ -163,7 +165,8 @@ function TaskBoard(props) {
 function Specialists({ items, world, open, act, busy }) {
   const professionals = items.filter(item => item.type === 'ProfessionalReference').slice(0,12);
   return <div className="doctor-grid">{professionals.map(item => <article className="doctor-card" key={item.key} data-entity={item.key}>
-    <div className="doctor-icon"><Stethoscope size={25}/></div>
+    <div className="doctor-icon">{item.attributes.world==='vega'?
+      <img src={import.meta.env.BASE_URL+'media/elena-vega.webp'} alt=""/>:<Stethoscope size={25}/>}</div>
     <span className="tile-type">Perfil de demostración</span>
     <button className="record-link" onClick={() => open(item.key)}>{item.attributes.name}<ArrowUpRight size={16}/></button>
     <p>{item.attributes.specialty} · Consultorios, Torre I</p>
@@ -197,10 +200,20 @@ function Dashboard({world,chooseApp,navigate,open,locate}) {
   const capacity=beds.length;
   const percent=total=>capacity?Math.round(total/capacity*100):0;
   const others=capacity-occupied-availability;
-  const bedUnits=Map.groupBy(beds,item=>item.attributes.parent);
-  const unitStats=[...bedUnits].map(([id,items])=>[id,
-    Math.round(items.filter(item=>['ocupada','atendida'].includes(item.state.status)).length/items.length*100)
-  ]);
+  const rooms=new Map(data('Room').map(item=>[item.key,item]));
+  const critical=beds.filter(item=>/intensiv|intermedi/i.test(rooms.get(item.attributes.parent)?.attributes.name||''));
+  const ward=beds.filter(item=>!critical.includes(item));
+  const theaters=data('OperatingRoom').filter(item=>!item.attributes.virtual);
+  const imaging=data('Equipment').filter(item=>item.attributes.department==='imagenologia');
+  const officeKeys=new Set(data('Appointment').filter(item=>['en consulta','consulta abierta'].includes(item.state.status)).map(item=>item.attributes.parent));
+  const units=[
+    ['Hospitalización','sala',ward,item=>['ocupada','atendida'].includes(item.state.status)],
+    ['Cuidados intensivos','uci',critical,item=>['ocupada','atendida'].includes(item.state.status)],
+    ['Quirófanos','cirugia',theaters,item=>['ocupado','ocupada','en uso','en curso'].includes(item.state.status)],
+    ['Consulta externa','consulta-304',data('ConsultingOffice'),item=>officeKeys.has(item.key)],
+    ['Imagenología','diagnostico',imaging,item=>['ocupado','en uso','en estudio'].includes(item.state.status)]
+  ];
+  const unitStats=units.map(([label,id,items,used])=>[label,id,items.length?Math.round(items.filter(used).length/items.length*100):0]);
   const period=world.periods?.[days];
   const currentDate=world.clock?.at.slice(0,10);
   const spatialIndex=new Map(world.entities.map(item=>[item.key,item]));
@@ -236,23 +249,23 @@ function Dashboard({world,chooseApp,navigate,open,locate}) {
         ['total',BedDouble,capacity,'Camas totales','Capacidad del campus'],
         ['occupied',BedDouble,occupied,'Ocupadas',percent(occupied)+' %'],
         ['available',BedDouble,availability,'Disponibles',percent(availability)+' %'],
-        ['attention',Layers,others,'Otras condiciones','Reservas y preparación']
+        ['attention',Layers,others,'No disponibles','Reservas y preparación']
       ].map(([tone,Icon,count,label,detail])=><button key={label} data-tone={tone} onClick={()=>activeMembership()?navigate(0):chooseApp('admisiones')}>
         <Icon size={26}/><span><strong>{count}</strong><span>{label}</span><small>{detail}</small></span>
       </button>)}
     </div>
     {!wide&&<section className="panel unit-capacity">
       <header><h2>Ocupación por unidad</h2></header>
-      {unitStats.map(([id,percent])=><div key={id} className="unit-meter">
-        <button onClick={()=>locate(id)}>{spatialIndex.get(id)?.attributes.name??id}</button><strong>{percent} %</strong>
-        <meter min="0" max="100" value={percent} aria-label={'Ocupación de '+(spatialIndex.get(id)?.attributes.name??id)}/>
+      {unitStats.map(([label,id,percent])=><div key={id} className="unit-meter">
+        <button onClick={()=>locate(id)}>{label}</button><strong>{percent} %</strong>
+        <meter min="0" max="100" value={percent} aria-label={'Ocupación de '+label}/>
       </div>)}
     </section>}
     <div className="hoc-spatial">
-      {wide?<Campus {...{world,tower,setTower,floor,setFloor,layer,setLayer,selection}} locate={preview} choose={setSelection}/> :
+      {wide?<Campus compact {...{world,tower,setTower,floor,setFloor,layer,setLayer,selection}} locate={preview} choose={setSelection}/> :
         <button className="campus-poster" onClick={()=>navigate('gemelo')}><img src={import.meta.env.BASE_URL+'media/campus-santa-ana.webp'} alt="Complejo de las cuatro torres"/><span><Building2 size={20}/> Gemelo digital <ChevronRight size={18}/></span></button>}
       <section className="panel hoc-context">
-        <header><span className="shortcut-icon"><Building2 size={19}/></span><div><small>Contexto del campus</small><h2>{selected?.attributes.name||'Clínica Santa Ana'}</h2></div></header>
+        <header><span className="shortcut-icon"><Building2 size={19}/></span><div><small>{spatialPath(spatialIndex,selection).filter(item=>['Tower','Floor'].includes(item.type)).reverse().map(item=>item.attributes.name).join(' · ')||'Contexto del campus'}</small><h2>{selected?.attributes.name||'Clínica Santa Ana'}</h2></div></header>
         <div className="hoc-context-body">
           <Status value={selected?.state.status}/>
           {selected?.state.capacity>0&&<p><strong>{selected.state.occupiedBeds}</strong> camas ocupadas de {selected.state.capacity}</p>}
@@ -264,14 +277,6 @@ function Dashboard({world,chooseApp,navigate,open,locate}) {
         </div>
       </section>
     </div>
-    <section className="panel staffing-overview">
-      <header><div><h2><Users size={18}/> Personal y cobertura</h2><small>{activeStaff.size} en servicio · {staff.length} personas registradas</small></div>
-        <button className="outline" onClick={()=>navigate('personal')}>Explorar personal<ArrowRight size={16}/></button></header>
-      <div>{[...staffByTower].map(([key,entries])=><button key={key}
-        onClick={()=>key?locate(key,'Personal'):navigate('personal')}>
-        <strong>{entries.length}</strong><small>{spatialIndex.get(key)?.attributes.name||'Sin torre asignada'}</small>
-      </button>)}</div>
-    </section>
     <div className="hoc-lower">
       {period&&<section className="panel hoc-list"><header><h2><Activity size={18}/> Actividad del período</h2></header>
         {[
@@ -289,6 +294,14 @@ function Dashboard({world,chooseApp,navigate,open,locate}) {
         {!activeMembership()&&<button onClick={()=>chooseApp('quirofano')}><span>Abrir coordinación quirúrgica</span><ArrowRight size={16}/></button>}
       </section>
     </div>
+    <section className="panel staffing-overview">
+      <header><div><h2><Users size={18}/> Personal y cobertura</h2><small>{activeStaff.size} en servicio · {staff.length} personas registradas</small></div>
+        <button className="outline" onClick={()=>navigate('personal')}>Explorar personal<ArrowRight size={16}/></button></header>
+      <div>{[...staffByTower].map(([key,entries])=><button key={key}
+        onClick={()=>key?locate(key,'Personal'):navigate('personal')}>
+        <strong>{entries.length}</strong><small>{spatialIndex.get(key)?.attributes.name||'Sin torre asignada'}</small>
+      </button>)}</div>
+    </section>
   </div>;
 }
 function FinanceSummary({ world }) {
@@ -299,7 +312,7 @@ function FinanceSummary({ world }) {
       .map(([label,value]) => <div key={label}><span>{label}</span><strong>{value}</strong></div>)}
   </div>;
 }
-function Campus({ world, locate, selection, choose, tower, setTower, floor, setFloor, layer, setLayer, observation, observations, onObservation }) {
+function Campus({ world, locate, selection, choose, tower, setTower, floor, setFloor, layer, setLayer, observation, observations, onObservation, compact=false }) {
   const [separate,setSeparate] = useState(false);
   const [aerial,setAerial] = useState(false);
   const [projection,setProjection] = useState('auto');
@@ -319,9 +332,21 @@ function Campus({ world, locate, selection, choose, tower, setTower, floor, setF
     if (tower && !isCampusAnchor(item) && !path.some(entry=>entry.key===tower)) return false;
     return item.attributes.name.toLowerCase().includes(spaceQuery.trim().toLowerCase());
   });
-  return <section className="panel twin-panel">
+  const towerChoices=world.entities.filter(item=>item.type==='Tower');
+  const floorChoices=world.entities.filter(item=>item.type==='Floor'&&item.attributes.parent===tower).sort((a,b)=>b.attributes.elevation-a.attributes.elevation);
+  return <section className={'panel twin-panel'+(compact?' twin-compact':'')}>
     <header><div><h2>Gemelo digital</h2><small>Cuenca · Cuatro torres · Implantación referencial</small></div><button className="outline" aria-pressed={aerial} onClick={() => setAerial(!aerial)}>{aerial ? 'Vista en perspectiva' : 'Vista aérea'}</button></header>
-    <nav className="spatial-breadcrumb" aria-label="Ubicación actual">
+    {compact&&<div className="twin-compact-tools">
+      <label><span>Torre</span><select aria-label="Torre" value={tower} onChange={event=>{setTower(event.target.value);setFloor('');choose(event.target.value);}}>
+        <option value="">Campus</option>{towerChoices.map(item=><option value={item.key} key={item.key}>{item.attributes.name}</option>)}
+      </select></label>
+      {tower&&<label><span>Piso</span><select aria-label="Piso" value={floor} onChange={event=>{setFloor(event.target.value);choose(event.target.value||tower);}}>
+        <option value="">Edificio</option>{floorChoices.map(item=><option value={item.key} key={item.key}>{item.attributes.name}</option>)}
+      </select></label>}
+      <div aria-label="Capas rápidas">{['Ocupación','Actividad clínica','Equipamiento','Mantenimiento','Seguridad'].filter(name=>Object.hasOwn(layers,name)).map(name=>
+        <button key={name} aria-pressed={layer===name} onClick={()=>setLayer(name)}><span>{layer===name?'✓':''}</span>{name}</button>)}</div>
+    </div>}
+    {!compact&&<><nav className="spatial-breadcrumb" aria-label="Ubicación actual">
       <button onClick={()=>{setTower('');setFloor('');choose('');}}>Campus</button>
       {tower&&<><ChevronRight size={14}/><button onClick={()=>{setFloor('');choose(tower);}}>{entities.get(tower)?.attributes.name}</button></>}
       {floor&&<><ChevronRight size={14}/><button onClick={()=>choose(floor)}>{entities.get(floor)?.attributes.name}</button></>}
@@ -346,7 +371,7 @@ function Campus({ world, locate, selection, choose, tower, setTower, floor, setF
     <details className="layer-options"><summary>Combinar capas</summary><div>
       {Object.keys(layers).map(name=><label key={name}><input type="checkbox" disabled={name===layer}
         checked={name===layer||overlays.includes(name)} onChange={()=>setOverlays(current=>current.includes(name)?current.filter(item=>item!==name):[...current,name])}/>{name}</label>)}
-    </div></details>
+    </div></details></>}
     <Suspense fallback={<div className="canvas"><p className="empty">Cargando visor…</p></div>}>
       <Twin world={world} selected={selection} select={key => {
         const item = world.entities.find(e => e.key === key);
@@ -357,14 +382,14 @@ function Campus({ world, locate, selection, choose, tower, setTower, floor, setF
         else locate(key);
       }} tower={tower} floor={floor} layer={layer} overlays={overlays} separate={separate} aerial={aerial} isometric={isometric} {...{observation,observations}}/>
     </Suspense>
-    <div className="spatial-legend" aria-label="Estados del mapa">
+    {!compact&&<><div className="spatial-legend" aria-label="Estados del mapa">
       <span><i data-tone="active"/>Disponible</span><span><i data-tone="reserved"/>Reservado</span>
       <span><i data-tone="occupied"/>Ocupado</span><span><i data-tone="attention"/>Requiere atención</span>
     </div>
     <footer><span><MapPin size={15}/> Campus Santa Ana{aerial && ' · Norte arriba'}</span>
       <input aria-label="Buscar espacio o equipo" placeholder="Buscar espacio o equipo" value={spaceQuery} onChange={event=>setSpaceQuery(event.target.value)}/>
       <select aria-label="Localizar entidad" value={spaces.some(item=>item.key===selection)?selection:''} onChange={e => { if(e.target.value) locate(e.target.value); }}>
-        <option value="">Seleccionar espacio o equipo</option>{spaces.map(e => <option key={e.key} value={e.key}>{e.attributes.name}</option>)}</select></footer>
+        <option value="">Seleccionar espacio o equipo</option>{spaces.map(e => <option key={e.key} value={e.key}>{e.attributes.name}</option>)}</select></footer></>}
   </section>;
 }
 function AppMenu({ current, choose, close }) {
@@ -385,6 +410,7 @@ function AppMenu({ current, choose, close }) {
 function App() {
   const [membership,setMembership] = useState(activeMembership);
   const [localActor,setActor] = useState(() => startingApp || (Object.hasOwn(profiles,sessionStorage.getItem('santa-ana.actor')) ? sessionStorage.getItem('santa-ana.actor') : 'direccion'));
+  const [atPortal,setAtPortal]=useState(()=>!startingApp && !location.search && !location.hash);
   const [sessionPanel,showSession] = useState(() => new URLSearchParams(location.hash.slice(1)).has('join'));
   const actor = membership?.actor || localActor;
   const transport = useMemo(() => membership ? sharedTransport(membership.endpoint,membership) : localTransport,[membership]);
@@ -412,13 +438,14 @@ function App() {
   const campus=useMemo(()=>world?spatialWorld(world):null,[world]);
   const spatialIndex=useMemo(()=>new Map(campus?.entities.map(item=>[item.key,item])??[]),[campus]);
   useEffect(() => {
+    if (atPortal&&!membership) return;
     let current = true;
     const refresh = () => transport.world(actor).then(data => { if(current) setWorld(data); })
       .catch(error => { if(current) announce({ error:true,text:error.message }); });
     refresh();
     const unsubscribe = transport.subscribe(refresh);
     return () => { current=false;unsubscribe(); };
-  },[actor,transport]);
+  },[actor,transport,atPortal,membership]);
   useEffect(() => {
     let current = true;
     if (selection) transport.entity(actor,selection).then(data => { if(current) setDetails(data); })
@@ -457,7 +484,7 @@ function App() {
     target.hash='';
     target.searchParams.set('app',value?.actor || localActor);
     history.replaceState(null,'',target);
-    setWorld(null);setMembership(value);showSession(false);navigate('inicio');
+    setAtPortal(false);setWorld(null);setMembership(value);showSession(false);navigate('inicio');
   }
   function chooseApp(next, destination='inicio', locationKey='') {
     if (membership) { setInviteFor(next);showSession(true); return; }
@@ -509,6 +536,7 @@ function App() {
   }
 
   const session = sessionPanel && <SessionPanel {...{membership,transport,connect,inviteFor}} close={()=>showSession(false)} refresh={()=>transport.world(actor).then(setWorld)}/>;
+  if (atPortal&&!membership) return <><AppPortal openSession={()=>showSession(true)}/>{session}</>;
   if (!world) return <main className="loading"><Activity size={26}/><h1>Clínica Santa Ana</h1><p>{notice?.text || 'Abriendo el escenario institucional…'}</p>
     <button className="outline" onClick={()=>showSession(true)}>Sesión compartida</button>{session}</main>;
   const role = world.role;
@@ -533,13 +561,29 @@ function App() {
   const selectedLocation = selected && spatialAnchor(spatialIndex,selected.key);
   const locationPath=selectedLocation ? spatialPath(spatialIndex,selected.key).filter(item=>['Room','Floor','Tower'].includes(item.type)).reverse() : [];
   const primaryNav=sections.slice(0,2);
+  const mobileKeys={medico:[0,0],enfermeria:['inicio',0],direccion:[0,3],limpieza:[0,'gemelo']};
+  const tabNames={medico:['Agenda','Pacientes'],recepcion:['Llegadas','Caja'],enfermeria:['Pacientes','Tareas'],
+    laboratorio:['Muestras','Resultados'],imagenologia:['Órdenes','Equipos'],quirofano:['Agenda','Salas'],
+    farmacia:['Recetas','Inventario'],limpieza:['Tareas','Mapa'],seguridad:['Monitoreo','Incidencias'],
+    personal:['Directorio','Turnos'],direccion:['Indicadores','Alertas']};
   const mobileNav=role==='presentador' ? [] : primaryNav;
+  const persona=role==='paciente'&&world.entities.find(item=>item.type==='Patient'&&item.key===actor);
+  const profileStaff=role==='enfermeria'&&world.entities.find(item=>item.key==='enf-santos');
+  const avatar=actor==='paciente'?'ana-martinez':actor==='vega'?'elena-vega':profileStaff?.attributes.portrait?.replace(/\.webp$/,'');
+  const roleCaption={paciente:'Mi Santa Ana',medico:'Portal Médico',enfermeria:'Enfermería',limpieza:'Operaciones',
+    mantenimiento:'Operaciones',logistica:'Operaciones',direccion:'HOC · Dirección'}[role]||world.label;
+  const notifications=world.entities.some(item=>['Notification','Reminder'].includes(item.type));
   const listProps = { items:rows,world,open:choose,act,busy };
   const recordDetail = selected && <div className={view==='gemelo'?'drawer-backdrop spatial-detail':'drawer-backdrop'} onClick={event => {if(event.target === event.currentTarget) choose('');}}>
       <aside className="drawer" role="dialog" aria-modal={view!=='gemelo'} aria-label="Detalle">
         <button className="outline" onClick={() => choose('')}><ArrowLeft size={16}/> Cerrar ficha</button>
         <span className="eyebrow">{selected.type === 'ProfessionalReference' || selected.type === 'Professional' ? 'Perfil de demostración' : types[selected.type] || selected.type}</span><h2>{selected.attributes.name}</h2><Status value={selected.state.status}/>
+        {selected.type==='Patient'&&selected.key==='paciente'&&<img className="record-portrait" src={import.meta.env.BASE_URL+'media/ana-martinez.webp'} alt="Retrato ficticio de Ana Martínez"/>}
+        {['Professional','ProfessionalReference'].includes(selected.type)&&['vega','prof-vega'].includes(selected.attributes.world||selected.key)&&
+          <img className="record-portrait" src={import.meta.env.BASE_URL+'media/elena-vega.webp'} alt="Retrato ficticio de Elena Vega"/>}
         <p>{recordMeta(selected,world) || selected.attributes.summary}</p>
+        {role==='paciente'&&selected.type==='Patient'&&<><button className="outline" onClick={()=>navigate(3)}><ClipboardCheck size={16}/> Mis documentos</button>
+          <button className="outline" onClick={()=>setSidebar(!sidebar)}><Menu size={16}/> Navegación y sesión</button></>}
         <Actions item={selected} act={act} busy={busy}/>
         {role==='paciente'&&selected.state.code&&<QrCode code={selected.state.code} title={{Prescription:'Código QR de retiro',VisitGrant:'Código QR de visita'}[selected.type] || 'Código QR de llegada'}/>}
         {selected.state.payment==='rechazado'&&<p>El intento simulado fue rechazado. Puedes volver a pagar.</p>}
@@ -597,9 +641,10 @@ function App() {
             <strong>{event.type.replace(/^healthcare\./,'').replaceAll('_',' ')}</strong><small>{event.source} · {new Date(event.occurred_at).toLocaleTimeString('es-EC',{hour:'2-digit',minute:'2-digit'})}</small>
           </div>)}</div> : <p className="empty">Registro inicial del escenario.</p>}</>}
       </aside></div>;
-  return <div className="layout">
+  return <div className={'layout role-'+role} data-view={view}>
     <aside className={'sidebar ' + (sidebar ? 'open' : '')}>
-      <button className="brand" onClick={()=>membership?navigate('inicio'):chooseApp('direccion')} aria-label="Portal Santa Ana"><div className="logo"><Mark size={23}/></div><span>Clínica Santa Ana<small>ENTITY HEALTHCARE</small></span></button>
+      {membership?<button className="brand" onClick={()=>navigate('inicio')}><Mark size={30}/><span>Clínica Santa Ana<small>Entity Healthcare</small></span></button>:
+        <a className="brand" href={appHref()} aria-label="Portal Santa Ana"><Mark size={34}/><span>Clínica<br/>Santa Ana<small>Entity Healthcare</small></span></a>}
       {!membership && <button className="switch-button" onClick={() => showApps(true)}><Grid2X2 size={17}/> Cambiar aplicación <ChevronRight size={15}/></button>}
       {!membership && actor!=='presentador' && <button className="studio-link" onClick={()=>chooseApp('presentador')}><Film size={17}/> Presentation Studio</button>}
       <button className="switch-button" onClick={()=>{setInviteFor(undefined);showSession(true);}}>Sesión compartida <ChevronRight size={15}/></button>
@@ -610,6 +655,8 @@ function App() {
           const NavIcon=sectionIcon(label);
           return <button className={view===index?'nav-active':''} aria-current={view===index?'page':undefined} key={label} onClick={()=>navigate(index)}><NavIcon size={16}/>{label}</button>;
         })}
+        {!membership&&role==='recepcion'&&<a className="cross-app-link" href={appHref('admisiones')}><BedDouble size={16}/> Admisiones y estancias</a>}
+        {!membership&&role==='admisiones'&&<a className="cross-app-link" href={appHref('recepcion')}><CalendarDays size={16}/> Recepción y llegadas</a>}
         {role==='direccion' && <button className={view==='personal'?'nav-active':''} onClick={()=>navigate('personal')}><Users size={16}/> Personal hospitalario</button>}
         {role!=='presentador' && <button className={view==='gemelo'?'nav-active':''} aria-current={view==='gemelo'?'page':undefined} onClick={()=>navigate('gemelo')}><Building2 size={16}/> Gemelo digital</button>}
         {['direccion','seguridad'].includes(role) && <button className={view === 'espacial' ? 'nav-active' : ''} onClick={() => navigate('espacial')}><Radio size={16}/> Spatial Intelligence</button>}
@@ -623,7 +670,15 @@ function App() {
     </aside>
     <main className={'main main-'+role}>
       <div className="topbar"><button className="mobile-menu" aria-label="Abrir menú" onClick={() => setSidebar(!sidebar)}><Menu size={21}/></button>
-        <span className="desktop-context">Clínica Santa Ana</span><ChevronRight className="desktop-context" size={14}/><span className="mobile-identity"><Mark/><strong>Clínica<br/>Santa Ana</strong></span><span className="desktop-context">{sectionName || (view === 'gemelo' ? 'Gemelo digital' : view==='espacial'?'Spatial Intelligence':view==='personal'?'Personal':'Inicio')}</span>
+        <span className="desktop-context">Clínica Santa Ana</span><ChevronRight className="desktop-context" size={14}/><span className="mobile-identity"><Mark/><span><strong>Clínica<br/>Santa Ana</strong><small>{roleCaption}</small></span></span><span className="desktop-context">{sectionName || (view === 'gemelo' ? 'Gemelo digital' : view==='espacial'?'Spatial Intelligence':view==='personal'?'Personal':'Inicio')}</span>
+        {['paciente','medico','enfermeria','limpieza','direccion'].includes(role)&&
+          <button className="header-icon notifications" aria-label={role==='paciente'?'Recordatorios':'Avisos'}
+            onClick={()=>role==='direccion'?navigate(3):role==='paciente'?navigate(1,'Reminder'):role==='medico'?navigate(0,'Notification'):navigate(0)}>
+            <Bell size={19}/>{notifications&&<i/>}</button>}
+        {avatar&&<button className="header-avatar" aria-label={actor==='paciente'?'Perfil de Ana Martínez':actor==='vega'?'Mi práctica':'Personal del turno'}
+          onClick={()=>role==='paciente'?(persona?choose(persona.key):navigate(3)):role==='medico'?navigate(1):profileStaff&&choose(profileStaff.key)}>
+          <img src={import.meta.env.BASE_URL+'media/'+avatar+'.webp'} alt=""/>
+        </button>}
         <button className="mobile-switch" aria-label={membership?'Sesión compartida':'Cambiar aplicación'} onClick={() => membership ? showSession(true) : showApps(true)}><Grid2X2 size={20}/></button>
         <span className="demo-label">Datos simulados</span></div>
       <div className="heading"><div><span className="eyebrow"><i/>{role === 'medico' ? 'PRÁCTICA PROFESIONAL' : profiles[actor].group.toUpperCase()}</span>
@@ -635,7 +690,7 @@ function App() {
       {notice && <div className={'notice ' + (notice.error ? 'error' : 'success')} role={notice.error ? 'alert' : 'status'}>{notice.text}</div>}
       {dashboard && <Dashboard world={world} chooseApp={chooseApp} navigate={navigate} open={choose} locate={locate}/>}
       {(role==='direccion'&&view==='personal'||role==='personal'&&['inicio',0].includes(view)) && <PersonnelHome world={world} open={choose}/>}
-      {view==='inicio' && !['direccion','presentador','seguridad','personal'].includes(role) && <WorkspaceHome {...{world,navigate,locate}} open={choose}/>}
+      {view==='inicio' && !['direccion','presentador','seguridad','personal'].includes(role) && <WorkspaceHome {...{world,navigate,locate,chooseApp}} shared={Boolean(membership)} open={choose}/>}
       {role === 'finanzas' && view === 0 && <FinanceSummary world={world}/>}
       {view === 'gemelo' && <div className={'spatial-layout'+(recordDetail?' with-context':'')}>
         <Campus world={campus} locate={locate} selection={selection} choose={choose} {...{tower,setTower,floor,setFloor,layer,setLayer}}/>
@@ -669,13 +724,16 @@ function App() {
     </main>
     <nav className="mobile-tabs" aria-label="Accesos desde el teléfono">
       <button aria-current={view==='inicio'?'page':undefined} onClick={()=>navigate('inicio')}><House size={20}/> Inicio</button>
-      {role==='paciente'&&<><button aria-current={view===1?'page':undefined} onClick={()=>navigate(1)}><CalendarDays size={20}/> Citas</button><button aria-current={[2,3].includes(view)?'page':undefined} onClick={()=>navigate(2)}><Activity size={20}/> Mi salud</button></>}
+      {role==='paciente'&&<><button aria-current={view===1?'page':undefined} onClick={()=>navigate(1)}><CalendarDays size={20}/> Citas</button><button aria-current={[2,3].includes(view)?'page':undefined} onClick={()=>navigate(2)}><Heart size={20}/> Mi salud</button></>}
       {role!=='paciente'&&mobileNav.map(([name],index)=>{
         const TabIcon=sectionIcon(name);
-        return <button key={name} aria-current={view===index?'page':undefined} onClick={()=>navigate(index)}><TabIcon size={20}/>{role==='paciente'?['Médicos','Citas'][index]:name}</button>;
+        const destination=mobileKeys[role]?.[index]??index;
+        const filter=role==='medico'&&index===1?'Episode':'';
+        const selectedTab=destination===view&&kind===filter&&!(view==='inicio'&&role==='enfermeria');
+        return <button key={name} aria-current={selectedTab?'page':undefined} onClick={()=>navigate(destination,filter)}><TabIcon size={20}/>{tabNames[role]?.[index]||name}</button>;
       })}
-      {role!=='presentador' && <button aria-current={view==='gemelo'?'page':undefined} onClick={()=>navigate('gemelo')}><MapPin size={20}/> {role==='paciente'?'Orientación':'Campus'}</button>}
-      <button aria-expanded={sidebar} onClick={()=>setSidebar(!sidebar)}><Menu size={20}/> Más</button>
+      {!['presentador','paciente','medico','enfermeria','limpieza','direccion'].includes(role) && <button aria-current={view==='gemelo'?'page':undefined} onClick={()=>navigate('gemelo')}><MapPin size={20}/> Campus</button>}
+      <button aria-expanded={sidebar} onClick={()=>role==='paciente'&&persona?choose(persona.key):setSidebar(!sidebar)}>{['paciente','limpieza'].includes(role)?<UserRound size={20}/>:<Menu size={20}/>} {['paciente','limpieza'].includes(role)?'Perfil':'Más'}</button>
     </nav>
     {session}
     {applications && <AppMenu current={actor} choose={chooseApp} close={() => showApps(false)}/>}

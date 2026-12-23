@@ -47,6 +47,25 @@ try {
   await page.screenshot({path:dest+'/gemelo-hospitalizacion.png',animations:'disabled'});
   assert.deepEqual(loaded,['p3-1.glb','p4-3.glb']);
 
+  if (process.env.SANTA_ANA_TYPOLOGIES) {
+    const views=[
+      ['recepcion','entrada'],['consultorio','consulta-304'],['hospitalizacion','habitacion-demo-4-4-1'],
+      ['cuidados-intensivos','uci'],['imagenologia','diagnostico'],['laboratorio','laboratorio-t3'],
+      ['farmacia','farmacia-t2'],['administracion','gestion'],['cafeteria','cafeteria-panoramica'],
+      ['estacionamiento','parqueo-b1']
+    ];
+    for (const [name,key] of views) {
+      const route=new URL(base);
+      route.searchParams.set('app','direccion');
+      route.searchParams.set('vista','gemelo');
+      route.searchParams.set('ubicacion',key);
+      await page.goto(route.href);
+      await detail().waitFor();
+      await floorReady();
+      await page.screenshot({path:dest+'/gemelo-'+name+'.png',animations:'disabled'});
+    }
+  }
+
   await open('seguridad','espacial');
   await page.getByLabel('Fuente espacial').selectOption('camaraqx');
   await floorReady();
