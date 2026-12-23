@@ -143,3 +143,7 @@ En pantallas estrechas la ficha del espacio aparece debajo del lienzo. Los enlac
 Piloto de la habitación 301, Torre I. Distribución demostrativa de cuatro camas con vínculos al catálogo. Se revisaron el encuentro del mostrador con el tabique, una cabecera sobre vidrio, la orientación de las sillas, las puertas, los pasamanos y la visibilidad del mobiliario al ocultar la fachada. La vista cenital conserva todos los muros.
 
 Blender 4.3.2, Cycles, 1600 × 1600. La comprobación de 1275 objetos geométricos pasó con los límites descritos en la revisión. Se verificó acceso peatonal a cuatro camas y npm test pasó 24 pruebas. La comparación visual con la imagen del chat aún muestra diferencias en el perfil exterior, el control central, las mamparas y el detalle del equipamiento. No se generó una lámina lado a lado con el original. Pendiente de aceptación visual y extensión a los demás servicios. Sin exportación GLB ni cambio en la aplicación publicada.
+
+### Hospitalización · segunda revisión funcional
+
+[Isométrico y planta](revision/README.md). Cuatro dormitorios con baño privado, dos puestos de control, espera, preparación y apoyo separados. Se corrigieron interferencias de la aproximación lateral y el giro de camilla junto al control. Blender verificó 1265 objetos, seis vínculos de catálogo y recorridos con correderas abiertas. El piloto conserva el padre lógico de las cuatro camas. Sin exportación web ni validación de los restantes departamentos.

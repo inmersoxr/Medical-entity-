@@ -58,15 +58,10 @@ def review(b):
     grid.inputs['Mortar'].default_value=(.4,.49,.57,1)
     links.new(pos.outputs['Position'],grid.inputs['Vector'])
     links.new(grid.outputs['Color'],nodes.get('Principled BSDF').inputs['Base Color'])
-    footprint = [(0,0),(13,0),(13,1.65),(16,1.65),(16,15.5),
-                 (11,15.5),(11,16.3),(9,16.3),(9,15.5),(6,15.5),
-                 (6,12.8),(0,12.8)]
+
+    footprint=[(0,0),(14,0),(14,5.5),(17.4,5.5),(17.4,12.5),(14,12.5),(14,18),(0,18)]
     b.polygon('Losa escalonada',[(x,-v) for x,v in footprint],-.01,.32,white,root,shell)
     b.polygon('Pavimento continuo',[(x,-v) for x,v in footprint],0,.01,tile,root,shell)
-    for x,v,w,d in [(0,0,5,4.2),(0,6,4.5,6.8),(8.6,0,4.4,5.4),
-                    (13,1.65,3,4.7),(6,12.5,3,3),(11,11,5,4.5)]:
-        part(root,'Pavimento de zona',(x+w/2,-v-d/2,.002),(w,d,.004),mist)
-
     def wall(a,c,opening=None,hidden=False):
         dx,dv=c[0]-a[0],c[1]-a[1]
         length=hypot(dx,dv)
@@ -107,31 +102,6 @@ def review(b):
             for i in range(1,n):
                 part(p,'Montante',(offset+i*w/n,0,(top+sill)/2),(.045,.082,top-sill),slate)
             part(p,'Banda de seguridad',(center,0,1.19),(w-.12,.039,.055),blue)
-
-    for i,a in enumerate(footprint):
-        opening={0:(5.42,2.83,'glass'),1:(.19,1.27,'window'),3:(1,2.44,'window'),
-                 6:(.15,1.7,'pass'),11:(8.52,1.92,'window')}.get(i)
-        wall(a,footprint[(i+1)%len(footprint)],opening,3<=i<=8 or i==10)
-    wall((0,4.2),(3.06,4.2),(.31,2.47,'glass'))
-    wall((5,0),(5,3.65),(.21,3.28,'window'),True)
-    wall((0,6),(4.5,6),(2.82,1.35,'door'))
-    wall((4.5,6),(4.5,12.8),(4.52,1.4,'pass'))
-    wall((2.12,6),(2.12,8.95),(.41,1.97,'window'))
-    wall((2.12,8.95),(4.5,8.95),(.38,1.18,'door'))
-    wall((8.6,0),(8.6,1.69),(.18,1.32,'window'))
-    wall((8.6,1.69),(8.6,3.99))
-    wall((8.6,3.99),(8.6,5.4),(.09,1.23,'glass'))
-    wall((8.6,5.4),(10.7,5.4),(.34,1.5,'pass'),True)
-    wall((10.7,5.4),(13,5.4))
-    wall((13,1.65),(13,6.35),(3.14,1.42,'pass'))
-    wall((13,6.35),(16,6.35),(.29,1.36,'door'))
-    wall((10.7,5.4),(10.7,8.1),(1.23,1.18,'door'))
-    wall((10.7,8.1),(12.2,8.1))
-    wall((12.2,8.1),(13,7.3))
-    wall((13,7.3),(13,6.35))
-    wall((6,12.8),(8.9,12.8),(1.28,1.3,'pass'))
-    wall((8.9,12.8),(8.9,14.38),(.12,1.28,'window'))
-    wall((11,15.5),(11,13.3),(.35,1.5,'pass'))
 
     def counter(x,v,w,angle=0):
         p=group('Módulo de enfermería',x,v,angle)
@@ -196,42 +166,6 @@ def review(b):
                 fx.caster(p,ward,side*.36,y)
         return p
 
-    plant(.71,.68)
-    plant(.66,5.12)
-    plant(9.25,.61)
-    plant(15.32,14.92)
-    bed('cama-demo-6',2.64,1.66,0,mist)
-    bed('cama-demo-7',10.12,2.83,pi/2,blue)
-    bed('cama-demo-8',14.68,3.2,0,mist)
-    bed('cama-demo-9',13.71,12.92,0,slate)
-    for x,v,a in [(2.64,.18,0),(8.78,2.83,pi/2),(14.68,1.83,0)]:
-        p=group('Panel de paciente',x,v,a)
-        part(p,'Cabecero',(0,.055,1.35),(2.15,.085,1.43),white)
-        fx.service_rail(p,ward,0,-.05,1.96)
-        part(p,'Luminaria',(0,-.05,1.95),(1.92,.12,.08),snow,True)
-    fx.iv(root,ward,1.62,-1.19,True)
-    counter(4.49,1.54,2.67,-pi/2)
-    counter(11.25,.55,2.76)
-    counter(13.56,2.24,.74)
-    fx.monitor_cart(root,ward,11.7,-3.93)
-    fx.iv(root,ward,15.55,-2.56)
-    counter(.52,8.93,4.08,pi/2)
-    fx.sink(group('Lavabo',.46,11.53,pi/2),ward,0,0)
-    fx.sink(root,ward,2.76,-6.43)
-    counter(3.81,6.48,1.16)
-    fx.sink(root,ward,11.25,-5.92)
-    counter(12.21,5.92,1.02)
-    counter(8.77,7.31,3.12,pi/2)
-
-    counter(13.58,10.83,4.31)
-    fx.monitor_cart(root,ward,12.43,-11.84)
-    fx.iv(root,ward,14.61,-11.71,True)
-    fx.monitor_cart(root,ward,10.89,-10.56)
-    b.furniture('sofa_02','Espera',root,ward,5.18,-8.44,2.79,.91,.98,blue,pi/2)
-    b.furniture('sofa_02','Acompañantes',root,ward,6.66,-14.09,2.09,.92,.93,blue,pi/2)
-    counter(8.16,15.01,1.42,pi)
-    counter(8.11,10.98,2.08)
-    fx.monitor_cart(root,ward,6.42,-9.81)
     def terminal(x,v,a=0):
         p=group('Terminal clínica',x,v,a)
         part(p,'Peana',(0,0,.993),(.29,.18,.044),inox,True)
@@ -240,12 +174,6 @@ def review(b):
         part(p,'Teclado',(0,-.25,.99),(.36,.14,.035),slate,True)
         for i in range(4):
             part(p,'Teclas',(0,-.2-.03*i,1.01),(.33,.017,.006),white)
-    terminal(8.75,7.41,pi/2)
-    terminal(8.4,10.94)
-    terminal(.51,8.06,pi/2)
-    terminal(12.3,10.79)
-    terminal(4.48,1.17,-pi/2)
-
     # Face the aisle with a continuous curved reception front.
     def round_end(x,v,w,a):
         p=group('Mostrador curvo',x,v,a)
@@ -257,9 +185,6 @@ def review(b):
         for i in range(1,5):
             part(p,'Junta vertical',((i/5-.5)*w,-.406,.585),(.018,.009,.9),inox)
         part(p,'Defensa de acero',(0,-.42,.24),(w,.03,.036),inox)
-    round_end(5.93,4.17,1.15,0)
-    round_end(15.4,13.08,1.66,pi/2)
-
     def wall_storage(x,v,a,count):
         p=group('Almacenamiento elevado',x,v,a)
         for i in range(count):
@@ -268,70 +193,92 @@ def review(b):
             part(p,'Puerta de armario',(dx,-.187,1.94),(.559,.034,.78),blue,True)
             part(p,'Asa de acero',(dx+.19,-.226,1.75),(.022,.035,.22),inox)
         part(p,'Luz de tarea',(0,-.14,1.51),(.55*count,.07,.042),snow)
-    wall_storage(.28,9.27,pi/2,8)
-    wall_storage(11.29,.28,0,4)
-    wall_storage(3.78,6.29,0,2)
-    wall_storage(12.17,5.69,0,2)
-    for x,v in [(7.36,10.95),(13.16,10.85),(14.12,10.82)]:
-        for i in range(3):
-            dx=x+i*.142
-            fx.disc('Frasco de material',root,ward,(dx,-v,1.065),.11,.185,'enamel')
-            fx.disc('Tapón',root,ward,(dx,-v,1.17),.083,.037,'blue')
-    fx.sink(group('Higiene de manos',15.55,7.52,-pi/2),ward,0,0)
-    fx.iv(root,ward,6.46,-12.07)
-    fx.monitor_cart(root,ward,3.36,-10.7)
-    b.furniture('wheelchair_01','Silla de traslado',root,ward,1.74,-11.84,.75,1.1,1.07,slate,pi/2)
-    b.furniture('dining_chair_02','Silla del puesto',root,ward,8.4,-11.76,.49,.53,.84,blue,pi)
-    b.furniture('dining_chair_02','Silla del control',root,ward,9.59,-7.41,.49,.53,.84,blue,-pi/2)
-    b.furniture('modern_arm_chair_01','Butaca de visita',root,ward,12.22,-2.07,.84,.83,.92,blue,-pi/3)
-    for x,v in [(1.45,3.21),(15.37,5.68)]:
-        b.furniture('modern_arm_chair_01','Acompañante',root,ward,x,-v,.81,.79,.93,blue,pi)
-    # Supply trolley with guard rails and lockable drawers.
-    p=group('Carro de curas',10.82,11.68,-pi/2)
-    for x in (-.27,.27):
-        for y in (-.21,.21):
-            fx.caster(p,ward,x,y)
-    part(p,'Cuerpo',(0,0,.58),(.65,.52,.74),white,True)
-    for i in range(5):
-        part(p,'Cajonera',(0,-.26,.31+i*.132),(.59,.04,.118),blue,True)
-        part(p,'Tirador',(0,-.293,.33+i*.132),(.28,.031,.026),inox)
-    part(p,'Bandeja',(0,0,.975),(.69,.58,.05),inox,True)
-    b.pipe('Barandilla',[(-.32,-.22,1),(-.32,-.22,1.1),(-.32,.22,1.1),
-                        (.32,.22,1.1),(.32,-.22,1.1),(.32,-.22,1)],.014,inox,p,ward)
-    # Clear screens remain visible in the cut; keep the opaque facade in its own collection.
-    def privacy(x,v,a,length):
-        p=group('Mampara de privacidad',x,v,a)
-        part(p,'Cristal de privacidad',(0,0,1.16),(length,.019,2.26),pane)
-        for dx in (-length/2,0,length/2):
-            part(p,'Perfil vertical',(dx,0,1.15),(.034,.05,2.3),inox)
-        for z in (.05,1.07,2.29):
-            part(p,'Perfil horizontal',(0,0,z),(length,.05,.043),inox)
-    privacy(5.15,1.82,pi/2,3.22)
-    privacy(13.51,9.99,0,2.74)
-    privacy(1.89,12.59,0,3.42)
-    def rail(x,v,a,length):
-        p=group('Pasamanos sanitario',x,v,a)
-        part(p,'Perfil vinílico',(0,0,.92),(length,.085,.132),blue,True)
-        for i in (-.44,0,.44):
-            part(p,'Anclaje',(i*length,.046,.86),(.059,.118,.081),inox)
-    rail(4.68,8.11,pi/2,3.93)
-    rail(11.44,8.28,0,1.39)
-    rail(15.26,6.53,0,1.19)
-    rail(1.54,5.82,pi,2.42)
-    rail(6.65,12.99,0,.92)
-    for x,v,a in [(4.59,6.88,pi/2),(10.61,6.31,-pi/2),(3.94,.09,0),(13.11,4.15,pi/2)]:
-        p=group('Llamada de asistencia',x,v,a)
-        part(p,'Placa',(0,0,1.59),(.31,.032,.23),blue,True)
-        for z in (1.63,1.56):
-            part(p,'Indicador',(0,-.018,z),(.18,.009,.019),snow)
-    # Stainless supply run and treatment chair in the west alcove.
-    p=group('Preparación',1.47,6.51)
-    fx.sink(p,ward,0,0)
-    fx.phlebotomy(root,ward,2.08,-9.77,-pi/2)
-    # The short run beside the return leaves the approach to the sliding door free.
-    counter(15.50,8.94,1.77,-pi/2)
 
-    fx.iv(root,ward,9.2,-1.84,True)
+    wall((0,0),(7,0),(.18,1.32,'window'))
+    wall((7,0),(14,0),(.18,1.32,'window'))
+    wall((0,0),(0,5.5),(1,2.6,'window'))
+    wall((0,5.5),(0,12.5),(2.3,2.4,'pass'))
+    wall((0,12.5),(0,18),(1.7,2.7,'window'))
+    wall((14,5.5),(17.4,5.5))
+    wall((17.4,5.5),(17.4,12.5),hidden=True)
+    wall((14,12.5),(17.4,12.5),hidden=True)
+    wall((14,5.5),(14,9),(.8,1.65,'door'))
+    wall((14,9),(14,12.5),(.8,1.65,'door'))
+    wall((14,9),(17.4,9))
+    for start in (0,12.5):
+        wall((7,start),(7,start+5.5))
+        wall((14,start),(14,start+5.5),(3.12 if start==0 else .28,2.1,'window'),True)
+    for x in (0,7):
+        wall((x,18),(x+7,18),(.18,1.32,'window'),True)
+
+    def suite(key,x,rear,shade):
+        sign=1 if rear else -1
+        edge=0 if rear else 18
+        angle=0 if rear else pi
+        def v(d):
+            return edge+sign*d
+        part(root,'Suelo de habitación',(x+3.5,-v(2.75),.002),(6.98,5.48,.004),mist)
+        wall((x,v(5.5)),(x+7,v(5.5)),(2.22,1.96,'door'),rear)
+        wall((x+4.55,v(5.5)),(x+4.55,v(2.8)),(.32,1.25,'door'))
+        wall((x+4.55,v(2.8)),(x+7,v(2.8)),hidden=not rear)
+        part(root,'Baño privado',(x+5.78,-v(4.15),.005),(2.38,2.62,.002),tile)
+        wc=group('Inodoro suspendido',x+6.33,v(3.39),angle)
+        part(wc,'Cisterna',(0,.36,.54),(.49,.21,1.08),snow,True)
+        part(wc,'Sanitario',(0,0,.29),(.39,.61,.28),snow,True)
+        fx.disc('Asiento',wc,ward,(0,0,.45),.411,.047,'enamel').scale.y=.55
+        fx.disc('Cubeta',wc,ward,(0,0,.476),.26,.005,'steel').scale.y=.35
+        for side in (-.32,.32):
+            b.pipe('Apoyo abatible',[(side,.47,.78),(side,-.24,.78),(side,-.24,.66),(side,.47,.66)],.021,inox,wc,ward)
+        fx.sink(group('Lavabo privado',x+6.59,v(4.94),-pi/2),ward,0,0)
+        bed(key,x+2.65,v(1.67),angle,shade)
+        p=group('Cabecero equipado',x+2.65,v(.19),angle)
+        part(p,'Revestimiento',(0,.055,1.36),(2.1,.084,1.47),blue)
+        fx.service_rail(p,ward,0,-.06,1.95)
+        part(p,'Luz de lectura',(0,-.05,1.89),(1.82,.13,.085),snow,True)
+        counter(x+1.57,v(.55),.69,angle)
+        fx.monitor_cart(group('Vigilancia',x+4.29,v(.58),angle),ward,0,0)
+        fx.iv(root,ward,x+5.04,-v(.55),True)
+        counter(x+6.47,v(1.43),2.32,-pi/2)
+        if x==0:
+            wall_storage(x+6.72,v(1.43),-pi/2,4)
+        b.furniture('modern_arm_chair_01','Sillón de acompañante',root,ward,x+.57,-v(2.13),.8,.75,1,blue,pi/2)
+        plant(x+.74,v(.7))
+        counter(x+.54,v(4.38),1.48,pi/2)
+        fx.sink(group('Higiene de entrada',x+.42,v(3.24),pi/2),ward,0,0)
+
+    suite('cama-demo-6',0,True,mist)
+    suite('cama-demo-7',7,True,blue)
+    suite('cama-demo-8',0,False,blue)
+    suite('cama-demo-9',7,False,mist)
+
+    # Central control with a direct view of the entrance and two clear aisles.
+    round_end(5.73,9,1.44,-pi/2)
+    counter(7.78,8,3.13,0)
+    terminal(7.08,7.98)
+    terminal(8.55,7.98)
+    for x in (7.08,8.55):
+        b.furniture('dining_chair_02','Puesto de control',root,ward,x,-8.83,.52,.55,.89,blue,pi)
+    counter(7.42,10.03,2.36,pi)
+    fx.monitor_cart(root,ward,15.66,-8.38)
+    for v,a in [(6.22,0),(11.78,pi)]:
+        b.furniture('sofa_02','Espera familiar',root,ward,1.22,-v,1.98,.89,.99,blue,a)
+    b.furniture('wheelchair_01','Traslado',root,ward,13.2,-8.94,.75,1.03,1.07,slate,-pi/2)
+    # Clean preparation and a separate sanitary utility room.
+    counter(15.38,6.05,2.24)
+    wall_storage(15.38,5.79,0,4)
+    fx.sink(root,ward,16.96,-5.96)
+    counter(16.88,7.64,2.17,-pi/2)
+    for x in (14.65,15.34,16.06):
+        for i in range(3):
+            fx.disc('Frasco',root,ward,(x+.14*i,-6.1,1.066),.116,.186,'enamel')
+            fx.disc('Tapón',root,ward,(x+.14*i,-6.1,1.17),.09,.022,'blue')
+    fx.sink(root,ward,14.71,-9.45)
+    counter(16.21,9.52,2.08)
+    wall_storage(16.21,9.29,0,3)
+    for y in (10.58,11.36):
+        p=group('Recogida diferenciada',16.8,y)
+        part(p,'Contenedor',(0,0,.4),(.54,.58,.78),white,True)
+        part(p,'Tapa',(0,0,.81),(.56,.6,.065),blue if y<11 else slate,True)
     render(scene)
 
 
@@ -345,7 +292,7 @@ def render(scene):
     bg=scene.world.node_tree.nodes.get('Background')
     bg.inputs[0].default_value=(.73,.85,1,1)
     bg.inputs[1].default_value=.58
-    center=Vector((8.09,-7.34,.80))
+    center=Vector((7.08,-8.97,1.25))
     for xyz,energy,size in [((4,-11,14),2550,7),((13,-2,11),1100,7)]:
         bpy.ops.object.light_add(type='AREA',location=xyz)
         light=bpy.context.object
@@ -353,11 +300,11 @@ def render(scene):
         light.data.shape='DISK'
         light.data.size=size
         light.rotation_euler=(center-light.location).to_track_quat('-Z','Y').to_euler()
-    bpy.ops.object.camera_add(location=center+Vector((30,-30,47)))
+    bpy.ops.object.camera_add(location=center+Vector((30,-30,55)))
     cam=scene.camera=bpy.context.object
     cam.rotation_euler=(center-cam.location).to_track_quat('-Z','Y').to_euler()
     cam.data.type='ORTHO'
-    cam.data.ortho_scale=20.9
+    cam.data.ortho_scale=23.65
     scene.render.film_transparent=True
     for screen in bpy.data.screens:
         for area in screen.areas:
