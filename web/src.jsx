@@ -568,8 +568,8 @@ function App() {
     personal:['Directorio','Turnos'],direccion:['Indicadores','Alertas']};
   const mobileNav=role==='presentador' ? [] : primaryNav;
   const persona=role==='paciente'&&world.entities.find(item=>item.type==='Patient'&&item.key===actor);
-  const profileStaff=role==='enfermeria'&&world.entities.find(item=>item.key==='enf-santos');
-  const avatar=actor==='paciente'?'ana-martinez':actor==='vega'?'elena-vega':profileStaff?.attributes.portrait?.replace(/\.webp$/,'');
+  const profileStaff=role==='enfermeria'?world.entities.find(item=>item.key==='enf-santos'):null;
+  const avatar=actor==='paciente'?'ana-martinez':actor==='vega'?'elena-vega':profileStaff?.attributes?.portrait?.replace(/\.webp$/,'');
   const roleCaption={paciente:'Mi Santa Ana',medico:'Portal Médico',enfermeria:'Enfermería',limpieza:'Operaciones',
     mantenimiento:'Operaciones',logistica:'Operaciones',direccion:'HOC · Dirección'}[role]||world.label;
   const notifications=world.entities.some(item=>['Notification','Reminder'].includes(item.type));
