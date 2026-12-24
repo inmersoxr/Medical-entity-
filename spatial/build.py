@@ -636,6 +636,26 @@ if "--emergency-review" in sys.argv:
     review(sys.modules[__name__])
     sys.exit(0)
 
+if "--surgery-review" in sys.argv:
+    from spatial.surgery_studio import review
+    review(sys.modules[__name__])
+    sys.exit(0)
+
+if "--icu-review" in sys.argv:
+    from spatial.icu_studio import review
+    review(sys.modules[__name__])
+    sys.exit(0)
+
+if "--imaging-review" in sys.argv:
+    from spatial.imaging_studio import review
+    review(sys.modules[__name__])
+    sys.exit(0)
+
+if "--lab-review" in sys.argv:
+    from spatial.lab_studio import review
+    review(sys.modules[__name__])
+    sys.exit(0)
+
 
 def clinical_door(room,col,x,y,width,angle):
     frame=clinical.group("Puerta clínica con visor y marco",room,col,x,y,angle=angle)

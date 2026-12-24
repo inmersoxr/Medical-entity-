@@ -147,3 +147,9 @@ Blender 4.3.2, Cycles, 1600 × 1600. La comprobación de 1275 objetos geométric
 ### Hospitalización · segunda revisión funcional
 
 [Isométrico y planta](revision/README.md). Cuatro dormitorios con baño privado, dos puestos de control, espera, preparación y apoyo separados. Se corrigieron interferencias de la aproximación lateral y el giro de camilla junto al control. Blender verificó 1265 objetos, seis vínculos de catálogo y recorridos con correderas abiertas. El piloto conserva el padre lógico de las cuatro camas. Sin exportación web ni validación de los restantes departamentos.
+
+## Estudios de Emergencias, Quirófanos, UCI e instalaciones diagnósticas
+
+[Índice de renders, plantas, archivos Blender y pruebas](revision/SERVICIOS.md). Se revisaron cinco escenas representativas. Cada escena conserva los identificadores de sus recursos existentes y el equipamiento adicional se mantiene como geometría. La planta quirúrgica corresponde a los dos quirófanos de Torre III. Las comprobaciones geométricas incluyen recorridos de camillas, maniobras en tramos cubiertos, acceso lateral en UCI, y distribución de bandejas en Laboratorio. Las 24 pruebas del modelo de Entity pasaron.
+
+El encaje de Imagenología y Laboratorio en la planta baja de Torre III requiere un estudio conjunto. Los recintos y recursos de los restantes servicios continúan pendientes. Los archivos 3D de revisión corresponden a Blender y su inserción en el gemelo web está pendiente de encaje.
