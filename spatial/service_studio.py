@@ -48,8 +48,8 @@ class Studio:
                                 group,group.users_collection[0],
                                 shape=self.b.rounded if soft else self.b.cube)
 
-    def surface(self,name,x1,v1,x2,v2,material=None):
-        self.part(self.root,name,((x1+x2)/2,-(v1+v2)/2,.003),
+    def surface(self,name,x1,v1,x2,v2,material=None,*,level=.006):
+        self.part(self.root,name,((x1+x2)/2,-(v1+v2)/2,level-.003),
                   (x2-x1,v2-v1,.006),material or self.vinyl)
 
     def wall(self,a,c,opening=None,*,hide=False,sign=None):
@@ -68,19 +68,29 @@ class Studio:
             assert 0<=start<start+width<=length+.001,(a,c,opening)
             end=start+width
             center=start+width/2
-            sill=.9 if kind=='window' else 0
+            sill=.9 if kind in ('window','hatch') else 0
+            top=2.18 if kind=='equipment' else 2.4
             solid(0,start)
             solid(end,length)
-            solid(start,end,2.4)
+            solid(start,end,top)
             if sill:
                 solid(start,end,0,sill)
             for x in (start+.025,end-.025):
-                self.part(wall,'Jamba',(x,0,(sill+2.4)/2),(.05,.22,2.4-sill),self.metal)
-            self.part(wall,'Dintel metálico',(center,0,2.38),(width,.224,.06),self.metal)
+                self.part(wall,'Jamba',(x,0,(sill+top)/2),(.05,.22,top-sill),self.metal)
+            self.part(wall,'Dintel metálico',(center,0,top-.02),(width,.224,.06),self.metal)
             if kind in ('window','screen'):
                 self.part(wall,'Cristal fijo',(center,0,(sill+2.4)/2),(width-.1,.028,2.34-sill),self.glass)
                 self.part(wall,'Parteluz',(center,0,(sill+2.4)/2),(.059,.081,2.4-sill),self.metal)
                 self.part(wall,'Franja de contraste',(center,0,1.12),(width-.11,.047,.056),self.accent)
+            if kind=='hatch':
+                self.part(wall,'Cristal superior de dispensación',(center,0,1.99),
+                          (width-.09,.029,.74),self.glass)
+                self.part(wall,'Vierteaguas de entrega',(center,0,.945),
+                          (width-.095,.44,.075),self.white)
+                self.part(wall,'Perfil inferior del vidrio',(center,0,1.61),
+                          (width-.09,.05,.052),self.metal)
+                self.part(wall,'Parteluz de dispensación',(center,0,1.27),
+                          (.071,.085,.72),self.metal)
             if kind=='sliding':
                 # Leaf parked alongside the opening.
                 leaf_x=end+width*.24 if length-end>=width*.51 else start-width*.24

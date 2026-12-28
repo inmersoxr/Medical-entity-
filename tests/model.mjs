@@ -177,6 +177,25 @@ test('el mobiliario clínico de ambos cortes conserva un ancla utilizable por el
   }
 });
 
+test('los interiores detallados preservan geometría seleccionable y padres de Entity',() => {
+  const manifest=JSON.parse(readFileSync(new URL('../web/model/space-models.json',import.meta.url)));
+  const world=new Map(readWorld(fresh(),'direccion').entities.map(item=>[item.key,item]));
+  for (const [key,{floor,anchors}] of Object.entries(manifest)) {
+    const glb=readFileSync(new URL('../web/public/media/espacios/'+key+'.glb',import.meta.url));
+    const {nodes}=JSON.parse(glb.subarray(20,20+glb.readUInt32LE(12)));
+    const parents=new Map(nodes.flatMap(node=>(node.children||[]).map(index=>[nodes[index],node])));
+    const ids=nodes.filter(node=>node.extras?.spatialId);
+    assert.deepEqual(ids.map(node=>node.extras.spatialId).sort(),[floor,...anchors].sort());
+    assert.ok(nodes.some(node=>node.extras?.cutWall&&Number.isInteger(node.mesh)),key);
+    for (const node of ids) {
+      const id=node.extras.spatialId;
+      if (id===floor) continue;
+      assert.equal(parents.get(node)?.extras?.spatialId,world.get(id)?.attributes.parent,id);
+      assert.ok((node.children||[]).some(index=>Number.isInteger(nodes[index].mesh)),id);
+    }
+  }
+});
+
 test('la actualización geométrica conserva citas, eventos y recibos del ensayo',() => {
   const h = harness();
   h.act('paciente','reservar','franja-vega');

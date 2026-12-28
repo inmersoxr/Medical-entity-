@@ -7,13 +7,16 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { spatialAnchor, spatialPath, spatialStatus } from './ui/locations.js';
 import { layers } from './layers.js';
 
-export function Twin({ world, selected, select, tower, floor, layer, overlays, separate, aerial, isometric, observation, observations=[] }) {
+export function Twin({ world, selected, select, tower, floor, layer, overlays, separate, aerial, isometric, observation, observations=[], spaceModel='' }) {
   const host = useRef(null);
   const runtime = useRef(null);
   const selection = useRef(select);
   selection.current = select;
   const [loaded, setLoaded] = useState(false);
   const [fault, setFault] = useState('');
+  const [detail,setDetail]=useState(null);
+  const [detailError,setDetailError]=useState('');
+  const activeDetail=detail?.key===spaceModel?detail:null;
   const [interior,setInterior]=useState({key:'',status:''});
 
   useEffect(() => {
@@ -55,6 +58,8 @@ export function Twin({ world, selected, select, tower, floor, layer, overlays, s
     Object.assign(sun.shadow.camera,{left:-28,right:28,top:28,bottom:-28,near:1,far:115});
     sun.shadow.normalBias=.04;
     renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+    renderer.shadowMap.autoUpdate=false;
+    renderer.transmissionResolutionScale=.65;
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.target.set(0, 5, 0);
     controls.maxPolarAngle = Math.PI / 2.08;
@@ -85,6 +90,8 @@ export function Twin({ world, selected, select, tower, floor, layer, overlays, s
     const markers = new THREE.Group();
     scene.add(markers);
     let asset;
+    const department = new THREE.Group();
+    scene.add(department);
     let dead = false;
     let start;
     function dispose(object) {
@@ -102,7 +109,7 @@ export function Twin({ world, selected, select, tower, floor, layer, overlays, s
       if (!start || Math.hypot(event.clientX - start[0], event.clientY - start[1]) > 6) return;
       const box = container.getBoundingClientRect();
       ray.setFromCamera({ x: (event.clientX-box.left)/box.width*2-1, y: 1-(event.clientY-box.top)/box.height*2 }, controls.object);
-      for (const hit of ray.intersectObjects([markers, ...(asset ? [asset] : [])], true)) {
+      for (const hit of ray.intersectObjects([markers, department, ...(asset?.visible ? [asset] : [])], true)) {
         let object = hit.object;
         let key;
         let visible = true;
@@ -124,13 +131,19 @@ export function Twin({ world, selected, select, tower, floor, layer, overlays, s
       asset = gltf.scene;
       scene.add(asset);
       asset.traverse(node => { if (node.userData.spatialId) { node.userData.originalHeight = node.position.y; ids.set(node.userData.spatialId, node); } });
-      runtime.current = {ids,markers,controls,camera,asset,dispose,render,aspect:()=>aspect,
+      runtime.current = {ids,markers,controls,camera,asset,department,dispose,render,aspect:()=>aspect,
+        presentation(inspect) {
+          renderer.setClearColor(inspect?'#edf2f4':'#e8eff3');
+          asset.visible=!inspect;
+          department.visible=inspect;
+        },
         shadows(enabled,level){
           if (renderer.shadowMap.enabled!==enabled) renderer.shadowMap.enabled=enabled;
           if (!enabled||!level) return;
           level.getWorldPosition(sun.target.position);
           sun.position.copy(sun.target.position).add(new THREE.Vector3(-26,45,18));
           scene.add(sun.target);
+          renderer.shadowMap.needsUpdate=true;
         },
         project(isOrtho,height){
           orthoHeight=height;
@@ -203,13 +216,54 @@ export function Twin({ world, selected, select, tower, floor, layer, overlays, s
   },[loaded,floor]);
 
   useEffect(()=>{
+    if (!loaded||!spaceModel||!runtime.current) return;
+    const {department,dispose,render}=runtime.current;
+    let cancelled=false;
+    let group;
+    setDetailError('');
+    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+      .loadAsync(import.meta.env.BASE_URL+'media/espacios/'+encodeURIComponent(spaceModel)+'.glb')
+      .then(({scene})=>{
+        if (cancelled) { dispose(scene); return; }
+        const ids=new Map();
+        scene.traverse(node=>{
+          if (node.userData.spatialId) ids.set(node.userData.spatialId,node);
+          if (node.isMesh) {
+            node.castShadow=!node.material.transparent && !(node.material.transmission>0);
+            node.receiveShadow=true;
+          }
+        });
+        if (!ids.has(spaceModel)) {
+          dispose(scene);
+          setDetailError(spaceModel);
+          return;
+        }
+        group=scene;
+        department.add(scene);
+        setDetail({key:spaceModel,group:scene,ids});
+      }).catch(()=>{ if (!cancelled) setDetailError(spaceModel); });
+    return ()=>{
+      cancelled=true;
+      if (group) {
+        group.removeFromParent();
+        dispose(group);
+      }
+      setDetail(null);
+      render();
+    };
+  },[loaded,spaceModel]);
+
+  useEffect(()=>{
     if (!loaded||!runtime.current) return;
-    const {ids,controls,asset,render,project,aspect}=runtime.current;
+    const {ids,controls,asset,render,project,aspect,presentation}=runtime.current;
+    presentation(Boolean(activeDetail));
     const level=ids.get(floor||tower);
     const index=new Map(world.entities.map(item=>[item.key,item]));
     const anchor=spatialAnchor(index,selected);
     const leaf=anchor&&!['Campus','Tower','Floor','SiteFeature'].includes(anchor.type);
-    const target=floor&&leaf?ids.get(anchor.key)||level:level;
+    const focus=activeDetail && spatialPath(index,selected).map(item=>activeDetail.ids.get(item.key)).find(Boolean);
+    const target=activeDetail?(focus||activeDetail.ids.get(activeDetail.key)):(floor&&leaf?ids.get(anchor.key)||level:level);
+    activeDetail?.group.traverse(node=>{ if (node.userData.cutWall) node.visible=aerial; });
     const underground=Boolean(level?.userData.underground);
     const renderContext=runtime.current;
     renderContext.shadows(Boolean(floor),level);
@@ -230,7 +284,7 @@ export function Twin({ world, selected, select, tower, floor, layer, overlays, s
     const overviewDistance=Math.max(168,150/Math.max(aspect(),.65));
     const center=new THREE.Vector3(0,3,14);
     const destination=new THREE.Vector3(-overviewDistance*.35,overviewDistance*.49,-overviewDistance*.89);
-    const detailReady=floor===interior.key&&interior.status==='ready'&&!separate;
+    const detailReady=!activeDetail&&floor===interior.key&&interior.status==='ready'&&!separate;
     const fit=detailReady&&!leaf&&interior.center;
     const offsetDirection=aerial?new THREE.Vector3(0,1.55,.004):
       new THREE.Vector3(-.66,1.04,tower==='torre2'?1:-1);
@@ -240,12 +294,13 @@ export function Twin({ world, selected, select, tower, floor, layer, overlays, s
     if (target) {
       if (fit) center.fromArray(interior.center);
       else target.getWorldPosition(center);
-      if (detailReady&&leaf&&anchor.type==='Room'&&(isometric||aerial)) {
+      if (activeDetail||detailReady&&leaf&&anchor.type==='Room'&&(isometric||aerial)) {
         const bounds=new THREE.Box3().setFromObject(target);
         if (!bounds.isEmpty()) {
           bounds.getCenter(center);
           if (!aerial) {
-            offsetDirection.set(.62,1.13,1).applyQuaternion(target.getWorldQuaternion(new THREE.Quaternion()));
+            if (activeDetail) offsetDirection.set(.68,1.23,.81);
+            else offsetDirection.set(.62,1.13,1).applyQuaternion(target.getWorldQuaternion(new THREE.Quaternion()));
           }
           const forward=offsetDirection.clone().normalize();
           const right=new THREE.Vector3(0,1,0).cross(forward).normalize();
@@ -254,8 +309,9 @@ export function Twin({ world, selected, select, tower, floor, layer, overlays, s
           const projection=axis=>Math.abs(axis.x)*size.x+Math.abs(axis.y)*size.y+Math.abs(axis.z)*size.z;
           const ratio=Math.max(aspect(),.01);
           roomHeight=Math.max(projection(up)/Math.max(1,1/ratio),
-            projection(right)/Math.max(1,ratio))*.62;
-          spread=Math.max(spread,roomHeight*1.7);
+            projection(right)/Math.max(1,ratio))*(activeDetail ? .55 : .62);
+          if (activeDetail) roomHeight=Math.max(3.7,roomHeight);
+          spread=activeDetail?roomHeight*1.9:Math.max(spread,roomHeight*1.7);
         }
       }
       destination.copy(center).addScaledVector(offsetDirection,spread);
@@ -280,11 +336,12 @@ export function Twin({ world, selected, select, tower, floor, layer, overlays, s
     };
     frame=requestAnimationFrame(move);
     return ()=>cancelAnimationFrame(frame);
-  },[loaded,tower,floor,selected,separate,aerial,isometric,interior]);
+  },[loaded,tower,floor,selected,separate,aerial,isometric,interior,activeDetail]);
 
   useEffect(() => {
     if (!loaded || !runtime.current) return;
-    const { ids, markers, dispose, render } = runtime.current;
+    const { ids: campusIds, markers, dispose, render } = runtime.current;
+    const ids=activeDetail?.ids??campusIds;
     for (const marker of [...markers.children]) { markers.remove(marker); dispose(marker); }
     const byId=new Map(world.entities.map(item=>[item.key,item]));
     if (!floor&&!tower) {
@@ -389,8 +446,10 @@ export function Twin({ world, selected, select, tower, floor, layer, overlays, s
       markers.add(marker);
     }
     render();
-  }, [loaded, selected, world, layer, overlays, tower, floor, separate, aerial, observation, observations]);
+  }, [loaded, selected, world, layer, overlays, tower, floor, separate, aerial, observation, observations, activeDetail]);
 
-  return <div className="canvas-wrap"><div className="canvas" ref={host} aria-label="Gemelo digital de las cuatro torres" data-floor-detail={interior.key===floor?interior.status:undefined}/>
+  return <div className="canvas-wrap"><div className="canvas" ref={host} aria-label="Gemelo digital de las cuatro torres" data-floor-detail={interior.key===floor?interior.status:undefined}
+      data-space-model={activeDetail?.key} data-space-status={spaceModel?(activeDetail?'ready':detailError===spaceModel?'missing':'loading'):undefined}/>
+    {spaceModel && !activeDetail&&!fault&&<p className="canvas-message" role="status">{detailError===spaceModel?'Detalle 3D no disponible. Mostrando la planta.':'Cargando interior 3D…'}</p>}
     {fault && <p className="canvas-message">{fault}</p>}{!fault && !loaded && <p className="canvas-message">Cargando gemelo digital…</p>}</div>;
 }

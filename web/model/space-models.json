@@ -1,0 +1,100 @@
+{
+  "consulta-304": {
+    "floor": "p1-3",
+    "anchors": [
+      "consulta-304"
+    ]
+  },
+  "emergencias-pb": {
+    "floor": "p1-0",
+    "anchors": [
+      "box-urg-1",
+      "box-urg-2",
+      "box-urg-3",
+      "camilla-triaje",
+      "emergencias-pb"
+    ]
+  },
+  "esterilizacion-t3": {
+    "floor": "p3-1",
+    "anchors": [
+      "esterilizacion-t3"
+    ]
+  },
+  "farmacia": {
+    "floor": "p4-0",
+    "anchors": [
+      "farmacia",
+      "sensorfarm"
+    ]
+  },
+  "habitacion2": {
+    "floor": "p2-1",
+    "anchors": [
+      "cama04",
+      "habitacion2",
+      "infusion"
+    ]
+  },
+  "habitacion-demo-1-3-1": {
+    "floor": "p1-3",
+    "anchors": [
+      "cama-demo-6",
+      "cama-demo-7",
+      "cama-demo-8",
+      "cama-demo-9",
+      "habitacion-demo-1-3-1"
+    ]
+  },
+  "diagnostico": {
+    "floor": "p3-0",
+    "anchors": [
+      "diagnostico",
+      "imagen"
+    ]
+  },
+  "laboratorio-t3": {
+    "floor": "p3-0",
+    "anchors": [
+      "analizador-lab",
+      "laboratorio-t3"
+    ]
+  },
+  "almacen-t4": {
+    "floor": "p4-1",
+    "anchors": [
+      "almacen-t4"
+    ]
+  },
+  "seguridad-t2": {
+    "floor": "p2--1",
+    "anchors": [
+      "seguridad-t2"
+    ]
+  },
+  "cirugia": {
+    "floor": "p3-1",
+    "anchors": [
+      "camaraqx",
+      "cirugia",
+      "monitor",
+      "qx1",
+      "qx2"
+    ]
+  },
+  "entrada": {
+    "floor": "p1-0",
+    "anchors": [
+      "camara",
+      "entrada",
+      "sensor"
+    ]
+  },
+  "uci": {
+    "floor": "p2-2",
+    "anchors": [
+      "cama03",
+      "uci"
+    ]
+  }
+}

@@ -151,7 +151,7 @@ function QueueRow({item,open,icon:Icon,meta,patient=false,time=false}) {
   </button>;
 }
 
-function DoctorHome({world,open,navigate}) {
+function DoctorHome({world,open,navigate,locate}) {
   const appointments=activeItems(world,'Appointment').sort((a,b)=>recordOrder(a).localeCompare(recordOrder(b)));
   const admissions=activeItems(world,'Admission');
   const surgeries=activeItems(world,'Episode');
@@ -179,6 +179,7 @@ function DoctorHome({world,open,navigate}) {
         {[...admissions,...surgeries,...studies].slice(0,5).map(item=><QueueRow key={item.key} {...{item,open}} icon={HeartPulse}/>)}
         <button className="work-link" onClick={()=>navigate(2)}><FileText size={17}/> Resultados y recetas <ChevronRight size={16}/></button>
         <button className="work-link" onClick={()=>navigate(1)}><Stethoscope size={17}/> Práctica privada <ChevronRight size={16}/></button>
+        {world.key==='vega'&&<button className="work-link" onClick={()=>locate('consulta-304')}><MapPin size={17}/> Consultorio 304 en el gemelo <ChevronRight size={16}/></button>}
       </section>
     </div>
     <button className="primary work-primary" onClick={()=>orderVisit?open(orderVisit.key):navigate(2,'DiagnosticOrder')}>
@@ -186,7 +187,7 @@ function DoctorHome({world,open,navigate}) {
   </div>;
 }
 
-function ReceptionHome({world,open,navigate,chooseApp,shared}) {
+function ReceptionHome({world,open,navigate,locate,chooseApp,shared}) {
   const appointments=activeItems(world,'Appointment').sort((a,b)=>recordOrder(a).localeCompare(recordOrder(b)));
   const waiting=appointments.filter(item=>['en espera','llamada'].includes(item.state.status));
   const arrived=appointments.filter(item=>item.state.arrivedAt);
@@ -201,6 +202,7 @@ function ReceptionHome({world,open,navigate,chooseApp,shared}) {
     <section className="panel work-list"><header><h2>Próximas llegadas</h2></header>
       {appointments.filter(item=>!waiting.includes(item)).slice(0,5).map(item=><QueueRow key={item.key} {...{item,open}} patient meta={item.attributes.time}/>)}
       <button className="work-link" onClick={()=>navigate(1)}><CreditCard size={17}/> Confirmaciones y caja <ChevronRight size={16}/></button>
+      {world.entities.some(item=>item.key==='entrada')&&<button className="work-link" onClick={()=>locate('entrada')}><MapPin size={17}/> Acceso y salas de espera <ChevronRight size={16}/></button>}
     </section>
   </div>;
 }
@@ -244,7 +246,7 @@ function NursingHome({world,open,navigate}) {
   </div>;
 }
 
-function LaboratoryHome({world,open,navigate}) {
+function LaboratoryHome({world,open,navigate,locate}) {
   const orders=byType(world,'DiagnosticOrder');
   const results=byType(world,'DiagnosticResult');
   const queued=orders.filter(isActive);
@@ -257,6 +259,7 @@ function LaboratoryHome({world,open,navigate}) {
     <section className="panel work-list lab-pending"><header><h2>Muestras por procesar</h2></header>
       {queued.slice(0,6).map(item=><QueueRow key={item.key} {...{item,open}} icon={FlaskConical}/>)}
       <button className="work-link" onClick={()=>navigate(0)}><FlaskConical size={17}/> Recepción y procesamiento <ChevronRight size={16}/></button>
+      {world.entities.some(item=>item.key==='laboratorio-t3')&&<button className="work-link" onClick={()=>locate('laboratorio-t3','Equipamiento')}><MapPin size={17}/> Laboratorio en el gemelo <ChevronRight size={16}/></button>}
     </section>
   </div>;
 }
@@ -280,7 +283,7 @@ function ImagingHome({world,open,navigate,locate}) {
   </div>;
 }
 
-function PharmacyHome({world,open,navigate}) {
+function PharmacyHome({world,open,navigate,locate}) {
   const prescriptions=byType(world,'Prescription');
   const pending=prescriptions.filter(isActive);
   const next=pending.find(actionable)||pending[0];
@@ -296,6 +299,7 @@ function PharmacyHome({world,open,navigate}) {
     </section>
     <section className="panel work-list pharmacy-stock"><header><h2>Inventario</h2><button className="outline" onClick={()=>navigate(1)}>Ver existencias</button></header>
       {inventory.slice(0,3).map(item=><QueueRow key={item.key} {...{item,open}} icon={Package} meta={item.state.quantity+' unidades disponibles'}/>)}
+      {world.entities.some(item=>item.key==='farmacia')&&<button className="work-link" onClick={()=>locate('farmacia')}><MapPin size={17}/> Dispensación y bodega en el gemelo <ChevronRight size={16}/></button>}
     </section>
   </div>;
 }
@@ -368,12 +372,12 @@ export function SurgeryCalendar({world,open}) {
 export function WorkspaceHome({world,navigate,open,locate,chooseApp,shared}) {
   if (world.role==='quirofano') return <><SurgeryCalendar {...{world,open}}/><div className="portal-shortcuts"><button className="primary" onClick={()=>navigate(0)}>Abrir agenda y solicitudes<ArrowRight size={16}/></button></div></>;
   if (world.role==='paciente') return <PatientHome {...{world,navigate,open,locate}}/>;
-  if (world.role==='medico') return <DoctorHome {...{world,navigate,open}}/>;
-  if (world.role==='recepcion') return <ReceptionHome {...{world,navigate,open,chooseApp,shared}}/>;
+  if (world.role==='medico') return <DoctorHome {...{world,navigate,open,locate}}/>;
+  if (world.role==='recepcion') return <ReceptionHome {...{world,navigate,open,locate,chooseApp,shared}}/>;
   if (['enfermeria','intensivos','anestesia'].includes(world.role)) return <NursingHome {...{world,navigate,open}}/>;
-  if (world.role==='laboratorio') return <LaboratoryHome {...{world,navigate,open}}/>;
+  if (world.role==='laboratorio') return <LaboratoryHome {...{world,navigate,open,locate}}/>;
   if (world.role==='imagenologia') return <ImagingHome {...{world,navigate,open,locate}}/>;
-  if (world.role==='farmacia') return <PharmacyHome {...{world,navigate,open}}/>;
+  if (world.role==='farmacia') return <PharmacyHome {...{world,navigate,open,locate}}/>;
   if (['limpieza','mantenimiento','logistica'].includes(world.role)) return <OperationsHome {...{world,navigate,open,locate,chooseApp,shared}}/>;
 
   const [eyebrow,title,type,Icon,primary,secondary]=workspaces[world.role];

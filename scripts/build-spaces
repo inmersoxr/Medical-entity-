@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p .runtime
+staging="$(mktemp -d "$PWD/.runtime/space-export.XXXXXX")"
+for scene in spatial/Hospitalizacion.blend spatial/review/*.blend; do
+    name="$(basename "$scene" .blend)"
+    blender -b "$scene" -t 4 --python-exit-code 1 -P spatial/export_studio.py -- "$staging/$name.glb"
+done
+node spatial/publish_studios.mjs "$staging"

@@ -656,6 +656,12 @@ if "--lab-review" in sys.argv:
     review(sys.modules[__name__])
     sys.exit(0)
 
+for review_flag in ('pharmacy','consulting','sterile','patient_room','entry','security','logistics'):
+    if f'--{review_flag}-review' in sys.argv:
+        from spatial import support_studios
+        getattr(support_studios,review_flag)(sys.modules[__name__])
+        sys.exit(0)
+
 
 def clinical_door(room,col,x,y,width,angle):
     frame=clinical.group("Puerta clínica con visor y marco",room,col,x,y,angle=angle)

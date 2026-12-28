@@ -153,3 +153,13 @@ Blender 4.3.2, Cycles, 1600 × 1600. La comprobación de 1275 objetos geométric
 [Índice de renders, plantas, archivos Blender y pruebas](revision/SERVICIOS.md). Se revisaron cinco escenas representativas. Cada escena conserva los identificadores de sus recursos existentes y el equipamiento adicional se mantiene como geometría. La planta quirúrgica corresponde a los dos quirófanos de Torre III. Las comprobaciones geométricas incluyen recorridos de camillas, maniobras en tramos cubiertos, acceso lateral en UCI, y distribución de bandejas en Laboratorio. Las 24 pruebas del modelo de Entity pasaron.
 
 El encaje de Imagenología y Laboratorio en la planta baja de Torre III requiere un estudio conjunto. Los recintos y recursos de los restantes servicios continúan pendientes. Los archivos 3D de revisión corresponden a Blender y su inserción en el gemelo web está pendiente de encaje.
+
+## Interiores interactivos y operación de Dirección
+
+El gemelo carga trece interiores detallados en el mismo visor. Se integraron los seis estudios aprobados y se añadieron Recepción, Consulta 304, Habitación 204, Farmacia, Esterilización, Monitoreo y Logística. Cada escena conserva su jerarquía de Entity. Para seleccionar recursos y consultar acciones se usa el mismo contexto operativo del gemelo. Dirección abre los servicios directamente y conserva la perspectiva por torre y planta.
+
+Los GLB se generan con `scripts/build-spaces`. La prueba de modelo verifica jerarquía, geometrías seleccionables y muros de corte. Se verificaron los pasos críticos de los siete estudios nuevos en Blender y se recorrieron los trece interiores en Chromium sobre la compilación de producción. Las acciones clínicas, diagnósticas y de seguridad espacial permanecen en las aplicaciones de Entity.
+
+En Torre III el conjunto conserva los planos de referencia. Las dos plantas de detalle de Imagenología y Laboratorio se abren individualmente a escala porque su huella combinada supera la superficie bruta documentada por el modelo del campus. El bloque de seis quirófanos de Torre IV y servicios como cafetería y administración conservan su representación anterior.
+
+[Escenas, plantas y pruebas](revision/SERVICIOS.md) · [Capturas de la aplicación](revision/INTERFAZ.md)
