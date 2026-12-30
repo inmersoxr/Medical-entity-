@@ -4,11 +4,12 @@ from math import cos, sin, pi
 from spatial.service_studio import Studio
 
 
-def theatre(s,key,x):
+def theatre(s,key,x,v=6.7,angle=0):
     k=s.b
     f=s.fx
     c=s.fitout
-    room=s.anchor(key,x,6.7)
+    room=s.anchor(key,x,v)
+    room.rotation_euler.z=angle
     f.box('Base en acero de mesa quirúrgica',room,c,(0,0,.123),(.68,1.20,.19),'steel')
     f.box('Columna electrohidráulica',room,c,(0,.16,.46),(.49,.55,.61),'steel')
     for y,length,z in [(-.65,.62,.81),(.025,.69,.827),(.62,.47,.86),(.993,.225,.87)]:
@@ -61,7 +62,8 @@ def theatre(s,key,x):
         f.monitor_cart(room,c,1.57,1.74)
     f.iv(room,c,-1.63,1.81,True)
     f.crash_cart(room,c,2.7,.25)
-    s.bench(x+3.55,7.75,2.03,-pi/2)
+    if key in ("qx1","qx2"):
+        s.bench(x+3.55,7.75,2.03,-pi/2)
 
 
 def review(kit):

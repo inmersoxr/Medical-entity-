@@ -23,7 +23,7 @@ try {
   await canvas.locator('canvas').waitFor();
   await page.getByRole('navigation',{name:'Departamentos en el mapa'}).waitFor();
   await capture('direccion');
-  await page.getByRole('navigation',{name:'Departamentos en el mapa'}).getByRole('button',{name:'Quirófanos'}).click();
+  await page.getByRole('navigation',{name:'Departamentos en el mapa'}).getByRole('button',{name:'Quirófanos',exact:true}).click();
   await at('cirugia').waitFor();
   await page.getByRole('navigation',{name:'Interiores 3D de la planta'}).getByRole('button',{name:'Planta',exact:true}).click();
   await page.locator('.canvas[data-floor-detail="ready"]:not([data-space-model])').waitFor();
@@ -38,6 +38,23 @@ try {
   await page.getByRole('button',{name:'Vista aérea',exact:true}).click();
   await capture('quirofano-planta');
   await page.getByRole('button',{name:'Vista isométrica',exact:true}).click();
+  let diagnosticLoads=0;
+  page.on('request',request=>{if(new URL(request.url()).pathname.endsWith('/media/espacios/p3-0.glb')) diagnosticLoads++;});
+  await page.goto(route('gemelo','p3-0'));
+  await at('p3-0').waitFor();
+  await capture('diagnostico-t3-planta-comun');
+  const diagnosticNav=page.getByRole('navigation',{name:'Interiores 3D de la planta'});
+  for(const section of ['Laboratorio clínico','Laboratorio e imagenología']) {
+    await diagnosticNav.getByRole('button',{name:section,exact:true}).click();
+    await page.getByRole('dialog',{name:'Detalle'}).getByRole('heading',{name:section,exact:true}).waitFor();
+    await at('p3-0').waitFor();
+  }
+  await page.getByLabel('Localizar entidad').selectOption('imagen');
+  await page.getByRole('dialog',{name:'Detalle'}).getByRole('heading',{name:'Equipo de estudios de imagen',exact:true}).waitFor();
+  await capture('diagnostico-t3-equipo');
+  await diagnosticNav.getByRole('button',{name:'Planta',exact:true}).click();
+  await at('p3-0').waitFor();
+  assert.equal(diagnosticLoads,1,'La planta, sus departamentos y sus recursos deben compartir la misma carga 3D');
   await page.setViewportSize({width:1100,height:840});
   for (const key of Object.keys(models)) {
     await page.goto(route('gemelo',key));

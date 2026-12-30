@@ -6,6 +6,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 import { spatialAnchor, spatialPath, spatialStatus } from './ui/locations.js';
 import { layers } from './layers.js';
+import { spaceModels } from './ui/spaceModels.js';
 
 export function Twin({ world, selected, select, tower, floor, layer, overlays, separate, aerial, isometric, observation, observations=[], spaceModel='' }) {
   const host = useRef(null);
@@ -217,7 +218,7 @@ export function Twin({ world, selected, select, tower, floor, layer, overlays, s
 
   useEffect(()=>{
     if (!loaded||!spaceModel||!runtime.current) return;
-    const {department,dispose,render}=runtime.current;
+    const {department,dispose,render,ids:campusIds}=runtime.current;
     let cancelled=false;
     let group;
     setDetailError('');
@@ -239,6 +240,14 @@ export function Twin({ world, selected, select, tower, floor, layer, overlays, s
           return;
         }
         group=scene;
+        const placement=spaceModels[spaceModel]?.placement;
+        const level=placement&&campusIds.get(spaceModel);
+        if (level) {
+          level.updateWorldMatrix(true,false);
+          scene.position.fromArray(placement.offset).applyMatrix4(level.matrixWorld);
+          scene.quaternion.copy(level.getWorldQuaternion(new THREE.Quaternion()))
+            .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),placement.angle));
+        }
         department.add(scene);
         setDetail({key:spaceModel,group:scene,ids});
       }).catch(()=>{ if (!cancelled) setDetailError(spaceModel); });
@@ -299,7 +308,10 @@ export function Twin({ world, selected, select, tower, floor, layer, overlays, s
         if (!bounds.isEmpty()) {
           bounds.getCenter(center);
           if (!aerial) {
-            if (activeDetail) offsetDirection.set(.68,1.23,.81);
+            if (activeDetail) {
+              offsetDirection.set(.68,1.23,.81);
+              if (spaceModels[activeDetail.key]?.placement) offsetDirection.applyQuaternion(activeDetail.group.quaternion);
+            }
             else offsetDirection.set(.62,1.13,1).applyQuaternion(target.getWorldQuaternion(new THREE.Quaternion()));
           }
           const forward=offsetDirection.clone().normalize();
@@ -381,6 +393,7 @@ export function Twin({ world, selected, select, tower, floor, layer, overlays, s
     const activeLayers=new Set([layer,...overlays]);
     const markedTypes=new Set([...activeLayers].flatMap(name=>layers[name]??[]));
     for (const entity of world.entities) {
+      if (entity.type==='Floor') continue;
       if (selected !== entity.key && !markedTypes.has(entity.type)) continue;
       const anchor=spatialAnchor(byId,entity.key);
       const obj=ids.get(anchor?.key);

@@ -239,6 +239,8 @@ function Dashboard({world,navigate,open,locate,manage}) {
     ['Laboratorio','laboratorio-t3',ClipboardCheck],['Farmacia','farmacia',Package],
     ['Consultorios','consulta-304',Stethoscope],['Recepción','entrada',MapPin],
     ['Esterilización','esterilizacion-t3',ClipboardCheck],['Monitoreo','seguridad-t2',Shield],['Logística','almacen-t4',Package],
+    ['Quirófanos · Torre IV','bloque-quirurgico-t4',Cross],['Cafetería','cafeteria-panoramica',Users],
+    ['Administración','gestion',Building2],['Auditorio','auditorio',Users],
   ].filter(([,key])=>spatialIndex.has(key));
   const surgeries=data('SurgerySchedule').filter(item=>item.state.status==='programada').sort((a,b)=>
     ((a.attributes.date??'')+(a.attributes.time??'')).localeCompare((b.attributes.date??'')+(b.attributes.time??''))).slice(0,4);
@@ -356,7 +358,11 @@ function Campus({ world, locate, selection, choose, tower, setTower, floor, setF
   const [mapOptions,showMapOptions]=useState(false);
   const entities=new Map(world.entities.map(item=>[item.key,item]));
   const spaceModel=!onObservation&&!separate?modelForSpace(entities,selection,floor):'';
-  const interiors=onObservation?[]:Object.entries(spaceModels).filter(([key,entry])=>entry.floor===floor&&entities.has(key));
+  const commonSections=spaceModels[floor]?.sections;
+  const activeSectionKey=commonSections?.find(key=>spatialPath(entities,selection).some(item=>item.key===key));
+  const interiors=onObservation?[]:Object.entries(spaceModels)
+    .filter(([,entry])=>entry.floor===floor)
+    .flatMap(([key,entry])=>entry.sections??[key]).filter(key=>entities.has(key));
   const departments=Map.groupBy(world.spatial,room=>room[4]);
   const isCampusAnchor=item=>['Tower','Floor','SiteFeature'].includes(item.type);
   const spaces=world.entities.filter(item=>{
@@ -371,7 +377,7 @@ function Campus({ world, locate, selection, choose, tower, setTower, floor, setF
   const towerChoices=world.entities.filter(item=>item.type==='Tower');
   const floorChoices=world.entities.filter(item=>item.type==='Floor'&&item.attributes.parent===tower).sort((a,b)=>b.attributes.elevation-a.attributes.elevation);
   return <section className={'panel twin-panel'+(compact?' twin-compact':'')}>
-    <header><div><h2>Gemelo digital</h2><small>{spaceModel?'Interior representativo · Escala en metros':'Cuenca · Cuatro torres · Implantación referencial'}</small></div><button className="outline" aria-pressed={aerial} onClick={() => setAerial(!aerial)}>{!aerial?'Vista aérea':spaceModel?'Vista isométrica':'Vista en perspectiva'}</button></header>
+    <header><div><h2>Gemelo digital</h2><small>{spaceModel?(commonSections?'Planta integrada · Escala en metros':'Interior representativo · Escala en metros'):'Cuenca · Cuatro torres · Implantación referencial'}</small></div><button className="outline" aria-pressed={aerial} onClick={() => setAerial(!aerial)}>{!aerial?'Vista aérea':spaceModel?'Vista isométrica':'Vista en perspectiva'}</button></header>
     {compact&&<div className="twin-compact-tools">
       <label><span>Torre</span><select aria-label="Torre" value={tower} onChange={event=>{setTower(event.target.value);setFloor('');choose(event.target.value);}}>
         <option value="">Campus</option>{towerChoices.map(item=><option value={item.key} key={item.key}>{item.attributes.name}</option>)}
@@ -386,7 +392,7 @@ function Campus({ world, locate, selection, choose, tower, setTower, floor, setF
       <button onClick={()=>{setTower('');setFloor('');choose('');}}>Campus</button>
       {tower&&<><ChevronRight size={14}/><button onClick={()=>{setFloor('');choose(tower);}}>{entities.get(tower)?.attributes.name}</button></>}
       {floor&&<><ChevronRight size={14}/><button onClick={()=>choose(floor)}>{entities.get(floor)?.attributes.name}</button></>}
-      {spaceModel&&spaceModel!==selection&&<><ChevronRight size={14}/>
+      {spaceModel&&spaceModel!==floor&&spaceModel!==selection&&<><ChevronRight size={14}/>
         <button onClick={()=>locate(spaceModel)}>{entities.get(spaceModel)?.attributes.name}</button>
       </>}
       {floor&&selection&&floor!==selection&&<><ChevronRight size={14}/><strong>{entities.get(selection)?.attributes.name}</strong></>}
@@ -414,8 +420,8 @@ function Campus({ world, locate, selection, choose, tower, setTower, floor, setF
         checked={name===layer||overlays.includes(name)} onChange={()=>setOverlays(current=>current.includes(name)?current.filter(item=>item!==name):[...current,name])}/>{name}</label>)}
     </div></details></>}
     {interiors.length>0&&<nav className="map-interiors" aria-label="Interiores 3D de la planta">
-      <button aria-pressed={!spaceModel} onClick={()=>choose(floor)}><Layers size={14}/> Planta</button>
-      {interiors.map(([key])=><button key={key} aria-pressed={key===spaceModel} onClick={()=>locate(key)}>
+      <button aria-pressed={commonSections?!activeSectionKey:!spaceModel} onClick={()=>choose(floor)}><Layers size={14}/> Planta</button>
+      {interiors.map(key=><button key={key} aria-pressed={key===(activeSectionKey??spaceModel)} onClick={()=>locate(key)}>
         <Building2 size={14}/>{entities.get(key).attributes.name}
       </button>)}
     </nav>}

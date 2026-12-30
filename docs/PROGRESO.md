@@ -152,7 +152,7 @@ Blender 4.3.2, Cycles, 1600 × 1600. La comprobación de 1275 objetos geométric
 
 [Índice de renders, plantas, archivos Blender y pruebas](revision/SERVICIOS.md). Se revisaron cinco escenas representativas. Cada escena conserva los identificadores de sus recursos existentes y el equipamiento adicional se mantiene como geometría. La planta quirúrgica corresponde a los dos quirófanos de Torre III. Las comprobaciones geométricas incluyen recorridos de camillas, maniobras en tramos cubiertos, acceso lateral en UCI, y distribución de bandejas en Laboratorio. Las 24 pruebas del modelo de Entity pasaron.
 
-El encaje de Imagenología y Laboratorio en la planta baja de Torre III requiere un estudio conjunto. Los recintos y recursos de los restantes servicios continúan pendientes. Los archivos 3D de revisión corresponden a Blender y su inserción en el gemelo web está pendiente de encaje.
+En esta etapa los dos estudios diagnósticos se desarrollaron por separado. El encaje conjunto se describe en la actualización de planta baja.
 
 ## Interiores interactivos y operación de Dirección
 
@@ -160,6 +160,12 @@ El gemelo carga trece interiores detallados en el mismo visor. Se integraron los
 
 Los GLB se generan con `scripts/build-spaces`. La prueba de modelo verifica jerarquía, geometrías seleccionables y muros de corte. Se verificaron los pasos críticos de los siete estudios nuevos en Blender y se recorrieron los trece interiores en Chromium sobre la compilación de producción. Las acciones clínicas, diagnósticas y de seguridad espacial permanecen en las aplicaciones de Entity.
 
-En Torre III el conjunto conserva los planos de referencia. Las dos plantas de detalle de Imagenología y Laboratorio se abren individualmente a escala porque su huella combinada supera la superficie bruta documentada por el modelo del campus. El bloque de seis quirófanos de Torre IV y servicios como cafetería y administración conservan su representación anterior.
-
 [Escenas, plantas y pruebas](revision/SERVICIOS.md) · [Capturas de la aplicación](revision/INTERFAZ.md)
+
+### Planta común de Torre III y ampliación de servicios
+
+Imagenología, Laboratorio, ascensores y local comparten la planta baja. Su GLB se coloca sobre la huella de Torre III con el origen, la orientación y el desplazamiento del modelo de campus. Se conservan los anclajes del equipo de imagen y del analizador. La escena usa una recepción y espera comunes y una galería interna para muestras. Los antiguos estudios detallados siguen accesibles en el índice. El reparto interior es representativo.
+
+Se integraron además el bloque de seis quirófanos de Torre IV, las dos cafeterías, Administración y Dirección, Auditorio, Consulta Externa, Hospitalización y el Área Técnica de Torre II. El bloque quirúrgico abre desde su propia planta como interior de detalle. Los renders isométricos y cenitales de las nueve escenas están junto a los archivos editables. Blender comprueba anclajes y los pasos críticos definidos para cada escena. Las pruebas del modelo recorren también Ana Martínez y Emergencias. [Renders, archivos y fuentes](revision/SERVICIOS.md)
+
+La compilación y las suites de modelo, Ana Martínez y Emergencias pasaron. En Chromium se comprobó el retorno a planta, la consulta de equipos y el uso en tamaños de escritorio, tableta y móvil emulados. Coinciden en una geometría común los departamentos de Torre III PB. Los demás estudios tienen su ubicación operativa y su propia escala. Continúa pendiente la sincronización mediante un Worker público de Cloudflare y D1 remoto.

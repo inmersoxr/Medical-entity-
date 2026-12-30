@@ -132,8 +132,8 @@ class Studio:
         self.b.furniture('potted_plant_01','Follaje',p,self.fitout,0,0,.77,.77,1.35,self.green)
         self.b.primitive('Maceta',(0,0,.205),(.39,.39,.41),self.white,p,self.fitout,shape=self.b.cylinder)
 
-    def toilet(self,x,v):
-        p=self.group('Inodoro',x,v,pi)
+    def toilet(self,x,v,angle=pi):
+        p=self.group('Inodoro',x,v,angle)
         self.part(p,'Cisterna',(0,.36,.52),(.46,.19,1.04),self.white,True)
         self.part(p,'Porcelana',(0,0,.29),(.40,.65,.282),self.white,True)
         self.fx.disc('Asiento',p,self.fitout,(0,-.07,.44),.39,.055,'enamel').scale.y=.53
@@ -190,7 +190,7 @@ class Studio:
         overhead.name='Planta cenital'
         overhead.location=(self.width/2,-self.depth/2,50)
         overhead.rotation_euler=(0,0,0)
-        overhead.data.ortho_scale=self.width*1.045
+        overhead.data.ortho_scale=max(self.width,self.depth)*1.045
         scene.render.resolution_x=int(os.getenv('SIZE','1500'))
         scene.render.resolution_y=round(scene.render.resolution_x*.86)
         scene.render.filepath=str(out/'isometrico.png')

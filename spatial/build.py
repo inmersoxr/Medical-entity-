@@ -656,6 +656,36 @@ if "--lab-review" in sys.argv:
     review(sys.modules[__name__])
     sys.exit(0)
 
+if '--ambulatory-review' in sys.argv or '--inpatient-review' in sys.argv:
+    from spatial.care_studios import ambulatory, inpatient
+    (ambulatory if '--ambulatory-review' in sys.argv else inpatient)(sys.modules[__name__])
+    sys.exit(0)
+
+if '--administration-review' in sys.argv or '--auditorium-review' in sys.argv:
+    from spatial.institutional_studios import administration, auditorium
+    (administration if '--administration-review' in sys.argv else auditorium)(sys.modules[__name__])
+    sys.exit(0)
+
+if '--dining-review' in sys.argv or '--garden-dining-review' in sys.argv:
+    from spatial.dining_studio import review
+    review(sys.modules[__name__], 'cafeteria' if '--garden-dining-review' in sys.argv else 'cafeteria-panoramica')
+    sys.exit(0)
+
+if '--surgery-t4-review' in sys.argv:
+    from spatial.surgery_t4 import review
+    review(sys.modules[__name__])
+    sys.exit(0)
+
+if '--diagnostic-floor-review' in sys.argv:
+    from spatial.diagnostic_floor import review
+    review(sys.modules[__name__])
+    sys.exit(0)
+
+if '--technical-review' in sys.argv:
+    from spatial.technical_studio import review
+    review(sys.modules[__name__])
+    sys.exit(0)
+
 for review_flag in ('pharmacy','consulting','sterile','patient_room','entry','security','logistics'):
     if f'--{review_flag}-review' in sys.argv:
         from spatial import support_studios

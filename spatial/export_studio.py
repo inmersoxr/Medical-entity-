@@ -62,10 +62,15 @@ def export(output):
         if cut:
             node['cutWall']=True
     floor=next(obj for obj in scene.objects if obj.get('kind')=='Floor')
-    root=next(obj for obj in floor.children if obj.get('spatialId'))
+    roots=[obj for obj in floor.children if obj.get('kind')=='Room']
+    integrated=bool(floor.get('studioIntegrated'))
+    root=floor if integrated else roots[0]
     metadata={'key':root['spatialId'],'floor':floor['spatialId'],
               'anchors':sorted(obj['spatialId'] for obj in scene.objects
                                if obj != floor and obj.get('spatialId'))}
+    if integrated:
+        metadata['placement']={'offset':list(floor['studioOffset']),'angle':floor['studioAngle']}
+        metadata['sections']=sorted(room['spatialId'] for room in roots)
     bpy.ops.export_scene.gltf(filepath=str(output),export_format='GLB',
                               export_extras=True,export_lights=False,use_selection=True)
     output.with_suffix('.json').write_text(json.dumps(metadata),encoding='utf-8')
