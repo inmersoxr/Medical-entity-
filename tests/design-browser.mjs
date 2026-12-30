@@ -16,8 +16,6 @@ const modes=[
   ['movil',{width:390,height:844}]
 ];
 const errors=[];
-const featured=['paciente','vega','urgencias','recepcion','enfermeria','laboratorio','imagenologia','quirofano','farmacia',
-  'limpieza','seguridad','personal','direccion','presentador'];
 const appURL=(actor,view)=>{
   const target=new URL(url);
   target.searchParams.set('app',actor);
@@ -47,10 +45,11 @@ try {
         await page.locator('.canvas-message').waitFor({state:'hidden'});
         await shot(page,'direccion-desktop');
       }
-      if (featured.includes(actor)) await shot(page,actor+'-'+mode);
+      await shot(page,actor+'-'+mode);
     }
     if (mode==='movil') {
       await open(page,'paciente',0);
+      await page.getByRole('button',{name:/^Cirugía general /}).click();
       await page.locator('[data-entity="franja-vega"]').getByRole('button',{name:'Reservar cita'}).click();
       await page.getByText('Operación confirmada · Reservar cita').waitFor();
       await open(page,'paciente',1);

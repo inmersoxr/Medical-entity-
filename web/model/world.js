@@ -268,7 +268,7 @@ function project(entity, actor) {
     return {...entity,attributes:allowed,state:{status:'activo'}};
   }
   if (entity.type==='CleaningTask'&&actor.role==='limpieza') {
-    const {patient,doctor,...attributes}=entity.attributes;
+    const {patient,patientName,doctor,...attributes}=entity.attributes;
     return {...entity,attributes};
   }
   if (!['laboratorio','imagenologia'].includes(actor.role) && entity.type==='DiagnosticOrder') {
@@ -286,8 +286,9 @@ function projectEvent(entry) {
 export function readWorld(snapshot, key) {
   const actor = actorFor(key);
   const local = professionalWorld(snapshot,actor.space);
+  const projection={};
   const entities = Object.values(local.entities).filter(item => visible(item, actor)).map(item => ({
-    ...project(item,actor), actions: createActions(snapshot, actor, item)
+    ...project(item,actor), actions: createActions(snapshot, actor, item,projection)
   }));
   if (actor.role === 'medico') {
     const identity=entities.find(item=>item.type==='Professional');

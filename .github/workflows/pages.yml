@@ -77,3 +77,4 @@ jobs:
           node tests/personnel-browser.mjs
           node tests/ana-browser.mjs
           node tests/consolidation-browser.mjs
+          node tests/ux-browser.mjs

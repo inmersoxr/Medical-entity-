@@ -1,4 +1,5 @@
 import React, {useEffect,useState} from 'react';
+import {spatialAnchor,spatialPath} from './locations.js';
 import QRCode from 'qrcode';
 import {
   Activity, ArrowLeft, ArrowRight, BedDouble, Boxes, Building2, CalendarDays, ChevronRight,
@@ -23,30 +24,6 @@ const titles = {
   Camera:'Cámaras', Sensor:'Sensores', Observation:'Lecturas'
 };
 
-const workspaces = {
-  paciente:['Mi atención','Cita y próximos pasos','Appointment',CalendarDays,'Pagar y gestionar citas','Mis documentos de salud'],
-  medico:['Práctica clínica','Agenda del consultorio','Appointment',Stethoscope,'Atender consultas','Seguimiento asistencial'],
-  recepcion:['Recepción de pacientes','Llegadas y sala de espera','Appointment',ScanLine,'Confirmar llegadas','Turnos de atención'],
-  admisiones:['Gestión de estancias','Capacidad y ocupación','Bed',BedDouble,'Consultar capacidad','Ingresos y traslados'],
-  enfermeria:['Estación de enfermería','Cuidados del turno','NursingTask',HeartPulse,'Abrir la ronda','Indicaciones y controles'],
-  quirofano:['Bloque quirúrgico','Programación de salas','OperatingRoom',CalendarDays,'Abrir agenda quirúrgica','Equipo y preparación'],
-  anestesia:['Anestesiología','Evaluaciones y controles','Episode',HeartPulse,'Abrir evaluaciones','Registro del episodio'],
-  intensivos:['Vigilancia posoperatoria','Pacientes y monitorización','Episode',Activity,'Abrir vigilancia UCI','Controles e indicaciones'],
-  esterilizacion:['Preparación quirúrgica','Preparación del instrumental','CareTask',ClipboardCheck,'Revisar solicitudes','Disponibilidad de instrumental'],
-  laboratorio:['Procesamiento de muestras','Recepción y validación','DiagnosticOrder',FlaskConical,'Abrir órdenes','Resultados de laboratorio'],
-  imagenologia:['Estudios de imagen','Agenda, estudios y equipos','DiagnosticOrder',ScanLine,'Abrir órdenes','Visor e informes'],
-  farmacia:['Farmacia clínica','Prescripciones y retiro','Prescription',Pill,'Abrir dispensación','Inventario y reposición'],
-  limpieza:['Acondicionamiento de espacios','Cola de limpieza','CleaningTask',ClipboardList,'Abrir tareas','Habitaciones y salas'],
-  mantenimiento:['Ingeniería biomédica','Disponibilidad de equipos','Equipment',Wrench,'Revisar equipamiento','Mantenimiento programado'],
-  abastecimiento:['Inventario institucional','Existencias y reposiciones','Inventory',Boxes,'Consultar inventario','Solicitudes de abastecimiento'],
-  compras:['Gestión de adquisiciones','Compras y recepciones','Purchase',Package,'Abrir solicitudes','Proveedores'],
-  personal:['Gestión de personal','Turnos y disponibilidad','Shift',Users,'Consultar personal','Asignación de turnos'],
-  finanzas:['Administración financiera','Facturación y cobros','Invoice',CreditCard,'Consultar facturación','Compras y egresos'],
-  seguridad:['Seguridad del campus','Cámaras, accesos e incidencias','AccessIncident',Shield,'Abrir centro espacial','Respuesta operativa'],
-  logistica:['Logística interna','Distribución y servicios','ServiceRequest',Package,'Consultar distribución','Alimentación y lavandería'],
-  calidad:['Calidad asistencial','Inspecciones y liberación','Inspection',ClipboardCheck,'Revisar inspecciones','Protocolos operativos']
-};
-
 export function sectionIcon(label) {
   if (/cama|estancia|hospitalización/i.test(label)) return BedDouble;
   if (/agenda|turno|cita/i.test(label)) return CalendarDays;
@@ -67,7 +44,7 @@ function recordOrder(item) {
 }
 
 const asset = name => import.meta.env.BASE_URL+'media/'+name;
-const isActive = item => !['cancelada','consulta completada','atendida','dispensada','resultado publicado','completada','finalizada','resuelto','cerrada','entregada'].includes(item.state.status);
+const isActive = item => !['alta','cancelada','cancelado','reasignada','realizada','cerrado','completado','revisión programada','revisión completada','cirugía solicitada','en recuperación domiciliaria','consulta completada','atendida','dispensada','resultado publicado','completada','finalizada','resuelto','cerrada','entregada'].includes(item.state.status);
 const shortDate = date=>date && new Intl.DateTimeFormat('es-EC',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(date+'T12:00:00Z'));
 
 function CheckInIcon({code}) {
@@ -83,44 +60,58 @@ function CheckInIcon({code}) {
 
 function PatientHome({world,navigate,open,locate}) {
   const patient=world.entities.find(item=>item.type==='Patient'&&item.key===world.key)?.attributes.name || 'Paciente';
-  const appointments=world.entities.filter(item=>item.type==='Appointment'&&isActive(item)).sort((a,b)=>recordOrder(a).localeCompare(recordOrder(b)));
+  const superseded=new Set(world.entities.filter(i=>i.type==='Appointment'&&i.attributes.encounter).map(i=>i.attributes.encounter));
+  const appointments=world.entities.filter(item=>item.type==='Appointment'&&isActive(item)&&!superseded.has(item.key)).sort((a,b)=>recordOrder(a).localeCompare(recordOrder(b)));
   const appointment=appointments[0];
   const doctor=appointment && world.entities.find(item=>item.type==='ProfessionalReference'&&item.attributes.world===appointment.attributes.doctor);
-  const episode=world.entities.findLast(item=>item.type==='Episode'&&item.state.status!=='en recuperación domiciliaria');
+  const episode=world.entities.findLast(item=>item.type==='Episode');
+  const surgicalArrival=episode?.state.status==='programado'&&episode.state.code;
   const office=appointment?.attributes.office||appointment?.attributes.parent;
   const spatial=world.spatial.find(room=>room[2]===office);
   const place=spatial && (spatial[3].includes('Torre') ? spatial[3] : 'Torre '+['I','II','III','IV'][spatial[0]-1]+' · '+spatial[3]);
-  const booked=appointment && appointment.state.code;
+  const booked=appointment?.state.status==='pagada'&&appointment.state.code;
+  const instructions={
+    reservada:'Completa el pago para confirmar la cita',pagada:'Presenta tu código en recepción',
+    'en espera':'Llegada registrada. Espera la llamada del consultorio.',
+    'en consulta':'Puedes pasar a consulta','consulta abierta':'Tu consulta está en curso'
+  };
+  const payment=world.entities.find(i=>i.type==='Invoice'&&i.state.status==='pendiente de pago');
+  const prescription=world.entities.find(i=>i.type==='Prescription'&&i.state.status==='prescrita para alta');
+  const pending=payment||prescription;
+  const stage=appointment?.state.status;
   return <div className="patient-home">
     <section className="patient-greeting">
       <div><h2>Hola, {patient.split(' ')[0]}</h2><p>Tu salud, siempre contigo</p></div>
       <img src={asset('portada-paciente.webp')} alt=""/>
     </section>
+    {pending&&<button className="care-alert" onClick={()=>open(pending.key)}><ClipboardCheck size={20}/>{payment?'Revisar liquidación pendiente':'Autorizar retiro de la receta'}<ChevronRight size={17}/></button>}
     <section className="panel next-appointment">
-      <header><h2><CalendarDays size={19}/> Próxima cita</h2>{appointment&&<span className="chip good">{appointment.state.status==='pagada'?'Confirmada':appointment.state.status}</span>}</header>
+      <header><h2><CalendarDays size={19}/> {['en espera','en consulta','consulta abierta'].includes(stage)?'Atención actual':'Próxima cita'}</h2>{appointment&&<span className="chip good">{appointment.state.status==='pagada'?'Confirmada':appointment.state.status}</span>}</header>
       {appointment?<button className="appointment-card" onClick={()=>open(appointment.key)}>
         {appointment.attributes.doctor==='vega'?<img src={asset('elena-vega.webp')} alt=""/>:<span className="shortcut-icon"><Stethoscope size={22}/></span>}
         <span><strong>{doctor?.attributes.name||appointment.attributes.name}</strong>{doctor&&<small>{doctor.attributes.specialty}</small>}
           <small><CalendarDays size={15}/>{[shortDate(appointment.attributes.date),appointment.attributes.time].filter(Boolean).join(' · ')}</small>
           {place&&<small><MapPin size={15}/> {place}</small>}</span>
         <ChevronRight size={19}/>
-      </button>:<div className="appointment-empty"><p>No tienes citas programadas.</p><button className="primary" onClick={()=>navigate(0)}>Buscar especialista<ArrowRight size={16}/></button></div>}
+      </button>:<div className="appointment-empty"><p>No tienes citas programadas.</p></div>}
+      {instructions[stage]&&<button className="work-link" onClick={()=>open(appointment.key)}><Clock3 size={16}/>{instructions[stage]}<ChevronRight size={14}/></button>}
     </section>
     <div className="patient-visit">
-      <button onClick={()=>booked?open(appointment.key):navigate(1)}><CheckInIcon code={booked}/><strong>{booked?'Mi código de llegada':'Mis citas'}</strong><small>{booked?'Preséntalo en recepción':'Reservas y confirmaciones'}</small></button>
-      <button onClick={()=>locate(office||'entrada')}><MapPin size={26}/><strong>Cómo llegar</strong><small>{office?'Ubicar el consultorio':'Acceso principal'}</small></button>
+      {booked||surgicalArrival?<button onClick={()=>open(booked?appointment.key:episode.key)}><CheckInIcon code={booked||surgicalArrival}/><strong>Mi código de llegada</strong><small>Ampliar QR</small></button>:
+        <button onClick={()=>navigate(1,'Appointment')}><CalendarDays size={25}/><strong>Mis citas</strong><small>Reservas e historial</small></button>}
+      <button onClick={()=>locate(office||episode?.state.ward||'entrada')}><MapPin size={26}/><strong>Cómo llegar</strong><small>{office?'Ubicar el consultorio':episode?.state.ward?'Ubicar habitación':'Acceso principal'}</small></button>
     </div>
     <button className="patient-search" onClick={()=>navigate(0)}><Search size={19}/>Buscar médico o especialidad<ChevronRight size={16}/></button>
     <div className="patient-actions">
       {[
-        ['Citas',CalendarDays,()=>navigate(1)],['Resultados',FileText,()=>navigate(2)],
+        ['Controles',CalendarDays,()=>navigate(1,'Followup')],['Resultados',FileText,()=>navigate(2)],
         ['Recetas',Pill,()=>navigate(3,'Prescription')],['Pagos',CreditCard,()=>navigate(1,'Invoice')],
-        ['Documentos',ClipboardList,()=>navigate(3,'ClinicalDocument')],['Orientación',MapPin,()=>locate(office||'entrada')]
+        ['Documentos',ClipboardList,()=>navigate(3,'ClinicalDocument')],['Avisos',Activity,()=>navigate(1,'Notification')]
       ].map(([label,Icon,action])=><button key={label} onClick={action}><Icon size={23}/><strong>{label}</strong></button>)}
     </div>
     {episode&&<section className="panel patient-episode"><button className="appointment-card" onClick={()=>open(episode.key)}>
-      <img src={asset('recuperacion.webp')} alt=""/><span><strong>Mi próxima cirugía</strong>
-      <small>{[shortDate(episode.attributes.date),episode.attributes.window,episode.state.roomLabel].filter(Boolean).join(' · ')}</small></span><ChevronRight size={19}/></button></section>}
+      <img src={asset('recuperacion.webp')} alt=""/><span><strong>{episode.state.status==='programado'?'Mi próxima cirugía':episode.state.status==='en recuperación domiciliaria'?'Mi recuperación':'Mi atención quirúrgica'}</strong>
+      <small>{[episode.state.status,shortDate(episode.attributes.date),episode.attributes.window,episode.state.roomLabel].filter(Boolean).join(' · ')}</small></span><ChevronRight size={19}/></button></section>}
   </div>;
 }
 
@@ -129,7 +120,7 @@ const actionable=item=>Boolean(item.actions?.length);
 const activeItems=(world,type)=>byType(world,type).filter(isActive);
 const label=item=>item.attributes.patientName||item.attributes.name;
 const statusText=item=>item.state.status;
-const dateLabel=world=>shortDate(world.clock?.at.slice(0,10));
+
 
 function Metrics({figures}) {
   return <div className="clinical-metrics app-metrics">{figures.map(([Icon,total,name,tone])=>
@@ -138,15 +129,18 @@ function Metrics({figures}) {
 
 function PatientFace({record}) {
   const name=record.attributes.patientName||record.attributes.name;
-  return name.includes('Ana Martínez')?<img className="profile-photo" src={asset('ana-martinez.webp')} alt=""/>:
+  return record.attributes.patient==='paciente'?<img className="profile-photo" src={asset('ana-martinez.webp')} alt=""/>:
     <span className="profile-photo avatar-initials" aria-hidden="true">{name.split(' ').slice(0,2).map(part=>part[0]).join('')}</span>;
 }
 
 function QueueRow({item,open,icon:Icon,meta,patient=false,time=false}) {
-  return <button className={'work-row'+(item.attributes.patientName==='Ana Martínez'?' highlighted':'')}
+  const urgent=item.attributes.emergency||['alta','urgente','inmediata'].includes(item.attributes.priority);
+  const description=(meta||item.attributes.name).replace(' · '+label(item),'');
+  const secondary=description!==label(item)?description:item.actions?.[0]?.label;
+  return <button className={'work-row'+(urgent?' urgent':item.state.status==='en espera'?' highlighted':'')}
     onClick={()=>open(item.key)} data-tone={item.state.status==='en curso'?'warm':undefined}>
     {patient?<PatientFace record={item}/>:time?<time>{item.attributes.time||item.state.time||'—'}</time>:Icon&&<span className="shortcut-icon"><Icon size={18}/></span>}
-    <span><strong>{label(item)}</strong><small>{meta||item.attributes.name}</small></span>
+    <span><strong>{label(item)}</strong><small>{urgent&&<b>{item.attributes.priority==='alta'?'Prioridad alta':'Urgente'} · </b>}{secondary||titles[item.type]}</small></span>
     <span className="chip">{statusText(item)}</span><ChevronRight size={16}/>
   </button>;
 }
@@ -155,31 +149,42 @@ function DoctorHome({world,open,navigate,locate}) {
   const appointments=activeItems(world,'Appointment').sort((a,b)=>recordOrder(a).localeCompare(recordOrder(b)));
   const admissions=activeItems(world,'Admission');
   const surgeries=activeItems(world,'Episode');
-  const studies=activeItems(world,'DiagnosticOrder');
+  const studies=activeItems(world,'DiagnosticOrder').filter(order=>!world.entities.some(i=>i.type==='DiagnosticResult'&&i.attributes.order===order.key));
   const day=world.clock?.at.slice(0,10);
   const today=appointments.filter(item=>!item.attributes.date||item.attributes.date===day);
-  const agenda=today.length?today:appointments;
-  const orderVisit=today.find(item=>item.actions?.some(action=>/orden de (laboratorio|imagenología)/i.test(action.label)));
+  const [selectedDay,setDay]=useState('');
+  const dates=[...new Set([day,...appointments.map(item=>item.attributes.date)].filter(Boolean))].sort();
+  const chosen=dates.includes(selectedDay)?selectedDay:today.length?day:appointments[0]?.attributes.date||day;
+  const agenda=appointments.filter(i=>(i.attributes.date||day)===chosen);
+  const professional=byType(world,'Professional')[0];
+  const office=professional?.attributes.office;
+  const reviews=byType(world,'DiagnosticResult').filter(item=>item.state.status==='publicado');
+  const revision=appointments.find(item=>item.actions.some(a=>a.command==='citar_revision'));
+  const orderVisit=agenda.find(item=>item.actions?.some(action=>['orden_lab','orden_imagen'].includes(action.command)));
   return <div className="doctor-workbench">
     <section className="doctor-header">
       {world.key==='vega'?<img src={asset('elena-vega.webp')} alt=""/>:<span className="shortcut-icon"><Stethoscope size={24}/></span>}
       <div><strong>{world.label}</strong><small>{byType(world,'Professional')[0]?.attributes.specialty||'Práctica profesional'}</small></div>
-      <span><CalendarDays size={17}/>{dateLabel(world)}</span>
+      <label className="clinic-date"><CalendarDays size={17}/><select value={chosen||''} aria-label="Día de consultas" onChange={e=>setDay(e.target.value)}>
+        {dates.map(date=><option key={date} value={date}>{date===day?'Hoy · ':''}{shortDate(date)}</option>)}</select></label>
     </section>
     <Metrics figures={[[CalendarDays,today.length,'Citas hoy'],[BedDouble,admissions.length,'Hospitalizados'],[HeartPulse,surgeries.length,'Cirugías','alert'],[FileText,studies.length,'Estudios pendientes','desktop-extra']]}/>
+    {revision&&<button className="care-alert" onClick={()=>open(revision.key)}><FileText size={17}/>
+      {label(revision)} · Informes listos para la segunda consulta <ChevronRight size={17}/></button>}
     <div className="doctor-body">
       <section className="panel work-list doctor-agenda">
-        <header><h2>{today.length?'Agenda del día':'Próximas citas'}</h2><button className="outline" onClick={()=>navigate(0)}>Ver agenda</button></header>
+        <header><h2>{chosen===day?'Agenda del día':'Agenda de consultas'}</h2><button className="outline" onClick={()=>navigate(0)}>Ver agenda</button></header>
         <div className="work-tabs" aria-label="Accesos clínicos">
           <button className="selected" onClick={()=>navigate(0)}>Agenda</button><button onClick={()=>navigate(0,'Episode')}>Pacientes</button><button onClick={()=>navigate(2,'DiagnosticOrder')}>Órdenes</button>
         </div>
-        {agenda.length?agenda.slice(0,8).map(item=><QueueRow key={item.key} {...{item,open}} time meta={today.length?item.attributes.name:[shortDate(item.attributes.date),item.attributes.name].filter(Boolean).join(' · ')}/>):<p className="empty">No hay consultas programadas.</p>}
+        {agenda.length?agenda.slice(0,8).map(item=><QueueRow key={item.key} {...{item,open}} time meta={item.actions[0]?.label||'Consulta'}/>):<p className="empty">No hay consultas programadas.</p>}
       </section>
-      <section className="panel work-list doctor-followup"><header><h2>Seguimiento asistencial</h2></header>
-        {[...admissions,...surgeries,...studies].slice(0,5).map(item=><QueueRow key={item.key} {...{item,open}} icon={HeartPulse}/>)}
+      <section className="panel work-list doctor-followup"><header><h2>Seguimiento asistencial</h2>
+        {reviews.length>0&&<span className="chip warm">{reviews.length} por revisar</span>}</header>
+        {[...reviews,...surgeries,...admissions,...studies].slice(0,5).map(item=><QueueRow key={item.key} {...{item,open}} icon={HeartPulse}/>)}
         <button className="work-link" onClick={()=>navigate(2)}><FileText size={17}/> Resultados y recetas <ChevronRight size={16}/></button>
         <button className="work-link" onClick={()=>navigate(1)}><Stethoscope size={17}/> Práctica privada <ChevronRight size={16}/></button>
-        {world.key==='vega'&&<button className="work-link" onClick={()=>locate('consulta-304')}><MapPin size={17}/> Consultorio 304 en el gemelo <ChevronRight size={16}/></button>}
+        {office&&<button className="work-link" onClick={()=>locate(office)}><MapPin size={17}/> Localizar consultorio <ChevronRight size={16}/></button>}
       </section>
     </div>
     <button className="primary work-primary" onClick={()=>orderVisit?open(orderVisit.key):navigate(2,'DiagnosticOrder')}>
@@ -189,18 +194,18 @@ function DoctorHome({world,open,navigate,locate}) {
 
 function ReceptionHome({world,open,navigate,locate,chooseApp,shared}) {
   const appointments=activeItems(world,'Appointment').sort((a,b)=>recordOrder(a).localeCompare(recordOrder(b)));
-  const waiting=appointments.filter(item=>['en espera','llamada'].includes(item.state.status));
+  const waiting=appointments.filter(item=>item.state.status==='en espera');
   const arrived=appointments.filter(item=>item.state.arrivedAt);
   return <div className="reception-workbench">
     <div className="work-toolbar"><button className="primary" onClick={()=>navigate(0)}><ScanLine size={17}/> Validar QR</button>
       {!shared&&<button className="outline" onClick={()=>chooseApp('admisiones')}><BedDouble size={17}/> Admisiones</button>}</div>
     <Metrics figures={[[CalendarDays,appointments.length,'Citas'],[ClipboardCheck,arrived.length,'Llegadas'],[Clock3,waiting.length,'En espera'],[Users,byType(world,'ReceptionTurn').length,'Turnos']]}/>
     <section className="panel work-list arrivals"><header><h2>Sala de espera <span className="chip good">{waiting.length}</span></h2></header>
-      {waiting.map(item=><QueueRow key={item.key} {...{item,open}} patient meta={item.attributes.time}/>)}
+      {waiting.map(item=><QueueRow key={item.key} {...{item,open}} patient meta={[shortDate(item.attributes.date),item.attributes.time,item.attributes.name.split(' · ')[1]!==label(item)&&item.attributes.name.split(' · ')[1]].filter(Boolean).join(' · ')}/>)}
       {!waiting.length&&<p className="empty">Aún no hay pacientes en sala de espera.</p>}
     </section>
     <section className="panel work-list"><header><h2>Próximas llegadas</h2></header>
-      {appointments.filter(item=>!waiting.includes(item)).slice(0,5).map(item=><QueueRow key={item.key} {...{item,open}} patient meta={item.attributes.time}/>)}
+      {appointments.filter(item=>['reservada','pagada'].includes(item.state.status)).slice(0,5).map(item=><QueueRow key={item.key} {...{item,open}} patient meta={[shortDate(item.attributes.date),item.attributes.time,item.attributes.name.split(' · ')[1]!==label(item)&&item.attributes.name.split(' · ')[1]].filter(Boolean).join(' · ')}/>)}
       <button className="work-link" onClick={()=>navigate(1)}><CreditCard size={17}/> Confirmaciones y caja <ChevronRight size={16}/></button>
       {world.entities.some(item=>item.key==='entrada')&&<button className="work-link" onClick={()=>locate('entrada')}><MapPin size={17}/> Acceso y salas de espera <ChevronRight size={16}/></button>}
     </section>
@@ -209,30 +214,35 @@ function ReceptionHome({world,open,navigate,locate,chooseApp,shared}) {
 
 function NursingHome({world,open,navigate}) {
   const cases=[...activeItems(world,'Admission'),...activeItems(world,'Episode')];
+  const [focus,select]=useState('');
   const tasks=[...activeItems(world,'NursingTask'),...activeItems(world,'CareTask')];
   const records=byType(world,'CareRecord').filter(item=>item.attributes.evidence);
   const [tab,setTab]=useState('patients');
-  const controlTask=[...tasks,...cases].find(item=>item.actions?.some(action=>/registrar (control|signos)/i.test(action.label)));
-  const medicationTask=[...tasks,...cases].find(item=>item.actions?.some(action=>/medicaci|dosis|administrar/i.test(action.label)));
+  const first=cases.find(item=>item.key===focus)||cases.find(item=>tasks.some(task=>actionable(task)&&
+    [task.attributes.admission,task.attributes.subject].includes(item.key)))||cases.find(actionable)||cases[0];
+  const controls=records.findLast(item=>first&&item.attributes.subject===first.key);
+  const selectedBed=world.entities.find(i=>i.key===(first?.state.bed||first?.attributes.bed));
+  const place=world.entities.find(i=>i.key===first?.attributes.parent);
   const shift=byType(world,'Shift').find(item=>item.attributes.unit==='enfermeria'&&item.state.status==='activo');
-  const first=cases.find(item=>item.attributes.patientName==='Ana Martínez')||
-    cases.find(item=>records.some(record=>record.attributes.patient===item.attributes.patient))||cases[0];
-  const controls=first?.attributes.patient&&records.findLast(item=>item.attributes.patient===first.attributes.patient);
+  const related=tasks.filter(i=>first&&[i.attributes.admission,i.attributes.subject].includes(first.key));
   return <div className="nursing-workbench">
-    <button className="nursing-shift" onClick={()=>navigate(1)}><Clock3 size={17}/>{shift?'Turno: '+shift.attributes.start+'–'+shift.attributes.end:'Turno de enfermería'} <ChevronRight size={16}/></button>
+    <button className="nursing-shift" onClick={()=>shift?open(shift.key):navigate(1)}><Clock3 size={17}/>{shift?'Turno · '+shift.attributes.start+'–'+shift.attributes.end:'Camas y turnos'} <ChevronRight size={16}/></button>
     <Metrics figures={[[BedDouble,cases.length,'Pacientes'],[ClipboardCheck,tasks.length,'Tareas'],[Activity,activeItems(world,'ServiceRequest').length,'Solicitudes','alert']]}/>
     <div className="work-tabs" aria-label="Turno de enfermería">
-      <button aria-pressed={tab==='patients'} onClick={()=>setTab('patients')}>Mis pacientes</button>
+      <button aria-pressed={tab==='patients'} onClick={()=>setTab('patients')}>{world.coordination?'Pacientes de la unidad':'Mis pacientes'}</button>
       <button aria-pressed={tab==='tasks'} onClick={()=>setTab('tasks')}>Tareas del turno</button>
     </div>
     {tab==='patients'?<>
       {first&&<section className="panel work-list nursing-patient">
-        <QueueRow item={first} open={open} patient meta={first.attributes.name}/>
+        <QueueRow item={first} open={open} patient meta={[place?.attributes.name,selectedBed?.attributes.name].filter(Boolean).join(' · ')}/>
+        {related.map(task=><button className="work-link" key={task.key} onClick={()=>open(task.key)}><ClipboardCheck size={15}/>{task.actions[0]?.label||task.attributes.name}<ChevronRight size={16}/></button>)}
         {controls&&<div className="vital-strip">{controls.attributes.evidence.slice(0,4).map(([name,value])=>
           <button key={name} onClick={()=>open(controls.key)}><HeartPulse size={16}/><strong>{value}</strong><small>{name}</small></button>)}</div>}
       </section>}
       <section className="panel work-list nursing-roster">
-        {cases.filter(item=>item!==first).slice(0,5).map(item=><QueueRow key={item.key} {...{item,open}} patient/>)}
+        {cases.filter(item=>item!==first).slice(0,5).map(item=><QueueRow key={item.key} item={item} open={select} patient
+          meta={world.entities.find(i=>i.key===(item.state.bed||item.attributes.parent))?.attributes.name}/>)}
+        {cases.length>6&&<button className="work-link" onClick={()=>navigate(0)}>Ver el censo completo <ChevronRight size={16}/></button>}
         {!cases.length&&<p className="empty">Sin pacientes asignados.</p>}
       </section>
     </>:<section className="panel work-list nursing-roster">
@@ -240,16 +250,49 @@ function NursingHome({world,open,navigate}) {
       {!tasks.length&&<p className="empty">Sin tareas asistenciales pendientes.</p>}
     </section>}
     <div className="nursing-actions">
-      <button className="primary" onClick={()=>controlTask?open(controlTask.key):navigate(0,'CareRecord')}><HeartPulse size={19}/> {controlTask?'Registrar signos':'Controles'}</button>
-      <button className="primary" onClick={()=>medicationTask?open(medicationTask.key):navigate(0,'NursingTask')}><Pill size={19}/> {medicationTask?'Administrar medicación':'Tareas asistenciales'}</button>
+      <button className="primary" onClick={()=>navigate(0,'CareRecord')}><HeartPulse size={19}/> Controles registrados</button>
+      <button className="primary" onClick={()=>navigate(0)}><Pill size={19}/> Rondas y cuidados</button>
     </div>
   </div>;
 }
 
+function CriticalCare({world,open,navigate,locate}) {
+  const intensive=world.role==='intensivos';
+  const beds=byType(world,'Bed').filter(i=>i.attributes.parent==='uci');
+  const admissions=intensive?activeItems(world,'Admission').filter(i=>i.attributes.parent==='uci'||i.attributes.department==='intensivos'):[];
+  const cases=admissions.concat(byType(world,'Episode').filter(i=>actionable(i)||(intensive?
+    ['traslado UCI autorizado','vigilancia UCI','traslado a habitación autorizado','habitación confirmada'].includes(i.state.status):
+    ['programado','ingresado','preparado','trasladado','en intervención'].includes(i.state.status))));
+  const pending=[...activeItems(world,'CareTask'),...byType(world,'CareOrder').filter(actionable)];
+  const records=byType(world,'CareRecord');
+  return <div className="nursing-workbench">
+    <Metrics figures={[[HeartPulse,cases.length,'Episodios'],[ClipboardCheck,pending.length,'Tareas'],[Activity,records.length,'Registros']]}/>
+    <div className="doctor-body">
+      <section className="panel work-list"><header><h2>{intensive?'Vigilancia y traslados':'Evaluación y seguimiento'}</h2></header>
+        {pending.map(i=><QueueRow key={i.key} item={i} open={open} icon={ClipboardCheck} meta={world.entities.find(r=>r.key===i.attributes.subject)?.attributes.name}/>)}
+        {cases.map(i=><QueueRow key={i.key} item={i} open={open} patient meta={i.actions[0]?.label||i.state.roomLabel}/>)}
+        {!pending.length&&!cases.length&&<p className="empty">Sin evaluaciones o traslados pendientes.</p>}
+        <button className="work-link" onClick={()=>navigate(0)}>Ver actividad del servicio <ChevronRight size={16}/></button>
+      </section>
+      <section className="panel work-list"><header><h2>{intensive?'Camas de UCI':'Registros de anestesia'}</h2></header>
+        {(intensive?beds:records).slice(-6).map(item=><QueueRow key={item.key} {...{item,open}} icon={intensive?BedDouble:FileText}/>)}
+        <button className="work-link" onClick={()=>locate(intensive?'uci':'cirugia')}><MapPin size={16}/> {intensive?'Localizar UCI':'Localizar quirófanos'}</button>
+      </section>
+    </div>
+  </div>;
+}
+
+function priority(item) {
+  if(item.attributes.emergency||item.attributes.priority==='urgente')return 0;
+  if(item.attributes.priority==='alta')return 1;
+  return actionable(item)?2:3;
+}
+const byPriority=(a,b)=>priority(a)-priority(b);
+
 function LaboratoryHome({world,open,navigate,locate}) {
-  const orders=byType(world,'DiagnosticOrder');
+  const orders=byType(world,'DiagnosticOrder').sort(byPriority);
   const results=byType(world,'DiagnosticResult');
-  const queued=orders.filter(isActive);
+  const queued=orders.filter(isActive).sort(byPriority);
   return <div className="lab-workbench">
     <Metrics figures={[[FlaskConical,orders.length,'Muestras'],[Clock3,queued.length,'En proceso'],[ClipboardCheck,results.length,'Resultados listos']]}/>
     <section className="panel work-list lab-results"><header><h2>Resultados recientes</h2><button className="outline" onClick={()=>navigate(1)}>Ver resultados</button></header>
@@ -265,14 +308,14 @@ function LaboratoryHome({world,open,navigate,locate}) {
 }
 
 function ImagingHome({world,open,navigate,locate}) {
-  const orders=byType(world,'DiagnosticOrder');
+  const orders=byType(world,'DiagnosticOrder').sort(byPriority);
   const results=byType(world,'DiagnosticResult');
   return <div className="imaging-workbench">
     <Metrics figures={[[ClipboardList,orders.length,'Órdenes'],[Clock3,orders.filter(isActive).length,'En estudio'],[ClipboardCheck,results.length,'Completados']]}/>
     <div className="imaging-split">
-      <section className="panel work-list image-orders"><header><h2>Órdenes de hoy</h2><button className="outline" onClick={()=>navigate(0)}>Abrir agenda</button></header>
-        {orders.slice(0,6).map(item=><QueueRow key={item.key} {...{item,open}} icon={Radio}/>)}
-        {!orders.length&&<p className="empty">No hay estudios de imagen programados.</p>}
+      <section className="panel work-list image-orders"><header><h2>Órdenes pendientes</h2><button className="outline" onClick={()=>navigate(0)}>Abrir agenda</button></header>
+        {orders.filter(isActive).slice(0,6).map(item=><QueueRow key={item.key} {...{item,open}} icon={Radio}/>)}
+        {!orders.some(isActive)&&<p className="empty">No hay estudios de imagen programados.</p>}
       </section>
       <section className="panel work-list image-resources"><header><h2>Visor y equipos</h2></header>
         {results.slice(-2).map(item=><QueueRow key={item.key} {...{item,open}} icon={FileText}/>)}
@@ -285,15 +328,17 @@ function ImagingHome({world,open,navigate,locate}) {
 
 function PharmacyHome({world,open,navigate,locate}) {
   const prescriptions=byType(world,'Prescription');
-  const pending=prescriptions.filter(isActive);
+  const pending=prescriptions.filter(isActive).sort(byPriority);
   const next=pending.find(actionable)||pending[0];
   const inventory=byType(world,'Inventory');
   return <div className="pharmacy-workbench">
     <Metrics figures={[[ClipboardList,prescriptions.length,'Recetas'],[ClipboardCheck,prescriptions.length-pending.length,'Dispensadas'],[Clock3,pending.length,'Pendientes']]}/>
+    {byType(world,'CareOrder').filter(actionable).map(i=><button className="care-alert" key={i.key} onClick={()=>open(i.key)}>
+      <Pill size={17}/> {i.actions[0].label} · {i.attributes.name}<ChevronRight size={16}/></button>)}
     <section className="panel work-list dispensing-station">
       <header><h2>{next?label(next):'Dispensación'}</h2>{next&&<span className="chip good">{statusText(next)}</span>}</header>
-      {next?<><div className="dispense-body">{next.attributes.evidence?.map(([key,value])=><p key={key}><Pill size={16}/><strong>{key}</strong> {value}</p>)}
-        <button className="primary work-primary" onClick={()=>open(next.key)}><ScanLine size={18}/> Abrir receta y validar QR</button></div>
+      {next?<><div className="dispense-body">{next.attributes.emergency&&<strong className="chip alert">Emergencias</strong>}{next.attributes.evidence?.map(([key,value])=><p key={key}><Pill size={16}/><strong>{key}</strong> {value}</p>)}
+        <button className="primary work-primary" onClick={()=>open(next.key)}><ScanLine size={18}/> {next.actions[0]?.label||'Consultar receta'}</button></div>
         {pending.filter(item=>item!==next).slice(0,3).map(item=><QueueRow key={item.key} {...{item,open}} icon={Pill}/>)}</>:
         <p className="empty">No hay recetas pendientes de dispensación.</p>}
     </section>
@@ -307,19 +352,30 @@ function PharmacyHome({world,open,navigate,locate}) {
 function OperationsHome({world,open,navigate,locate,chooseApp,shared}) {
   const taskType={limpieza:'CleaningTask',mantenimiento:'WorkOrder',logistica:'ServiceRequest'}[world.role];
   const tasks=byType(world,taskType);
-  const current=tasks.filter(isActive);
+  const current=tasks.filter(isActive).sort(byPriority);
+  const index=new Map(world.entities.map(i=>[i.key,i]));
   const [history,setHistory]=useState(false);
+  const visible=history?tasks.filter(item=>!isActive(item)):current;
+  const target=visible.map(i=>spatialAnchor(index,i.key)).find(Boolean);
+  const destination=()=>target?locate(target.key):navigate('gemelo');
   return <div className="operations-workbench">
     <div className="work-tabs" aria-label="Trabajo operativo">
-      <button aria-pressed={!history} onClick={()=>setHistory(false)}>Mis tareas</button><button onClick={()=>locate('entrada')}>Mapa</button><button aria-pressed={history} onClick={()=>setHistory(true)}>Historial</button>
+      <button aria-pressed={!history} onClick={()=>setHistory(false)}>Mis tareas</button><button onClick={destination}>Mapa</button><button aria-pressed={history} onClick={()=>setHistory(true)}>Historial</button>
     </div>
     <Metrics figures={[[ClipboardList,current.length,'Tareas abiertas'],[Clock3,current.filter(item=>/en curso|ejecución/.test(item.state.status)).length,'En curso'],[ClipboardCheck,tasks.length-current.length,'Completadas']]}/>
     <section className="panel work-list operation-queue"><header><h2>{history?'Actividad completada':'Prioridades operativas'}</h2></header>
-      {(history?tasks.filter(item=>!isActive(item)):current).slice(0,8).map(item=><QueueRow key={item.key} {...{item,open}} icon={Wrench} meta={item.attributes.priority?'Prioridad: '+item.attributes.priority:item.attributes.name}/>)}
+      {visible.slice(0,8).map(item=>{
+        const anchor=spatialAnchor(index,item.key);
+        const path=spatialPath(index,item.key).filter(i=>['Room','Tower','Floor'].includes(i.type)).reverse();
+        return <div key={item.key} className="job-place">
+          <QueueRow {...{item,open}} icon={Wrench} meta={path.map(i=>i.attributes.name.split(' · Torre')[0]).join(' · ')||item.attributes.priority}/>
+          {anchor&&<button className="outline" onClick={()=>locate(anchor.key)} aria-label={'Ubicar '+item.attributes.name}><MapPin size={18}/></button>}
+        </div>;
+      })}
       {!((history?tasks.length-current.length:current.length))&&<p className="empty">Sin tareas en esta vista.</p>}
     </section>
     {!shared&&<div className="operation-services">{[['limpieza','Limpieza'],['mantenimiento','Mantenimiento'],['logistica','Logística']].filter(([role])=>world.role!==role).map(([role,name])=><button className="outline" key={role} onClick={()=>chooseApp(role)}><Wrench size={17}/>{name}</button>)}</div>}
-    <button className="primary work-primary" onClick={()=>locate('entrada')}><MapPin size={18}/> Localizar espacio</button>
+    <button className="primary work-primary" onClick={()=>navigate(world.role==='limpieza'?0:1)}><ClipboardCheck size={18}/> Ver trabajo del servicio</button>
   </div>;
 }
 
@@ -331,14 +387,15 @@ export function SurgeryCalendar({world,open}) {
   const [date,setDate]=useState('');
   const [showAll,setShowAll]=useState(false);
   const [span,setSpan]=useState(1);
-  const current=date||today||dates[0];
+  const firstDay=entries.filter(i=>i.state.status==='programada').map(i=>i.attributes.date).filter(d=>d>=today).sort()[0];
+  const current=date||firstDay||today||dates[0];
   const last=current&&new Date(Date.parse(current)+(span-1)*86400000).toISOString().slice(0,10);
   const starts=item=>item.attributes.time||item.attributes.name.match(/\b\d{2}:\d{2}/)?.[0]||'08:00';
   const bookings=entries.filter(item=>{
     const day=item.attributes.date||today;
     return day>=current&&day<=last;
   });
-  const selectedRooms=showAll?rooms:rooms.slice(0,4);
+  const selectedRooms=showAll?rooms:rooms.filter((room,index)=>index<4||bookings.some(i=>(i.attributes.room||i.attributes.parent)===room.key));
   const hours=[8,10,12,14,16,18];
   const atHour=(item,hour)=>{
     const time=Number(starts(item).slice(0,2));
@@ -355,6 +412,16 @@ export function SurgeryCalendar({world,open}) {
         <button key={value} aria-pressed={span===value} onClick={()=>setSpan(value)}>{name}</button>)}</div>
       {rooms.length>4&&<button className="outline" onClick={()=>setShowAll(!showAll)}>{showAll?'Primeras salas':'Todas las salas'}</button>}
     </div>
+    <div className="theatre-mobile">
+      {[...bookings].sort((a,b)=>recordOrder(a).localeCompare(recordOrder(b))).map(item=>{
+        const room=rooms.find(i=>i.key===(item.attributes.room||item.attributes.parent));
+        return <button className="work-link" key={item.key} onClick={()=>open(item.key)}>
+          <time>{starts(item)}</time><span><strong>{label(item)}</strong><small>{span>1&&shortDate(item.attributes.date)+' · '}{room?.attributes.name} · {item.state.status}</small></span><ChevronRight size={16}/>
+        </button>;
+      })}
+      {!bookings.length&&<p className="empty">Sin intervenciones para estas fechas.</p>}
+      <div>{selectedRooms.map(room=><button key={room.key} onClick={()=>open(room.key)}>{room.attributes.name}<small>{room.state.status}</small></button>)}</div>
+    </div>
     <div className="theatre-scroll"><div className="theatre-grid" style={{'--rooms':selectedRooms.length}}>
       <span className="theatre-time">Hora</span>
       {selectedRooms.map(room=><button className="theatre-room" key={room.key} onClick={()=>open(room.key)}>{room.attributes.name}<small>{room.state.status}</small></button>)}
@@ -370,97 +437,54 @@ export function SurgeryCalendar({world,open}) {
   </section>;
 }
 export function WorkspaceHome({world,navigate,open,locate,chooseApp,shared}) {
-  if (world.role==='quirofano') return <><SurgeryCalendar {...{world,open}}/><div className="portal-shortcuts"><button className="primary" onClick={()=>navigate(0)}>Abrir agenda y solicitudes<ArrowRight size={16}/></button></div></>;
+  if (world.role==='quirofano') return <>
+    {world.entities.filter(i=>['Episode','SurgeryRequest'].includes(i.type)&&actionable(i)).sort(byPriority).slice(0,4).map(item=>
+      <button className="care-alert" key={item.key} onClick={()=>open(item.key)}><ClipboardCheck size={17}/>{item.attributes.name} · {item.actions[0].label}<ChevronRight size={16}/></button>)}
+    <SurgeryCalendar {...{world,open}}/><div className="portal-shortcuts"><button className="primary" onClick={()=>navigate(0)}>Abrir agenda y solicitudes<ArrowRight size={16}/></button></div></>;
   if (world.role==='paciente') return <PatientHome {...{world,navigate,open,locate}}/>;
   if (world.role==='medico') return <DoctorHome {...{world,navigate,open,locate}}/>;
   if (world.role==='recepcion') return <ReceptionHome {...{world,navigate,open,locate,chooseApp,shared}}/>;
-  if (['enfermeria','intensivos','anestesia'].includes(world.role)) return <NursingHome {...{world,navigate,open}}/>;
+  if (['intensivos','anestesia'].includes(world.role)) return <CriticalCare {...{world,navigate,open,locate}}/>;
+  if (world.role==='enfermeria') return <NursingHome {...{world,navigate,open}}/>;
   if (world.role==='laboratorio') return <LaboratoryHome {...{world,navigate,open,locate}}/>;
   if (world.role==='imagenologia') return <ImagingHome {...{world,navigate,open,locate}}/>;
   if (world.role==='farmacia') return <PharmacyHome {...{world,navigate,open,locate}}/>;
   if (['limpieza','mantenimiento','logistica'].includes(world.role)) return <OperationsHome {...{world,navigate,open,locate,chooseApp,shared}}/>;
 
-  const [eyebrow,title,type,Icon,primary,secondary]=workspaces[world.role];
-  const sections=views[world.role];
-  const mainRecords=world.entities.filter(item=>item.type===type);
-  const active=mainRecords.filter(item=>item.actions?.length);
-  const withActions=world.entities.filter(item=>item.actions?.length && item.type!=='Scenario');
-  const mainSection=sections.findIndex(([,types])=>types.includes(type));
-  const next = world.role==='paciente'
-    ? mainRecords.filter(item=>!['cancelada','consulta completada','atendida'].includes(item.state.status)).sort((a,b)=>recordOrder(a).localeCompare(recordOrder(b))).slice(0,3)
-    : [...active, ...mainRecords.filter(item=>!item.actions?.length)].slice(0,3);
-  const role=world.role;
-  const facilities = ['admisiones','quirofano','mantenimiento'].includes(role);
-
-  return <div className="workspace-home">
-    <section className={'workspace-feature feature-'+role}>
-      <div>
-        <p className="eyebrow">{eyebrow}</p>
-        <h2>{title}</h2>
-        {role==='paciente' && !next.length && <p>Reserva una cita para empezar tu atención.</p>}
-        {facilities && <p>{mainRecords.filter(item=>['disponible','operativo'].includes(item.state.status)).length} disponibles de {mainRecords.length}</p>}
-        {role==='recepcion' && <p>{mainRecords.filter(item=>item.state.status==='en espera').length} en sala de espera</p>}
-        {role==='laboratorio' && <p>{mainRecords.filter(item=>item.state.status==='por validar').length} muestras por validar</p>}
-        {role==='seguridad' && <p>{mainRecords.filter(item=>item.state.status!=='resuelto').length} avisos de acceso activos</p>}
-        <button className="primary" onClick={()=>navigate(role==='seguridad'||role==='quirofano'||role==='personal' ? 0 : Math.max(0,mainSection))}>{primary}<ArrowRight size={17}/></button>
-      </div>
-      <div className="feature-symbol" aria-hidden="true"><Icon size={47} strokeWidth={1.4}/></div>
-    </section>
-    <div className="workspace-panels">
-      <section className="panel home-links">
-        <header><h2>{role==='paciente'?'Trámites y documentos':'Áreas de trabajo'}</h2></header>
-        {sections.map(([label,types],index)=>{
-          const SectionIcon=sectionIcon(label);
-          const actionable=withActions.filter(item=>types.includes(item.type)).length;
-          return <button key={label} onClick={()=>navigate(index)}>
-            <span className="shortcut-icon"><SectionIcon size={20}/></span><span><strong>{label}</strong>
-            {role!=='paciente' && actionable>0 && <small>{actionable} para gestionar</small>}</span><ChevronRight size={17}/>
-          </button>;
-        })}
-        {role==='paciente' && <button onClick={()=>locate('entrada')}><span className="shortcut-icon"><MapPin size={20}/></span><strong>Orientación en la clínica</strong><ChevronRight size={17}/></button>}
-      </section>
-      <section className="panel home-links home-queue">
-        <header><h2>{role==='paciente'?'Próximas consultas':secondary}</h2></header>
-        {next.length ? next.map(item=><button key={item.key} onClick={()=>open(item.key)}>
-          <span className="shortcut-icon"><Icon size={19}/></span><span><strong>{item.attributes.name}</strong>
-          <small>{[item.attributes.date,item.attributes.time,item.state.status].filter(Boolean).join(' · ')}</small></span>
-          <ChevronRight size={17}/>
-        </button>) : <p className="empty">Sin {titles[type]?.toLowerCase() || 'registros'} para mostrar.</p>}
-        {role==='paciente' && <button onClick={()=>navigate(1)}><Clock3 size={20}/> Ver toda mi agenda <ChevronRight size={17}/></button>}
-      </section>
-    </div>
-  </div>;
+  return <SupportDesk {...{world,navigate,open}}/>;
 }
 
-export function BedCapacity({items,entities,renderBeds}) {
-  const [path,setPath]=useState([]);
-  const byId=new Map(entities.map(item=>[item.key,item]));
-  const bedPaths=items.map(item=>{
-    const room=byId.get(item.attributes.parent);
-    const floor=byId.get(room?.attributes.parent);
-    const tower=byId.get(floor?.attributes.parent);
-    return {item,parents:[tower,floor,room].map((entry,index)=>entry ?? {key:'unknown-'+index,attributes:{name:'Sin ubicación asignada'}})};
-  });
-  const selected=bedPaths.filter(({parents})=>path.every((entry,index)=>entry.key===parents[index].key));
-  const groups=Map.groupBy(selected,entry=>entry.parents[path.length]?.key);
-  return <div className="capacity">
-    <div className="capacity-summary">
-      <div><strong>{items.length}</strong><small>Camas en la selección</small></div>
-      <div><strong>{items.filter(item=>item.state.status==='disponible').length}</strong><small>Disponibles</small></div>
-      <div><strong>{items.filter(item=>['ocupada','atendida'].includes(item.state.status)).length}</strong><small>Ocupadas</small></div>
-    </div>
-    {path.length>0 && <button className="outline capacity-back" onClick={()=>setPath(path.slice(0,-1))}>
-      <ArrowLeft size={17}/> {path.map(entry=>entry.attributes.name).join(' / ')}
-    </button>}
-    {path.length===3 ? renderBeds(selected.map(entry=>entry.item)) :
-      <div className="capacity-grid">{[...groups].map(([key,entries])=>{
-        const group=entries[0].parents[path.length];
-        const available=entries.filter(({item})=>item.state.status==='disponible').length;
-        return <button key={key} onClick={()=>setPath([...path,group])}>
-          <span className="shortcut-icon">{path.length===2?<BedDouble size={21}/>:<Building2 size={21}/>}</span>
-          <span><strong>{group.attributes.name}</strong><small>{available} de {entries.length} disponibles</small></span><ChevronRight size={17}/>
+function SupportDesk({world,navigate,open}) {
+  const {role,entities}=world;
+  const sections=views[role];
+  const [title,empty,Icon]={
+    calidad:['Inspecciones por liberar','No hay espacios pendientes de inspección.',ClipboardCheck],
+    compras:['Órdenes por gestionar','Sin órdenes pendientes de emisión o recepción.',Package],
+    finanzas:['Liquidaciones de estancia','Sin liquidaciones pendientes de emisión.',CreditCard],
+    esterilizacion:['Preparación quirúrgica','No hay lotes ni salas pendientes.',ClipboardList],
+    abastecimiento:['Reposición de insumos','Inventario sin reposiciones pendientes.',Boxes]
+  }[role];
+  const actionableItems=entities.filter(i=>actionable(i)&&sections.some(([,types])=>types.includes(i.type)));
+  const low=byType(world,'Inventory').filter(i=>i.state.quantity<i.attributes.minimum);
+  const queue=[...new Set([...low,...actionableItems])].sort(byPriority);
+  const [limit,more]=useState(6);
+  return <div className="doctor-body support-desk">
+    <section className="panel work-list"><header><h2><Icon size={18}/> {title}</h2><span className="chip">{queue.length}</span></header>
+      {queue.slice(0,limit).map(item=><QueueRow key={item.key} {...{item,open}} icon={Icon}
+        meta={item.type==='Inventory'?item.state.quantity+' disponibles · mínimo '+item.attributes.minimum:item.actions[0]?.label}/>)}
+      {limit<queue.length&&<button className="work-link" onClick={()=>more(limit+6)}>Ver más pendientes <ChevronRight size={16}/></button>}
+      {!queue.length&&<p className="empty">{empty}</p>}
+    </section>
+    <section className="panel home-links"><header><h2>Áreas de trabajo</h2></header>
+      {sections.map(([label,types],index)=>{
+        const SectionIcon=sectionIcon(label);
+        const pending=queue.filter(item=>types.includes(item.type)).length;
+        return <button key={label} onClick={()=>navigate(index)}>
+          <span className="shortcut-icon"><SectionIcon size={20}/></span><span><strong>{label}</strong>
+          <small>{pending?pending+' para gestionar':'Consultar actividad'}</small></span><ChevronRight size={17}/>
         </button>;
-      })}</div>}
+      })}
+    </section>
   </div>;
 }
 

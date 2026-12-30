@@ -51,9 +51,11 @@ try {
     doctorPage.getByRole('navigation',{name:'Navegación de la aplicación'}).getByRole('button',{name:'Agenda clínica',exact:true}).click(),
     receptionPage.getByRole('navigation',{name:'Navegación de la aplicación'}).getByRole('button',{name:'Llegadas y turnos',exact:true}).click()
   ]);
+  await patientPage.getByRole('button',{name:/^Cirugía general /}).click();
   await patientPage.locator('[data-entity="franja-vega"]').getByRole('button',{name:'Reservar cita'}).click();
   await doctorPage.getByText('Consulta · Dra. Elena Vega',{exact:true}).waitFor();
   await receptionPage.getByText('Consulta · Dra. Elena Vega',{exact:true}).waitFor();
+  await patientPage.getByRole('button',{name:'Pagar después desde Mis citas'}).click();
   await patientPage.getByRole('button',{name:'Mis citas',exact:true}).click();
   await patientPage.getByRole('button',{name:'Simular pago',exact:true}).click();
   const sharedVisit='Consulta · Dra. Elena Vega';

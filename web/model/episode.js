@@ -1,6 +1,6 @@
 import { detectionFor } from './spatial-observations.js';
 
-// Transitions for Ana's continuous episode. The institutional copy coordinates resources.
+// Shared surgical pathway. The institutional copy coordinates resources.
 const step = (role, kind, before, after, label, run, options) => ({role, kind, before, after, label, run, options});
 const episode = (role, before, after, label, run, options) => step(role,'Episode',before,after,label,run,options);
 const requireState = (item, value) => item?.state.status === value;
@@ -30,14 +30,14 @@ export const episodeRules = {
       course(ctx);
       ctx.add('ClinicalNote','Conclusión de la segunda consulta','registrada',{
         ...details(ctx),encounter:ctx.entity.key,
-        summary:'En el caso ficticio de Ana se explica el hallazgo simulado de vesícula y se propone cirugía programada.'
+        summary:'En la revisión se explica el hallazgo simulado de vesícula y se propone cirugía programada.'
       });
     }),
   abrir_episodio: step('medico','Appointment','revisión completada','cirugía solicitada',
     'Solicitar cirugía del episodio',ctx=>{
       course(ctx);
       const item=ctx.add('Episode','Episodio quirúrgico · '+(ctx.entity.attributes.patientName??'Paciente demo'),'solicitado',{
-        ...details(ctx),encounter:ctx.entity.key,office:ctx.entity.attributes.office,date:'2026-12-08',window:'09:30–10:30',compatibility:'general'
+        ...details(ctx),patientName:ctx.entity.attributes.patientName,encounter:ctx.entity.key,office:ctx.entity.attributes.office,date:'2026-12-08',window:'09:30–10:30',compatibility:'general'
       });
       ctx.send('santaana',item);
     }),
@@ -147,12 +147,12 @@ export const episodeRules = {
     check(state.anesthesia&&state.sterile&&state.bedsChecked&&state.preop,'Faltan verificaciones preoperatorias');
     check(requireState(ctx.read(state.equipment),'operativo')&&requireState(ctx.read(state.team),'asignado'),
       'Confirma equipo biomédico y personal disponible');
-    ctx.add('CareTask','Trasladar a Ana al quirófano','para traslado',{
+    ctx.add('CareTask','Trasladar al quirófano','para traslado',{
       ...details(ctx),department:'enfermeria',staffId:'enf-santos',parent:state.room
     });
     echo(ctx);
   }),
-  traslado_quirofano: step('enfermeria','CareTask','para traslado','completada','Trasladar a Ana al quirófano',ctx=>{
+  traslado_quirofano: step('enfermeria','CareTask','para traslado','completada','Trasladar al quirófano',ctx=>{
     const target=ctx.read(ctx.entity.attributes.subject);
     check(requireState(target,'preparado'),'Coordinación debe autorizar el traslado');
     ctx.update(target.state.ward,{status:'reservada'});
@@ -200,14 +200,14 @@ export const episodeRules = {
     ctx.add('CleaningTask','Acondicionar sala tras intervención','asignada',{
       ...details(ctx),subject:state.room,parent:state.room,protocol:'pr-qx',priority:'alta'
     });
-    ctx.add('CareTask','Recibir a Ana en UCI','recepción UCI',{...details(ctx),department:'intensivos',
+    ctx.add('CareTask','Recibir en UCI','recepción UCI',{...details(ctx),department:'intensivos',
       parent:ctx.read(state.bed).attributes.parent});
     for (const entry of ctx.list('SurgerySchedule')) {
       if (entry.attributes.subject===ctx.entity.key) ctx.update(entry.key,{status:'completada'});
     }
     echo(ctx);
   }),
-  recibir_uci: step('intensivos','CareTask','recepción UCI','completada','Recibir a Ana en UCI',ctx=>{
+  recibir_uci: step('intensivos','CareTask','recepción UCI','completada','Recibir en UCI',ctx=>{
     const target=ctx.read(ctx.entity.attributes.subject);
     const bed=ctx.read(target.state.bed);
     check(requireState(target,'traslado UCI autorizado')&&requireState(bed,'reservada'),'Confirma traslado y cama reservada');
@@ -261,7 +261,7 @@ export const episodeRules = {
   }),
   confirmar_habitacion: episode('admisiones','traslado a habitación autorizado','habitación confirmada','Confirmar disponibilidad de habitación',ctx=>{
     const ward=ctx.read(ctx.entity.state.ward);
-    check(requireState(ward,'reservada')&&ward.state.episode===ctx.entity.key,'La habitación debe estar reservada para Ana');
+    check(requireState(ward,'reservada')&&ward.state.episode===ctx.entity.key,'La habitación debe estar reservada para este episodio');
     ctx.add('CareTask','Coordinar traslado a habitación','traslado de sala',{
       ...details(ctx),department:'enfermeria',staffId:'enf-santos',parent:ward.attributes.parent
     });

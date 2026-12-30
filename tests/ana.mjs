@@ -68,6 +68,9 @@ test('etapa 2: validación del código, llamado, anotación privada y órdenes',
   assert.equal(h.list('laboratorio','DiagnosticOrder').length,1);
   assert.equal(h.list('imagenologia','DiagnosticOrder').length,1);
   assert.equal(h.list('paciente','DiagnosticOrder').length,2);
+  const controls=h.list('vega','Appointment').find(i=>i.key===appointment).actions;
+  assert.equal(controls.some(i=>['orden_lab','orden_imagen','citar_revision'].includes(i.command)),false);
+  assert.throws(()=>h.act('vega','orden_lab',appointment));
 });
 
 function diagnose(h) {
@@ -89,6 +92,8 @@ function diagnose(h) {
     assert.throws(()=>h.read('mora',result));
   }
   h.act('vega','citar_revision',appointment);
+  assert.equal(h.read('paciente',appointment).state.status,'revisión programada');
+  assert.equal(h.read('recepcion',appointment).state.status,'revisión programada');
   return h.list('paciente','Appointment').at(-1).key;
 }
 test('etapa 3: agenda, llegada, procesamiento, publicación autorizada y segunda cita',()=>{

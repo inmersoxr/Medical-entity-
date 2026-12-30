@@ -30,14 +30,14 @@ function publicClinicCase(ctx, key) {
 }
 function appointmentCase(ctx, kind, name, state, fields = {}) {
   const { entity, actor, add } = ctx;
-  return add(kind, name, state, { patient: entity.attributes.patient, doctor: actor.key,
+  return add(kind, name, state, { patient: entity.attributes.patient, patientName:entity.attributes.patientName, doctor: actor.key,
     encounter: entity.attributes.encounter || entity.key, ...fields });
 }
 function diagnostic(department) {
   return ctx => {
     check(!ctx.list('DiagnosticOrder').some(e => e.attributes.encounter === ctx.entity.key && e.attributes.department === department),
       'Este estudio ya fue solicitado durante la consulta');
-    ctx.send('santaana', appointmentCase(ctx, 'DiagnosticOrder', 'Orden de ' + department, 'solicitada', { department,parent:'diagnostico',summary:department==='laboratorio' ? 'Panel sintético preoperatorio.' : 'Ecografía abdominal simulada.' }));
+    ctx.send('santaana', appointmentCase(ctx, 'DiagnosticOrder', 'Orden de ' + department, 'solicitada', { department,parent:department==='laboratorio'?'laboratorio-t3':'diagnostico',summary:department==='laboratorio' ? 'Panel sintético preoperatorio.' : 'Ecografía abdominal simulada.' }));
   };
 }
 function pay(ctx) {
@@ -176,7 +176,7 @@ export const rules = {
     ctx.send('santaana',ctx.read(ctx.entity.key));
     ctx.send('santaana',appointmentCase(ctx,'Notification','Puedes pasar a consulta','nueva',{appointment:ctx.entity.key}));
   }),
-  abrir_consulta: step('medico','Appointment','en consulta','consulta abierta','Abrir consulta'),
+  abrir_consulta: step('medico','Appointment','en consulta','consulta abierta','Abrir consulta',ctx=>ctx.send('santaana',ctx.read(ctx.entity.key))),
   registrar_clinica: step('medico','Appointment','consulta abierta',null,'Registrar antecedentes y síntomas',ctx=>{
     const text=String(ctx.option??'').trim();
     check(text.length>=12&&text.length<=500,'Registra entre 12 y 500 caracteres de información sintética');
@@ -213,7 +213,7 @@ export const rules = {
     const { patient, doctor, encounter, department, emergency } = ctx.entity.attributes;
     ctx.update(ctx.entity.key,{publishedAt:ctx.next.clock.at});
     const result = ctx.add('DiagnosticResult', 'Resultado de ' + department + ' · ficticio', 'publicado',
-      { patient, doctor, encounter, department, emergency, order:ctx.entity.key, parent:ctx.entity.attributes.parent, summary:department==='laboratorio' ? 'Panel sintético de control preparado para revisión por la médica.' :
+      { patient, patientName:ctx.entity.attributes.patientName, doctor, encounter, department, emergency, order:ctx.entity.key, parent:ctx.entity.attributes.parent, summary:department==='laboratorio' ? 'Panel sintético de control preparado para revisión por la médica.' :
         'Ejercicio de ecografía con hallazgo simulado para la segunda consulta.',
         evidence:department==='laboratorio' ? [['Marcador A','7.2 unidades demo'],['Marcador B','18 unidades demo']] :
           [['Estudio','Ecografía abdominal simulada'],['Hallazgo ficticio','Imagen de ejemplo para revisión profesional']],
@@ -237,6 +237,7 @@ export const rules = {
     const review=appointmentCase(ctx,'Appointment','Segunda consulta · revisión diagnóstica','revisión pendiente',
       {date:'2026-12-03',time:'15:00',parent:ctx.entity.attributes.office??'consulta-304',
         office:ctx.entity.attributes.office??'consulta-304',patientName:ctx.entity.attributes.patientName});
+    ctx.send('santaana',ctx.read(ctx.entity.key));
     ctx.send('santaana',review);
   }),
   cerrar_agenda: step('medico','PrivateAgenda','disponible','bloqueada','Bloquear agenda privada'),
@@ -249,7 +250,7 @@ export const rules = {
   ingreso: step('admisiones','Bed','disponible','ocupada','Asignar cama', ctx => {
     const patient = ctx.read(ctx.option);
     const admission = ctx.add('Admission',patient.attributes.name + ' · estancia','activa',
-      { patient:patient.key, parent:ctx.entity.attributes.parent,responsible:'enf-santos' },{ bed:ctx.entity.key,arrivedAt:ctx.next.clock.at });
+      { patient:patient.key,patientName:patient.attributes.name,staffId:'enf-santos', parent:ctx.entity.attributes.parent,responsible:'enf-santos' },{ bed:ctx.entity.key,arrivedAt:ctx.next.clock.at });
     nursingAssignment(ctx,ctx.entity,patient.key,admission.key);
   }, availablePatients),
   traslado: step('admisiones','Admission','activa',null,'Trasladar estancia', ctx => {
@@ -396,18 +397,29 @@ export const rules = {
     ctx.add('Intervention','Flujo redirigido al acceso alterno','registrada',{ subject:ctx.entity.key, parent:ctx.entity.attributes.parent }))
 };
 
-export function createActions(snapshot, actor, entity) {
+const rulesByType=Map.groupBy(Object.entries(rules),([,rule])=>rule.kind);
+const studyDepartment={orden_lab:'laboratorio',orden_imagen:'imagenologia',urg_laboratorio:'laboratorio',urg_imagenologia:'imagenologia'};
+
+export function createActions(snapshot, actor, entity, projection={}) {
   if (actor.role === 'paciente' && entity.attributes.patient && entity.attributes.patient !== actor.key) return [];
   if (actor.role === 'medico' && entity.attributes.doctor && entity.attributes.doctor !== actor.key) return [];
   const department = entity.attributes.department;
   const entities = snapshot.worlds[actor.space].entities;
-  return Object.entries(rules).flatMap(([command, rule]) => {
+  return (rulesByType.get(entity.type)??[]).flatMap(([command, rule]) => {
     const states = Array.isArray(rule.before) ? rule.before : [rule.before];
     const role = rule.role === 'diagnostico' ? department : rule.role;
     if (role !== actor.role || rule.kind !== entity.type || !states.includes(entity.state.status)) return [];
     if (rule.eligible && !rule.eligible(entity)) return [];
     if (command === 'confirmar_cita' && entity.state.confirmed) return [];
-    const alternatives = rule.options?.({ entities, entity });
+    // Only offer the next steps that the encounter can actually reach.
+    if (studyDepartment[command]&&Object.values(entities).some(i=>i.type==='DiagnosticOrder'&&
+      i.attributes.encounter===entity.key&&i.attributes.department===studyDepartment[command]))return [];
+    if (command==='citar_revision') {
+      const reports=Object.values(entities).filter(i=>i.type==='DiagnosticResult'&&i.attributes.encounter===entity.key);
+      if (!['laboratorio','imagenologia'].every(d=>reports.some(i=>i.attributes.department===d)))return [];
+    }
+    // One immutable list per read. Commands always get a fresh projection.
+    const alternatives=command==='ingreso'?(projection.patients??=availablePatients({entities})):rule.options?.({entities,entity});
     const input = rule.input ?? ((command==='llegada' && entity.state.code || ['ingreso_quirurgico','verificar_acceso','preparar_alta'].includes(command)) ? {label:command==='verificar_acceso'?'Código de visita':command==='preparar_alta'?'Código de la receta':'Código de llegada',camera:true} :
       ['registrar_clinica','nota_intervencion','autorizar_alta'].includes(command) ? {label:command==='autorizar_alta'?'Informe e instrucciones de recuperación':'Observaciones clínicas simuladas'} : undefined);
     return [{ command, label:rule.label, ...(alternatives ? { alternatives } : {}), ...(input ? {input} : {}) }];

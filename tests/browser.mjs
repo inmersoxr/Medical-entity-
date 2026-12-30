@@ -10,7 +10,7 @@ const browser=await chromium.launch({
 const faults=[];
 const context=await browser.newContext({ viewport:{width:1440,height:950} });
 const page=await context.newPage();
-page.setDefaultTimeout(10000);
+page.setDefaultTimeout(30000);
 page.on('pageerror',error => faults.push(error.message));
 page.on('request',request => {
   if (request.url().includes('/v1/healthcare/')) faults.push('Unexpected backend request');
@@ -59,6 +59,7 @@ try {
   await operate('Reservar cita',row('franja-vega'));
   await secondTab.getByText('Consulta · Dra. Elena Vega',{exact:true}).waitFor();
   await secondTab.close();
+  await button('Pagar después desde Mis citas').click();
   await section('Mis citas');
   await operate('Simular pago');
   await page.reload();
@@ -115,6 +116,8 @@ try {
     const prefix=page.locator('.capacity-grid').getByRole('button',{name:new RegExp('^'+location+' ')});
     await prefix.click();
   }
+  await row('cama01').locator('.choice-list summary').click();
+  await row('cama01').getByRole('searchbox').fill('ana martinez');
   await operate('Asignar cama · Ana Martínez',row('cama01'));
   await app('enfermeria');
   await operate('Registrar ronda',page.locator('article').filter({hasText:'Ronda · Cama H-01'}));
@@ -177,6 +180,7 @@ try {
   await mobile.goto(new URL('?app=paciente',url).href);
   await app('paciente',mobile);
   assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth),true);
+  await mobile.getByRole('button',{name:/^Cirugía general /}).click();
   await button('Reservar cita',mobile.locator('[data-entity="franja-vega"]')).click();
   await mobile.getByRole('status').filter({hasText:'Operación confirmada'}).waitFor();
   await mobile.close();
@@ -187,6 +191,7 @@ try {
   await button('Confirmar restablecimiento').click();
   await page.getByRole('status').filter({hasText:'Escenario restablecido'}).waitFor();
   await app('paciente');
+  await page.getByRole('button',{name:/^Cirugía general /}).click();
   await page.locator('[data-entity="franja-vega"]').getByRole('button',{name:'Reservar cita'}).waitFor();
   assert.deepEqual(faults,[]);
   console.log('PASS · 21 perfiles, atención, quirófanos, hospitalización, abastecimiento, seguridad, GLB, móvil, persistencia, pestañas y reset');

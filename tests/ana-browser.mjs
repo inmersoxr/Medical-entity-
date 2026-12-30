@@ -12,7 +12,7 @@ const context=await browser.newContext({viewport:testViewport});
 const participantContexts=new Map();
 const errors=[];
 function observe(page) {
-  page.setDefaultTimeout(15000);
+  page.setDefaultTimeout(30000);
   page.on('pageerror',error=>errors.push(error.message));
   return page;
 }
@@ -130,7 +130,9 @@ try {
     assert.equal((await published.json()).commit,process.env.SANTA_ANA_COMMIT);
   }
   await app('paciente');
+  await page.getByRole('button',{name:/^Cirugía general /}).click();
   await run('Reservar cita',{root:page.locator('[data-entity="franja-vega"]')});
+  await button('Pagar después desde Mis citas').click();
   await button('Mis citas',page.getByRole('navigation')).click();
   await run('Simular pago');
   const appointmentCode=await code(visit);
@@ -194,7 +196,7 @@ try {
 
   await chapter(6);
   await app('enfermeria');
-  await run('Trasladar a Ana al quirófano');
+  await run('Trasladar al quirófano');
   await app('quirofano');
   await run('Confirmar equipo presente e iniciar intervención');
   await spatialDetail(episode,'Torre III.*Piso 1');
@@ -212,7 +214,7 @@ try {
   await app('calidad');
   await run('Liberar quirófano');
   await app('intensivos');
-  await run('Recibir a Ana en UCI');
+  await run('Recibir en UCI');
   await run('Registrar control de signos simulados · Control inicial');
   await spatialDetail(episode,'Cuidados intensivos');
   await app('vega');

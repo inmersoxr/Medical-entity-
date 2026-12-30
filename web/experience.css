@@ -1,0 +1,234 @@
+.accessible {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.finder {display:flex;align-items:center;gap:10px;border:1px solid #cbdade;color:#506977;background:white;min-height:46px;padding:0 14px;border-radius:12px}
+.finder:focus-within {outline:2px solid var(--teal);outline-offset:2px}
+.finder input {width:100%;min-width:0;font-size:15px;color:var(--ink);border:0;background:none;outline:none;padding:10px 0}
+.finder button,.back-link {display:inline-flex;align-items:center;border:0;gap:6px;color:var(--teal);background:none;padding:7px 0;font-weight:650;font-size:14px}
+.finder:has(button) input::-webkit-search-cancel-button {display:none}
+.portal-title {padding:32px 36px;border-radius:19px;background:linear-gradient(95deg,#e5f6f4 12%,#e5f6f4ee 30%,transparent 66%),var(--campus) right 59% / 77% auto no-repeat,#e5f6f4;overflow:hidden}
+.portal-title p {color:#375361}
+.portal-title .finder {margin-top:21px;max-width:400px;box-shadow:0 3px 9px #0e405009}
+.portal-group h2 {font-size:18px;letter-spacing:-.025em;margin-bottom:12px}
+.portal-apps {gap:12px}
+.portal-group:first-of-type .portal-apps {grid-template-columns:repeat(3,minmax(0,1fr))}
+.portal-entry {border-radius:14px;gap:14px;min-height:90px;padding:15px;box-shadow:0 2px 4px #0a334407}
+.portal-entry strong {font-size:16px;letter-spacing:-.018em}
+.portal-entry small {font-size:13px;line-height:1.32}
+.portal-icon {background:#e2f6ef;color:#007966;border-radius:13px}
+.portal-arrow {color:#6d8791}
+.portal-entry[data-app=urgencias] .portal-icon {background:#fff0eb;color:#c14637}
+.portal-entry:is([data-app=imagenologia],[data-app=vega],[data-app=seguridad],[data-app=limpieza]) .portal-icon {background:#e8f2ff;color:#2667ab}
+.portal-entry:is([data-app=laboratorio],[data-app=personal]) .portal-icon {background:#f0eeff;color:#6550ad}
+.portal-entry[data-app=direccion] {background:var(--navy);color:white;border-color:var(--navy)}
+.portal-entry[data-app=direccion] small,.portal-entry[data-app=direccion] .portal-arrow {color:#cce7e5}
+.portal-entry[data-app=direccion] .portal-icon {background:#275051;color:#7af0d3}
+.portal-entry:hover {border-color:#159883;box-shadow:0 4px 14px #155f5412}
+.portal-roles {border-top:1px solid var(--line);padding:14px 0 20px;font-size:14px}
+.portal-roles summary {cursor:pointer;font-weight:650;color:var(--teal)}
+.portal-roles div {display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin-top:10px}
+.portal-roles a {display:flex;align-items:center;justify-content:space-between;padding:10px;background:white;border-radius:8px;text-decoration:none}
+.portal-roles a:hover {color:var(--teal)}
+.directory,.ward {max-width:1020px;margin:8px auto 30px;border:1px solid var(--line);border-radius:18px;background:white;padding:clamp(16px,2.5vw,32px)}
+.directory h3,.ward h2 {font-size:clamp(22px,2.2vw,28px);line-height:1.25;letter-spacing:-.033em}
+.directory .finder {margin:20px 0}
+.directory>p,.ward header p {color:var(--muted);font-size:15px}
+.specialty-grid,.provider-results {display:grid;gap:13px;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:14px}
+.specialty-grid button,.provider-results article {background:#fafcfd;border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;padding:22px 6px;color:var(--ink)}
+.specialty-grid button:hover,.provider-results article:focus-within {border-color:#239f8b;background:#f2fbf8}
+.specialty-grid svg {color:var(--teal);margin-bottom:8px}
+.specialty-grid strong {font-size:16px;line-height:1.2;letter-spacing:-.02em}
+.provider-results {grid-template-columns:repeat(2,minmax(0,1fr))}
+.provider-results article {align-items:stretch;padding:17px;gap:12px;justify-content:flex-start}
+.provider-id,.provider-results p,.next-slot,.directory-tools,.directory-pages,.directory-tools label {display:flex;align-items:center;gap:9px}
+.provider-id>span {height:48px;width:48px;border-radius:50%;background:#e1f0ef;color:#176a63;font-weight:bold;display:grid;place-items:center;overflow:hidden;flex:none}
+.provider-id img {width:100%;height:100%;object-fit:cover}
+.provider-id button,.next-slot button:first-child {display:flex;align-items:center;gap:6px;text-align:left;font-size:16px;background:none;color:var(--ink);padding:0;border:0;font-weight:730}
+.provider-id button:hover,.next-slot button:first-child:hover {text-decoration:underline}
+.provider-results p {font-size:13px;color:var(--muted)}
+.next-slot,.directory-tools,.directory-pages {justify-content:space-between;font-size:14px}
+.directory-pages {margin-top:16px}
+.next-slot {border-top:1px solid var(--line);padding-top:10px;flex-wrap:wrap}
+.next-slot button:first-child {font-size:14px;color:var(--teal);min-height:38px}
+.directory-tools input {width:17px;height:17px;accent-color:var(--teal)}
+.ward header {display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;padding-bottom:14px}
+.ward .capacity-grid {display:flex;flex-direction:column;gap:12px}
+.ward .capacity-grid button {width:auto;display:flex;justify-content:center;align-items:center;background:#fff;border:1px solid var(--line);padding:8px 13px;color:#314755;gap:7px;font-size:14px;font-weight:600}
+.ward-tabs,.ward-legend {display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.ward .ward-tabs button {border-radius:22px;min-height:40px}
+.ward-tabs button small {color:inherit;font-size:11px;border-radius:20px;background:#7babb337;padding:1px 6px;margin:0}
+.ward .capacity-grid button:hover {border-color:var(--teal)}
+.ward .ward-tabs button[aria-pressed=true] {color:white;background:var(--teal);border-color:var(--teal)}
+.ward-counts {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ward [data-state=occupied] {--tone:#336aaa}
+.ward [data-state=available] {--tone:#087e67}
+.ward [data-state=cleaning],.ward [data-state=attention] {--tone:#a96306}
+.ward [data-state=reserved] {--tone:#8456a4}
+.ward .ward-counts button {flex-direction:column;gap:0;padding:10px}
+.ward .ward-counts strong {font-size:26px;color:var(--tone,var(--ink))}
+.ward .ward-counts button[aria-pressed=true],.ward .ward-legend button[aria-pressed=true]{background:#effaf7;border-color:var(--teal)}
+.ward-plan {background:#dce6ea;padding:8px;border-radius:14px}
+.ward-plan p {background:#f6f9fb;color:#4b6471;font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:12px;text-align:center;margin:6px 0}
+.ward-bank {display:flex;gap:6px;flex-wrap:wrap}
+.ward .ward-bank button {flex:1 0 100px;flex-direction:column;padding:12px 3px;min-height:100px;font-size:13px;border-radius:6px;position:relative;text-align:center}
+.ward .ward-bank button[aria-pressed=true] {outline:3px solid var(--teal);outline-offset:-2px;background:#edfbf7}
+.ward .ward-bank button:after {content:"";width:30%;height:7px;background:#f6f9fb;position:absolute;bottom:-3px}
+.ward .ward-bank:last-child button:after {bottom:auto;top:-3px}
+.ward-bank span {display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.ward i {display:grid;place-items:center;color:#fff;background:var(--tone,#536777);font-size:10px;font-style:normal;font-weight:750;border-radius:4px;width:18px;height:18px}
+.ward-bank i {height:36px;width:20px;padding-top:6px;position:relative}
+.ward-bank i:before,.ward-bank i:after {position:absolute;content:"";background:white;inset:3px 3px auto;height:8px;border-radius:2px}
+.ward-bank i:after {top:auto;bottom:3px;height:2px}
+.ward .faded,.ward .ward-bank button:disabled {opacity:.4}
+.ward .ward-legend button {font-size:13px;border-color:transparent;padding:6px}
+.room-detail {margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.room-detail h3 {display:flex;align-items:center;gap:9px;font-size:17px}
+@media(max-width:1150px) {
+ .portal-apps {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .specialty-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:900px) {
+ .portal-group:first-of-type .portal-apps {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .portal-title {padding:25px 20px;background-size:auto,cover,auto}
+ .provider-results {grid-template-columns:1fr}
+}
+@media(max-width:650px) {
+ .portal-brand strong {font-size:16px}
+ .portal-masthead {padding:12px}
+ .portal-masthead .outline {padding:9px;font-size:12px}
+ .portal-title {padding:20px 14px 14px;background-size:auto,cover;background-position:center,67% center}
+ .portal-title h1 {max-width:170px;font-size:25px}
+ .portal-title p {font-size:13px;max-width:160px}
+ .portal-title .finder {margin-top:12px}
+ .portal-entry {padding:12px;gap:7px;min-height:0}
+ .portal-entry strong {font-size:14px}
+ .portal-entry small {font-size:12px;margin-top:3px}
+ .portal-entry[data-app=farmacia] {grid-column:1/-1;flex-direction:row;align-items:center;gap:12px}
+ .portal-apps {gap:8px}
+ .portal-icon {border-radius:10px}
+ .directory,.ward {padding:0;margin-top:15px;border:0;background:none}
+ .specialty-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .specialty-grid button {padding:15px 0;gap:4px;background:#fff}
+ .specialty-grid strong {font-size:14px}
+ .specialty-grid small {font-size:12px}
+ .directory .finder {margin:15px 0}
+ .finder input {font-size:16px}
+ .provider-results article {background:white}
+ .ward .finder {width:100%}
+ .ward .ward-tabs button {font-size:13px;padding:7px 9px}
+ .ward .ward-counts button {font-size:11px;padding:6px 0;letter-spacing:-.035em}
+ .ward .ward-counts strong {font-size:21px}
+ .ward .ward-bank button {flex-basis:62px}
+ .ward-bank i {width:15px;height:29px;padding-top:8px;font-size:9px}
+ .ward .ward-legend button {font-size:12px;padding:5px 2px}
+ .ward-legend {gap:3px}
+}
+
+/* Prioridad y continuidad asistencial */
+.choice-list {width:100%;min-width:0}
+.choice-list summary,.drawer details summary {padding:10px 0;color:var(--teal);cursor:pointer;font-size:13px;font-weight:650}
+.choice-list .finder {padding:0 7px;min-height:38px}
+.choice-list input {font-size:13px}
+.choice-list .action {display:block;width:100%;text-align:left;margin:6px 0}
+.hoc-destinations>.back-link {padding:0 16px 13px}
+.care-alert {grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:14px 16px;border:1px solid #e6d59a;background:#fff9e4;color:#725100;font-size:14px;font-weight:680;border-radius:11px;text-align:left;width:100%}
+.care-alert svg:last-child {margin-left:auto}
+.care-alert+.theatre-planner,.care-alert+.care-alert {margin-top:10px}
+.work-list .work-row.urgent {background:#fff6f4;box-shadow:inset 3px 0 #bc3a2e}
+.work-row.urgent b {color:#a12722}
+.work-row.urgent:hover {background:#ffebe6}
+.work-row strong {font-size:14px}
+.work-row small,.app-metrics small {font-size:12px}
+.work-row .chip {font-size:11px}
+.work-list>header h2 {font-size:16px;letter-spacing:-.015em}
+.clinic-date {display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:white;margin-left:auto}
+.clinic-date select {font-size:14px;max-width:175px;background:none;border:0;color:var(--ink)}
+.job-place {display:flex;align-items:center;padding-right:10px}
+.job-place>.outline {min-height:42px;min-width:42px;justify-content:center}
+.queue-caption {color:var(--muted);font-size:12px;background:#f0f4f7;padding:7px 12px}
+.emergency-workbench .task-label {color:var(--teal);font-weight:650}
+.emergency-workbench .work-link {padding:12px;min-height:67px}
+.emergency-workbench .work-link strong {font-size:14px}
+.emergency-workbench .work-link small {font-size:12px}
+.emergency-workbench .work-link>span:first-of-type {flex:1}
+.emergency-workbench .work-link:has(.alert) {background:#fff1ec;box-shadow:inset 3px 0 #be3421}
+.layout[data-view="inicio"].role-medico .heading,
+.main:has(.directory) .heading,.main:has(.ward) .heading {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0}
+.main:has(.directory) .directory,.main:has(.ward) .ward {margin-top:22px}
+.directory>.back-link {margin-bottom:8px}
+.doctor-workbench {margin-top:18px}
+.doctor-workbench .doctor-followup {display:block}
+.lab-pending {grid-row:2}
+.next-appointment .work-link {font-weight:650;color:#076455;background:#e4f5ef}
+.patient-home .next-appointment {overflow:hidden}
+.checkout.panel {max-height:calc(100dvh - 30px);overflow:auto}
+.checkout.panel:focus {outline:0}
+.checkout-summary .work-link {white-space:normal;line-height:1.25;color:var(--teal)}
+.checkout-summary .work-link svg {flex-shrink:0}
+.checkout-summary>small {display:block;margin-bottom:7px}
+.checkout-summary>.back-link {margin-top:5px}
+.drawer .booking-times {padding:12px}
+.drawer .booking-times h3 {margin-top:0}
+.drawer .booking-times button {min-height:45px}
+@media(min-width:1000px){
+ .lab-workbench,.pharmacy-workbench,.reception-workbench {grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+ :is(.lab-workbench,.pharmacy-workbench,.reception-workbench) :is(.app-metrics,.work-toolbar){grid-column:1/-1}
+ .lab-results {grid-area:2/2}
+ .hoc-destinations nav {grid-template-columns:repeat(4,minmax(0,1fr))}
+ .work-row {min-height:65px;padding-inline:16px}
+ .work-link {min-height:45px;padding-inline:15px}
+ .main:not(.main-direccion):not(:has(.spatial-layout,.monitor-mosaic,.studio-chapters)) {width:100%;max-width:1260px;margin-inline:auto;padding-inline:28px}
+ .patient-home .patient-greeting {min-height:182px}
+ .patient-actions button {min-height:92px}
+ .sidebar .nav-group button {font-size:13px;min-height:40px}
+}
+@media(max-width:800px) {
+ .patient-home .care-alert {grid-row:auto}
+ .role-paciente .patient-home:is(.patient-home) {display:flex;flex-direction:column;align-items:stretch;gap:10px}
+ .patient-home .patient-actions {order:4}
+ .patient-home .patient-search {order:3}
+ .patient-home .patient-episode {order:2}
+ .patient-home .patient-visit {order:1}
+ .ward .ward-tabs button {padding:5px 8px;gap:3px}
+ .main:has(.ward) .ward {margin-top:11px}
+ .role-medico .doctor-header {display:grid;grid-template-columns:auto 1fr;padding:0;gap:10px}
+ .clinic-date {grid-column:1/-1;margin-left:0}
+ .clinic-date select {width:100%;max-width:none;font-size:16px}
+ .mobile-tabs button {font-size:11px;overflow-wrap:anywhere}
+ .work-tabs button {min-height:40px}
+ .work-row .chip {max-width:90px}
+ .work-row {min-height:62px}
+ .work-row strong {font-size:14px}
+ .job-place .work-row {grid-template-columns:32px minmax(0,1fr) auto 12px}
+ .app-metrics small {font-size:11px}
+ .emergency-workbench .work-tabs button {line-height:1.2}
+}
+.care-links {border-radius:12px;border:1px solid #cddfdc;margin:14px 0;overflow:hidden}
+.care-links small {display:block}
+.care-links .work-link:first-child {border:0}
+.arrival-code {background:#f0f8f7;text-align:center;border-radius:14px;padding:12px;margin-block:14px}
+.arrival-code h3 {margin:0 0 10px}
+.arrival-code p {font-size:12px;overflow-wrap:anywhere}
+.arrival-code img {border-radius:7px}
+.appointment-options {margin:8px 0;border-block:1px solid var(--line)}
+.ward .ward-tabs:first-of-type {display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.ward .ward-tabs:first-of-type button {padding-inline:1px}
+@media(max-width:430px){
+ .ward .ward-tabs:first-of-type button {font-size:12px}
+ .ward .ward-tabs:first-of-type button small {padding:1px 4px;font-size:10px}
+}
+.theatre-mobile {display:none}
+.emergency-desk .work-tabs {max-width:440px;margin-bottom:10px}
+.emergency-desk .action-list form {width:min(100%,440px);margin:0}
+.emergency-desk .action-list form input {min-height:42px}
+.emergency-desk .action-list .action {min-height:42px}
+@media(max-width:650px) {
+ .theatre-planner .theatre-scroll {display:none}
+ .theatre-mobile {display:block}
+ .theatre-mobile .work-link {min-height:68px;gap:12px;background:#e9f7f2}
+ .theatre-mobile time {font-weight:750;color:var(--teal)}
+ .theatre-mobile small {display:block;font-size:12px}
+ .theatre-mobile>div {display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px}
+ .theatre-mobile>div button {background:white;border:1px solid var(--line);border-radius:10px;color:var(--ink);font-size:13px;padding:12px;font-weight:650}
+ .personnel-home>.clinical-metrics {grid-template-columns:repeat(6,minmax(0,1fr))}
+ .personnel-home>.clinical-metrics>div {grid-column:span 2}
+ .personnel-home>.clinical-metrics>div:nth-last-child(-n+2) {grid-column:span 3}
+}

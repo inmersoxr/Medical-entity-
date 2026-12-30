@@ -41,6 +41,7 @@ try {
 
   await page.setViewportSize({width:390,height:844});
   await page.goto(route('paciente',0));
+  await page.getByRole('button',{name:/^Cirugía general /}).click();
   await page.getByRole('button',{name:'Dra. Elena Vega',exact:true}).click();
   await dialog().getByRole('button',{name:'2026-12-02 · 09:30',exact:true}).first().click();
   const checkout=page.getByRole('dialog',{name:'Reserva de consulta'});
