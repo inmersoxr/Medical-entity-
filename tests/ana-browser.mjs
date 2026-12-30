@@ -88,6 +88,12 @@ async function captureHome(actor,tag) {
       await preview.setViewportSize(viewport);
       await preview.goto(route.href);
       await preview.getByRole('heading',{name:profiles[actor].label,level:1,exact:true}).waitFor();
+      if (tag==='paciente-cirugia') {
+        await preview.getByRole('heading',{name:'Mi próxima cirugía'}).waitFor();
+        await preview.getByText('Ingreso a las 06:30').waitFor();
+        assert.equal(await preview.getByText('No tienes citas programadas.').count(),0);
+        await preview.getByRole('button',{name:/Mi código de llegada.*Ingreso quirúrgico/}).waitFor();
+      }
       await preview.evaluate(()=>document.fonts.ready);
       await preview.screenshot({path:directory+'/'+tag+'-'+device+'.png',animations:'disabled'});
     }

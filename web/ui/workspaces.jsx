@@ -79,13 +79,26 @@ function PatientHome({world,navigate,open,locate}) {
   const prescription=world.entities.find(i=>i.type==='Prescription'&&i.state.status==='prescrita para alta');
   const pending=payment||prescription;
   const stage=appointment?.state.status;
+  const atHome=episode?.state.status==='en recuperación domiciliaria';
+  const activeWard=episode?.state.arrivedAt&&!atHome&&episode.state.ward;
+  const visitTarget=booked?office:surgicalArrival?'entrada':activeWard||office;
+  const episodePanel=episode&&<section className={'panel '+(appointment?'patient-episode':'next-appointment')}>
+    <header><h2><CalendarDays size={19}/>{surgicalArrival?'Mi próxima cirugía':atHome?'Mi recuperación':'Mi atención quirúrgica'}</h2></header>
+    <button className="appointment-card" onClick={()=>open(episode.key)}>
+      <img src={asset('recuperacion.webp')} alt=""/>
+      <span><strong>{surgicalArrival&&episode.attributes.arrival?'Ingreso a las '+episode.attributes.arrival:episode.state.status}</strong>
+        {!atHome&&<small>{[shortDate(episode.attributes.date),episode.attributes.window,episode.state.roomLabel].filter(Boolean).join(' · ')}</small>}
+        {surgicalArrival&&<small>Presenta tu código en Admisiones</small>}
+      </span><ChevronRight size={19}/>
+    </button>
+  </section>;
   return <div className="patient-home">
     <section className="patient-greeting">
       <div><h2>Hola, {patient.split(' ')[0]}</h2><p>Tu salud, siempre contigo</p></div>
       <img src={asset('portada-paciente.webp')} alt=""/>
     </section>
     {pending&&<button className="care-alert" onClick={()=>open(pending.key)}><ClipboardCheck size={20}/>{payment?'Revisar liquidación pendiente':'Autorizar retiro de la receta'}<ChevronRight size={17}/></button>}
-    <section className="panel next-appointment">
+    {!appointment&&episode?episodePanel:<section className="panel next-appointment">
       <header><h2><CalendarDays size={19}/> {['en espera','en consulta','consulta abierta'].includes(stage)?'Atención actual':'Próxima cita'}</h2>{appointment&&<span className="chip good">{appointment.state.status==='pagada'?'Confirmada':appointment.state.status}</span>}</header>
       {appointment?<button className="appointment-card" onClick={()=>open(appointment.key)}>
         {appointment.attributes.doctor==='vega'?<img src={asset('elena-vega.webp')} alt=""/>:<span className="shortcut-icon"><Stethoscope size={22}/></span>}
@@ -95,11 +108,11 @@ function PatientHome({world,navigate,open,locate}) {
         <ChevronRight size={19}/>
       </button>:<div className="appointment-empty"><p>No tienes citas programadas.</p></div>}
       {instructions[stage]&&<button className="work-link" onClick={()=>open(appointment.key)}><Clock3 size={16}/>{instructions[stage]}<ChevronRight size={14}/></button>}
-    </section>
+    </section>}
     <div className="patient-visit">
-      {booked||surgicalArrival?<button onClick={()=>open(booked?appointment.key:episode.key)}><CheckInIcon code={booked||surgicalArrival}/><strong>Mi código de llegada</strong><small>Ampliar QR</small></button>:
+      {booked||surgicalArrival?<button onClick={()=>open(booked?appointment.key:episode.key)}><CheckInIcon code={booked||surgicalArrival}/><strong>Mi código de llegada</strong><small>{booked?'Ampliar QR':'Ingreso quirúrgico'}</small></button>:
         <button onClick={()=>navigate(1,'Appointment')}><CalendarDays size={25}/><strong>Mis citas</strong><small>Reservas e historial</small></button>}
-      <button onClick={()=>locate(office||episode?.state.ward||'entrada')}><MapPin size={26}/><strong>Cómo llegar</strong><small>{office?'Ubicar el consultorio':episode?.state.ward?'Ubicar habitación':'Acceso principal'}</small></button>
+      <button onClick={()=>locate(visitTarget||'entrada')}><MapPin size={26}/><strong>Cómo llegar</strong><small>{visitTarget===office&&office?'Ubicar el consultorio':visitTarget===activeWard&&activeWard?'Ubicar habitación':'Acceso principal'}</small></button>
     </div>
     <button className="patient-search" onClick={()=>navigate(0)}><Search size={19}/>Buscar médico o especialidad<ChevronRight size={16}/></button>
     <div className="patient-actions">
@@ -109,9 +122,7 @@ function PatientHome({world,navigate,open,locate}) {
         ['Documentos',ClipboardList,()=>navigate(3,'ClinicalDocument')],['Avisos',Activity,()=>navigate(1,'Notification')]
       ].map(([label,Icon,action])=><button key={label} onClick={action}><Icon size={23}/><strong>{label}</strong></button>)}
     </div>
-    {episode&&<section className="panel patient-episode"><button className="appointment-card" onClick={()=>open(episode.key)}>
-      <img src={asset('recuperacion.webp')} alt=""/><span><strong>{episode.state.status==='programado'?'Mi próxima cirugía':episode.state.status==='en recuperación domiciliaria'?'Mi recuperación':'Mi atención quirúrgica'}</strong>
-      <small>{[episode.state.status,shortDate(episode.attributes.date),episode.attributes.window,episode.state.roomLabel].filter(Boolean).join(' · ')}</small></span><ChevronRight size={19}/></button></section>}
+    {appointment&&episodePanel}
   </div>;
 }
 
