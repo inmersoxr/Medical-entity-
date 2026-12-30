@@ -78,8 +78,9 @@ async function app(actor,section) {
 }
 async function captureHome(actor,tag) {
   const directory=process.env.SANTA_ANA_CAPTURES;
-  if (!directory||sharedEndpoint) return;
-  await mkdir(directory,{recursive:true});
+  const checkHandoff=['paciente-cirugia','enfermeria-activa'].includes(tag);
+  if (sharedEndpoint||(!directory&&!checkHandoff)) return;
+  if (directory) await mkdir(directory,{recursive:true});
   const preview=observe(await context.newPage());
   const route=new URL(url);
   route.searchParams.set('app',actor);
@@ -94,6 +95,12 @@ async function captureHome(actor,tag) {
         assert.equal(await preview.getByText('No tienes citas programadas.').count(),0);
         await preview.getByRole('button',{name:/Mi código de llegada.*Ingreso quirúrgico/}).waitFor();
       }
+      if (tag==='enfermeria-activa') {
+        const row=preview.locator('.nursing-workbench .work-row').filter({hasText:'Ana Martínez'}).first();
+        assert.match(await row.innerText(),/Cama H-/);
+        assert.doesNotMatch(await row.innerText(),/UCI/);
+      }
+      if (!directory) break;
       await preview.evaluate(()=>document.fonts.ready);
       await preview.screenshot({path:directory+'/'+tag+'-'+device+'.png',animations:'disabled'});
     }

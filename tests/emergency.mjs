@@ -87,3 +87,17 @@ test('un paciente sintético del universo puede reservar por identidad propia',(
   assert.ok(env.visible('recepcion','Appointment').some(item=>item.key===appointment.key));
   assert.ok(env.visible('vega','Appointment').some(item=>item.key===appointment.key));
 });
+
+test('evaluación de agenda, control de acceso y último traslado de UCI',()=>{
+  const env=driver();
+  const task=env.visible('anestesia','CareTask').find(item=>item.state.status==='por evaluar');
+  const schedule=task.attributes.subject;
+  assert.equal(env.entity(schedule).attributes.patient,task.attributes.patient);
+  assert.throws(()=>env.run('limpieza','evaluar_agenda',task.key));
+  env.run('anestesia','evaluar_agenda',task.key);
+  assert.equal(env.entity(schedule).state.anesthesia,true);
+  assert.ok(env.visible('anestesia','CareRecord').some(item=>item.attributes.subject===schedule));
+  assert.throws(()=>env.run('anestesia','evaluar_agenda',task.key));
+  assert.ok(env.visible('intensivos','CareRecord').some(item=>env.entity(item.attributes.subject).state.status==='finalizada'));
+  assert.equal(env.entity('cama03').state.status,'disponible');
+});

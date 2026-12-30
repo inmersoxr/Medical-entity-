@@ -27,7 +27,7 @@ async function open(page,actor,view) {
   await page.getByRole('heading',{name:profiles[actor].label,level:1,exact:true}).waitFor();
 }
 async function shot(page,name) {
-  await page.screenshot({path:directory+'/'+name+'.png',animations:'disabled'});
+  await page.screenshot({path:directory+'/'+name+'.png',animations:'disabled',timeout:90000});
 }
 try {
   for (const [mode,viewport] of modes) {
@@ -46,6 +46,13 @@ try {
         await shot(page,'direccion-desktop');
       }
       await shot(page,actor+'-'+mode);
+      if (actor==='seguridad') {
+        for(const width of [834,390,360,viewport.width]) {
+          await page.setViewportSize({width,height:viewport.height});
+          await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+          assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Monitoreo a '+width+' px');
+        }
+      }
     }
     if (mode==='movil') {
       await open(page,'paciente',0);

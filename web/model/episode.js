@@ -89,6 +89,16 @@ export const episodeRules = {
     }),
     eligible:entity=>!entity.state.physicianConfirmedAt
   },
+  evaluar_agenda: step('anestesia','CareTask','por evaluar','completada','Registrar evaluación preanestésica',ctx=>{
+    const {subject,department,patient}=ctx.entity.attributes;
+    const schedule=ctx.read(subject);
+    check(department==='anestesia'&&schedule?.type==='SurgerySchedule'&&schedule.attributes.patient===patient&&
+      requireState(schedule,'programada')&&!schedule.state.anesthesia,'Revisa la programación de la intervención');
+    ctx.update(subject,{anesthesia:true,assessedAt:stamp(ctx)});
+    ctx.add('CareRecord','Evaluación previa registrada · '+ctx.entity.attributes.patientName,'registrado',{
+      ...ctx.entity.attributes,recordedAt:stamp(ctx)
+    });
+  }),
   evaluar_anestesia: step('anestesia','CareTask','pendiente','completada','Validar evaluación preanestésica',ctx=>{
     const target=ctx.read(ctx.entity.attributes.subject);
     check(requireState(target,'programado'),'El episodio ya pasó la evaluación inicial');

@@ -1,4 +1,4 @@
-export const operationsRevision=4;
+export const operationsRevision=5;
 
 export function populateOperations(snapshot,store,record) {
   const hospital=snapshot.worlds.santaana;
@@ -108,6 +108,18 @@ export function populateOperations(snapshot,store,record) {
     const p=person(index);
     add('actividad-cirugia-'+index,'SurgerySchedule','Intervención · '+p.patientName,status,
       {...p,doctor:'medico-3',parent:room,room,date,time});
+    const surgery=hospital.entities['actividad-cirugia-'+index];
+    const context={...p,doctor:surgery.attributes.doctor,subject:surgery.key,parent:room,date,time};
+    if(surgery.state.status==='programada'&&!surgery.state.anesthesia) {
+      add('actividad-evaluacion-'+index,'CareTask','Evaluación previa · '+p.patientName,'por evaluar',
+        {...context,department:'anestesia'});
+    } else if(surgery.state.status==='finalizada') {
+      add('actividad-anestesia-'+index,'CareRecord','Evaluación registrada · '+p.patientName,'registrado',
+        {...context,department:'anestesia',recordedAt:date+'T09:00:00-05:00'});
+      add('actividad-uci-'+index,'CareRecord','Traslado desde UCI · '+p.patientName,'registrado',
+        {...context,department:'intensivos',parent:'uci',recordedAt:date+'T19:00:00-05:00',
+          evidence:[['Vigilancia','Finalizada'],['Destino','Hospitalización']]});
+    }
   }
   add('actividad-incidencia-1','Incident','Verificación de acceso · Torre III','abierto',
     {parent:'vestibulo-ascensores-t3',source:'camara-ascensores',severity:'normal'});

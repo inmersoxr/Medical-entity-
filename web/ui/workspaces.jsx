@@ -80,7 +80,7 @@ function PatientHome({world,navigate,open,locate}) {
   const pending=payment||prescription;
   const stage=appointment?.state.status;
   const atHome=episode?.state.status==='en recuperación domiciliaria';
-  const activeWard=episode?.state.arrivedAt&&!atHome&&episode.state.ward;
+  const activeWard=episode?.state.arrivedAt&&!atHome&&(!episode.state.transferredAt||episode.state.wardAt)&&episode.state.ward;
   const visitTarget=booked?office:surgicalArrival?'entrada':activeWard||office;
   const episodePanel=episode&&<section className={'panel '+(appointment?'patient-episode':'next-appointment')}>
     <header><h2><CalendarDays size={19}/>{surgicalArrival?'Mi próxima cirugía':atHome?'Mi recuperación':'Mi atención quirúrgica'}</h2></header>
@@ -223,6 +223,14 @@ function ReceptionHome({world,open,navigate,locate,chooseApp,shared}) {
   </div>;
 }
 
+// An episode can hold both reservations. Only the occupied bed is the current location.
+function currentBed(world,item) {
+  if(!item)return;
+  const keys=[item.state.ward,item.state.bed||item.attributes.bed];
+  return world.entities.find(i=>i.type==='Bed'&&keys.includes(i.key)&&i.state.status==='ocupada'&&
+    (item.type!=='Episode'||i.state.episode===item.key));
+}
+
 function NursingHome({world,open,navigate}) {
   const cases=[...activeItems(world,'Admission'),...activeItems(world,'Episode')];
   const [focus,select]=useState('');
@@ -232,7 +240,7 @@ function NursingHome({world,open,navigate}) {
   const first=cases.find(item=>item.key===focus)||cases.find(item=>tasks.some(task=>actionable(task)&&
     [task.attributes.admission,task.attributes.subject].includes(item.key)))||cases.find(actionable)||cases[0];
   const controls=records.findLast(item=>first&&item.attributes.subject===first.key);
-  const selectedBed=world.entities.find(i=>i.key===(first?.state.bed||first?.attributes.bed));
+  const selectedBed=currentBed(world,first);
   const place=world.entities.find(i=>i.key===first?.attributes.parent);
   const shift=byType(world,'Shift').find(item=>item.attributes.unit==='enfermeria'&&item.state.status==='activo');
   const related=tasks.filter(i=>first&&[i.attributes.admission,i.attributes.subject].includes(first.key));
@@ -252,7 +260,7 @@ function NursingHome({world,open,navigate}) {
       </section>}
       <section className="panel work-list nursing-roster">
         {cases.filter(item=>item!==first).slice(0,5).map(item=><QueueRow key={item.key} item={item} open={select} patient
-          meta={world.entities.find(i=>i.key===(item.state.bed||item.attributes.parent))?.attributes.name}/>)}
+          meta={(currentBed(world,item)||world.entities.find(i=>i.key===item.attributes.parent))?.attributes.name}/>)}
         {cases.length>6&&<button className="work-link" onClick={()=>navigate(0)}>Ver el censo completo <ChevronRight size={16}/></button>}
         {!cases.length&&<p className="empty">Sin pacientes asignados.</p>}
       </section>
@@ -275,18 +283,21 @@ function CriticalCare({world,open,navigate,locate}) {
     ['traslado UCI autorizado','vigilancia UCI','traslado a habitación autorizado','habitación confirmada'].includes(i.state.status):
     ['programado','ingresado','preparado','trasladado','en intervención'].includes(i.state.status))));
   const pending=[...activeItems(world,'CareTask'),...byType(world,'CareOrder').filter(actionable)];
-  const records=byType(world,'CareRecord');
+  const records=byType(world,'CareRecord').sort((a,b)=>(b.attributes.recordedAt||'').localeCompare(a.attributes.recordedAt||''));
   return <div className="nursing-workbench">
     <Metrics figures={[[HeartPulse,cases.length,'Episodios'],[ClipboardCheck,pending.length,'Tareas'],[Activity,records.length,'Registros']]}/>
     <div className="doctor-body">
       <section className="panel work-list"><header><h2>{intensive?'Vigilancia y traslados':'Evaluación y seguimiento'}</h2></header>
-        {pending.map(i=><QueueRow key={i.key} item={i} open={open} icon={ClipboardCheck} meta={world.entities.find(r=>r.key===i.attributes.subject)?.attributes.name}/>)}
+        {pending.map(i=><QueueRow key={i.key} item={i} open={open} icon={ClipboardCheck} meta={world.entities.find(r=>r.key===i.attributes.subject)?.attributes.name||[shortDate(i.attributes.date),i.attributes.time].filter(Boolean).join(' · ')}/>)}
         {cases.map(i=><QueueRow key={i.key} item={i} open={open} patient meta={i.actions[0]?.label||i.state.roomLabel}/>)}
         {!pending.length&&!cases.length&&<p className="empty">Sin evaluaciones o traslados pendientes.</p>}
         <button className="work-link" onClick={()=>navigate(0)}>Ver actividad del servicio <ChevronRight size={16}/></button>
       </section>
       <section className="panel work-list"><header><h2>{intensive?'Camas de UCI':'Registros de anestesia'}</h2></header>
-        {(intensive?beds:records).slice(-6).map(item=><QueueRow key={item.key} {...{item,open}} icon={intensive?BedDouble:FileText}/>)}
+        {intensive&&beds.map(item=><QueueRow key={item.key} {...{item,open}} icon={BedDouble}/>)}
+        {intensive&&records.length>0&&<header><h2>Últimos controles y traslados</h2></header>}
+        {records.slice(0,5).map(item=><QueueRow key={item.key} {...{item,open}} icon={FileText}
+          meta={[item.attributes.name.split(' · ')[0],shortDate(item.attributes.recordedAt?.slice(0,10))].filter(Boolean).join(' · ')}/>)}
         <button className="work-link" onClick={()=>locate(intensive?'uci':'cirugia')}><MapPin size={16}/> {intensive?'Localizar UCI':'Localizar quirófanos'}</button>
       </section>
     </div>
